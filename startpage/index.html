@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pomarańczowa ośmiobitowa strona startowa: poczta, narzędzia, gry i AI.">
+<meta name="theme-color" content="#000000">
+<title>Pomarańczowy Portal NES — Startpage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/nes.css/2.3.0/css/nes.min.css">
+<style>
+:root{color-scheme:dark;--bg:#000;--fg:#ffa500;--font:8px;--rh:19px;--gap:10px}
+*,*::before,*::after{box-sizing:border-box}
+html{min-height:100%;background:var(--bg)}
+body{min-width:0;min-height:100svh;margin:0;padding:8px 12px 10px;background:var(--bg);color:var(--fg);font-family:"Press Start 2P",monospace;font-size:var(--font);line-height:1.55}
+main{width:100%;max-width:1800px;margin:0 auto}
+h1{margin:0 0 7px;font:normal clamp(10px,1.3vw,15px)/1.7 "Press Start 2P",monospace;color:var(--fg)}
+p{margin:0 0 9px;font:normal 8px/1.6 "Press Start 2P",monospace;color:var(--fg)}
+.links-container{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));column-gap:var(--gap);align-content:start}
+.links-container.is-fitted{grid-auto-flow:column;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),var(--rh))}
+.links-container a{display:block;min-width:0;height:var(--rh);padding:3px 2px 2px;color:var(--fg);background:transparent;border:0;border-bottom:1px dashed var(--fg);border-radius:0;text-decoration:none;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:normal var(--font)/1.6 "Press Start 2P",monospace;transition:background-color .12s,color .12s}
+.links-container a:hover,.links-container a:focus-visible{color:#000;background:var(--fg);outline:0}
+.links-container a:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media(min-width:1450px){:root{--gap:18px}}
+@media(max-width:480px){body{padding:7px 8px}h1{font-size:10px;margin-bottom:4px}p{font-size:7px;margin-bottom:6px}:root{--gap:6px}}
+@media(prefers-reduced-motion:reduce){.links-container a{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>PORTAL 8-BIT</h1>
+<p>Wciśnij Q, aby zmienić kolor tła.</p>
+<nav id="links" class="links-container" aria-label="Moje linki">
+<a href="https://gmail.com" title="Gmail">Gmail</a>
+<a href="https://tutanota.com" title="Tutanota">Tutanota</a>
+<a href="https://starryai.com/app/credits" title="Starry AI">Starry AI</a>
+<a href="https://www.bing.com" title="Bing">Bing</a>
+<a href="https://search.brave.com" title="Brave Search">Brave Search</a>
+<a href="https://html-css-js.com/" title="HTML-CSS-JS">HTML-CSS-JS</a>
+<a href="https://codepen.io/krzysztof-garncarek" title="CodePen">CodePen</a>
+<a href="https://huggingface.co/spaces/pharmapsychotic/CLIP-Interrogator" title="CLIP Interrogator">CLIP Interrogator</a>
+<a href="https://dezgo.com/" title="Dezgo">Dezgo</a>
+<a href="https://chat.openai.com/" title="ChatGPT">ChatGPT</a>
+<a href="https://codepen.io/krzysztof-garncarek/pen/VwVXKXx" title="Link Base64 Data">Link Base64 Data</a>
+<a href="https://facebook.com/" title="Facebook">Facebook</a>
+<a href="https://fortnite.gg/" title="Fortnite Map">Fortnite Map</a>
+<a href="https://int.pl/" title="Int.pl">Int.pl</a>
+<a href="https://wykop.pl/ludzie/KingaM" title="KingaM">KingaM</a>
+<a href="https://imgur.com/" title="Imgur">Imgur</a>
+<a href="https://remote.utorrent.com/" title="Zdalny Torrent">Zdalny Torrent</a>
+<a href="https://my.jdownloader.org/login.html" title="MyJDownloader">MyJDownloader</a>
+<a href="https://www.google.com/android/find/?u=2" title="Find My Device">Find My Device</a>
+<a href="http://www.f23.fora.pl/rozmowy-kulturalne,3/" title="F23">F23</a>
+<a href="https://www.pepper.pl/" title="Pepper">Pepper</a>
+<a href="https://pixelfed.social/i/web" title="Pixelfed">Pixelfed</a>
+<a href="https://hosting.rapiddc.pl:2222/CMD_FILE_MANAGER?path=/domains/kgaa.zasmsa.pl/public_html" title="Hosting Pliki">Hosting Pliki</a>
+<a href="https://pogocoordinates.com/feeds" title="PoGo Coordinates">PoGo Coordinates</a>
+<a href="https://leekduck.com/events/" title="Leek Duck">Leek Duck</a>
+<a href="https://hosting.rapiddc.pl:2222/evo/" title="Hosting EVO">Hosting EVO</a>
+<a href="https://kgaa.zasmsa.pl/panel.php" title="KGAA Panel">KGAA Panel</a>
+<a href="https://www.telepolis.pl/" title="Telepolis">Telepolis</a>
+<a href="https://nto.pl/" title="NTO">NTO</a>
+<a href="https://www.reddit.com/" title="Reddit">Reddit</a>
+<a href="https://translate.google.com/" title="Google Translate">Google Translate</a>
+<a href="https://www.speedtest.net/" title="Speedtest">Speedtest</a>
+<a href="https://pl.wikipedia.org/wiki/Wikipedia:Strona_główna" title="Wikipedia">Wikipedia</a>
+<a href="https://store.steampowered.com/" title="Steam">Steam</a>
+<a href="https://forume.pl/forum/nowy?f=23" title="Forume">Forume</a>
+<a href="https://jabcode.studio/" title="JABCode Studio">JABCode Studio</a>
+<a href="https://benji377.github.io/data2image/" title="Data2Image">Data2Image</a>
+<a href="https://steamdb.info/freepackages/" title="SteamDB Free Claim">SteamDB Free Claim</a>
+<a href="https://steamdb.info/upcoming/free/" title="SteamDB Free Promotions">SteamDB Free Promotions</a>
+<a href="https://lumo.proton.me/u/1/" title="Proton Lumo AI">Proton Lumo AI</a>
+<a href="https://search.brave.com/ask?lang=pl" title="Brave AI Chat">Brave AI Chat</a>
+<a href="brave://leo-ai" title="Brave Leo">Brave Leo</a>
+<a href="https://freetokeep.gg/" title="FreeToKeep">FreeToKeep</a>
+<a href="https://grok.com/" title="Grok AI">Grok AI</a>
+<a href="https://www.deepl.com/translator" title="DeepL Translator">DeepL Translator</a>
+<a href="https://www.perplexity.ai/" title="Perplexity AI">Perplexity AI</a>
+<a href="https://lowcygier.pl/darmowe/" title="Łowcy Gier">Łowcy Gier</a>
+<a href="https://mail.proton.me/" title="Proton Mail">Proton Mail</a>
+<a href="https://poczta.wp.pl/" title="Poczta WP">Poczta WP</a>
+<a href="https://poczta.onet.pl/" title="Poczta Onet">Poczta Onet</a>
+<a href="https://poczta.interia.pl/" title="Poczta Interia">Poczta Interia</a>
+<a href="https://poczta.o2.pl/zaloguj" title="Poczta O2">Poczta O2</a>
+<a href="https://outlook.live.com/mail/" title="Outlook Mail">Outlook Mail</a>
+<a href="https://mail.yahoo.com/" title="Yahoo Mail">Yahoo Mail</a>
+<a href="https://www.icloud.com/mail/" title="iCloud Mail">iCloud Mail</a>
+<a href="https://poczta.gazeta.pl/" title="Poczta Gazeta">Poczta Gazeta</a>
+<a href="https://poczta.interia.pl/" title="Poczta.fm">Poczta.fm</a>
+<a href="https://www.zoho.com/mail/" title="Zoho Mail">Zoho Mail</a>
+<a href="https://www.mail.com/" title="Mail.com">Mail.com</a>
+<a href="https://www.gmx.com/" title="GMX Mail">GMX Mail</a>
+<a href="https://www.fastmail.com/" title="Fastmail">Fastmail</a>
+<a href="https://mail.aol.com/" title="AOL Mail">AOL Mail</a>
+<a href="https://www.base64encode.org/" title="Base64 Converter">Base64 Converter</a>
+</nav>
+</main>
+<script>
+(()=>{"use strict";
+const nav=document.getElementById("links");
+if(!nav)return;
+let pending=0;
+function fit(){
+pending=0;
+const width=nav.clientWidth;
+const freeHeight=Math.max(140,window.innerHeight-nav.getBoundingClientRect().top-10);
+const count=nav.children.length;
+let font=window.innerWidth<380?7:8;
+let rowHeight=font===7?18:19;
+let rows=Math.max(2,Math.min(count,Math.floor(freeHeight/rowHeight)));
+let cols=Math.ceil(count/rows);
+let colWidth=(width-(cols-1)*(window.innerWidth>1450?18:window.innerWidth<=480?6:10))/cols;
+if(colWidth<82){font=7;rowHeight=18;rows=Math.max(2,Math.min(count,Math.floor(freeHeight/rowHeight)));cols=Math.ceil(count/rows);}
+nav.style.setProperty("--font",font+"px");
+nav.style.setProperty("--rh",rowHeight+"px");
+nav.style.setProperty("--rows",rows);
+nav.style.setProperty("--cols",cols);
+nav.classList.add("is-fitted");
+}
+function schedule(){if(!pending)pending=requestAnimationFrame(fit);}
+schedule();
+window.addEventListener("resize",schedule,{passive:true});
+window.addEventListener("orientationchange",schedule,{passive:true});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(schedule).catch(()=>{});
+document.addEventListener("keydown",event=>{
+if(event.key.toLowerCase()!=="q"||event.ctrlKey||event.metaKey||event.altKey||event.repeat)return;
+if(event.target&&event.target.closest("input,textarea,select,[contenteditable]"))return;
+const color=()=>Math.floor(Math.random()*78).toString(16).padStart(2,"0");
+document.documentElement.style.setProperty("--bg","#"+color()+color()+color());
+});
+})();
+</script>
+</body>
+</html>
