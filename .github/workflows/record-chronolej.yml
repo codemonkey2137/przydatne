@@ -14,7 +14,7 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,16 +39,16 @@ jobs:
           const {chromium}=require('playwright');
           const fs=require('node:fs');
           (async()=>{
-            const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+            const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--disable-gpu-watchdog']});
             try {
               const page=await browser.newPage({viewport:{width:500,height:500}});
               page.on('console',m=>console.log(m.type()+': '+m.text()));
               page.on('pageerror',e=>console.error(e));
               await page.goto('http://127.0.0.1:8765/capture-temp.html?record=1');
               await page.waitForFunction(()=>window.chronolej?.ready===true,{},{timeout:120000});
-              await page.evaluate(()=>window.chronolej.frame(15));
-              for(let i=0;i<32;i++){
-                const data=await page.evaluate(()=>window.chronolej.frame(4));
+              for(let i=0;i<4;i++){await page.evaluate(()=>window.chronolej.frame(1));}
+              for(let i=0;i<48;i++){
+                const data=await page.evaluate(()=>window.chronolej.frame(1));
                 fs.writeFileSync('/tmp/chronolej-frames/'+String(i).padStart(3,'0')+'.png',Buffer.from(data.split(',')[1],'base64'));
                 console.log('Captured frame '+i);
               }
@@ -60,7 +60,7 @@ jobs:
           from PIL import Image, ImageStat
           from pathlib import Path
           frames=[Image.open(p).convert("RGB") for p in sorted(Path("/tmp/chronolej-frames").glob("*.png"))]
-          assert len(frames)==32 and all(f.size==(500,500) for f in frames)
+          assert len(frames)==48 and all(f.size==(500,500) for f in frames)
           assert max(ImageStat.Stat(f).stddev[0] for f in frames)>5
           from PIL import ImageChops
           assert ImageStat.Stat(ImageChops.difference(frames[0],frames[-1])).mean[0]>0.2
@@ -69,7 +69,7 @@ jobs:
           pal=montage.quantize(colors=256)
           frames=[f.quantize(palette=pal,dither=Image.Dither.NONE) for f in frames]
           sequence=frames+frames[-2:0:-1]
-          sequence[0].save("olej.gif",save_all=True,append_images=sequence[1:],loop=0,duration=110,optimize=True,disposal=1)
+          sequence[0].save("olej.gif",save_all=True,append_images=sequence[1:],loop=0,duration=100,optimize=True,disposal=1)
           out=Image.open("olej.gif")
           assert out.size==(500,500) and out.n_frames>30 and out.info.get("loop")==0
           print(out.size,out.n_frames,Path("olej.gif").stat().st_size)
