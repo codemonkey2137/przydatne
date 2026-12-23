@@ -13,18 +13,20 @@ concurrency:
   cancel-in-progress: false
 jobs:
   record:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check renderer JavaScript syntax
+        run: node --check chronolej-background.js
       - name: Install recording tools
         run: |
           npm install --no-save playwright@1.58.2
           npx playwright install --with-deps chromium
-          python -m pip install Pillow
+          python -m pip install Pillow==11.3.0
       - name: Render actual WebGL frames
         shell: bash
         run: |
@@ -85,7 +87,8 @@ jobs:
           git add olej.gif
           if ! git diff --cached --quiet; then
             git commit -m "Record 500px GIF from original Chronolej GLSL renderer"
-            git pull --rebase origin main
+            git fetch --unshallow origin || git fetch origin
+            git rebase origin/main
             git push origin HEAD:main
             gh api -X POST repos/${{ github.repository }}/pages/builds || echo "Pages rebuild must be requested separately"
           fi
