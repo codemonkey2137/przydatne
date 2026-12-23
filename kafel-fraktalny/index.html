@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kafel Fraktalny 1.5 — Morfowanie brył i bezszwowe GIF</title>
+<meta name="description" content="Bezszwowy kafelek 500×500 z wielkimi, obłymi bryłami zmieniającymi kształt w miejscu. Własne kolory, PNG i zapętlony GIF.">
+<meta name="theme-color" content="#191621">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://unpkg.com/tuicss@2.1.2/dist/tuicss.min.css">
+<script src="https://unpkg.com/tuicss@2.1.2/dist/tuicss.min.js"></script>
+<style>
+:root{--bg:#18151e;--panel:#242031;--ink:#f2e8de;--muted:#c7c0d0;--line:#756783;--accent:#d9b8ff;--cyan:#a1e2e0;--warn:#ffd28a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink)}
+body{padding:max(1rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left));overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:3rem;padding:.65rem .85rem;border:.09rem solid var(--line);background:#352f42;color:var(--ink)}
+button.primary{background:var(--accent);color:#19141e}button.cyan{background:var(--cyan);color:#102324}button.warn{background:var(--warn);color:#241b13}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:.2rem solid var(--cyan);outline-offset:.15rem}
+button:hover:not(:disabled){filter:brightness(1.09)}button:active:not(:disabled){transform:translateY(.07rem)}
+input[type="number"],input[type="text"],select{width:100%;min-height:2.6rem;padding:.5rem;background:#231f2f;border:.08rem solid var(--line);border-radius:0;color:var(--ink)}
+input[type="range"]{width:100%;accent-color:var(--accent);min-height:2rem}
+input[type="color"]{padding:.1rem;width:100%;min-width:0;height:3.1rem;background:#292336;border:.08rem solid var(--line);cursor:pointer}
+input[type="checkbox"]{accent-color:var(--accent);width:1.35rem;height:1.35rem}
+.wrap{display:grid;grid-template-columns:minmax(18rem,32rem) minmax(0,1fr);gap:1rem;align-items:start;max-width:110rem;margin:auto}
+.tui-window{width:100%;min-width:0}.tui-window main{padding:.9rem}.tui-fieldset{min-width:0}
+.stack{display:grid;gap:.8rem}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
+.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.control{display:grid;gap:.25rem;min-width:0}.control>span:first-child{font-weight:bold}
+.small{font-size:.88rem;line-height:1.45;color:var(--muted)}
+.badge{display:inline-block;border:.08rem solid var(--line);padding:.2rem .55rem;background:#302a3e}
+.paletteGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem}
+.swatchLabel{min-width:0;display:grid;gap:.2rem;text-align:center;font-size:.8rem}
+.panelBox{border:.08rem solid var(--line);padding:.75rem;background:#201c2b;display:grid;gap:.7rem}
+.canvasBox{padding:.7rem;background:#201b2a;border:.08rem solid var(--line);display:grid;gap:.5rem}
+.canvasTop{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap}
+.canvasFrame{display:grid;place-items:center;min-height:10rem;overflow:hidden;background:#13101b;border:.08rem solid #554766}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;image-rendering:auto}
+#tileCanvas{max-width:40rem}#repeatCanvas{max-width:40rem}
+.sticky{position:sticky;top:.7rem;display:grid;gap:.75rem}
+.status{border:.08rem solid var(--line);background:#282135;padding:.65rem;overflow-wrap:anywhere;min-height:3rem}
+progress{width:100%;height:1.25rem;accent-color:var(--accent)}
+summary{padding:.5rem;cursor:pointer;font-weight:bold}details{border:.08rem solid var(--line);padding:.35rem;background:#242031}details[open] summary{margin-bottom:.65rem}
+hr{border:0;border-top:.08rem solid var(--line);margin:.1rem 0}
+@media (max-width:65rem){.wrap{grid-template-columns:1fr}.sticky{position:static}.canvasFrame{max-height:80vh}}
+@media (max-width:35rem){.three{grid-template-columns:repeat(2,minmax(0,1fr))}.paletteGrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (orientation:landscape) and (max-height:34rem){.wrap{grid-template-columns:minmax(15rem,.95fr) minmax(0,1.05fr)}.sticky{position:sticky;top:.5rem}}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<section class="tui-window">
+<fieldset class="tui-fieldset">
+<legend>KAFEL FRAKTALNY 1.5</legend>
+<main class="stack">
+<div class="stack" style="gap:.4rem"><strong>Wielkie plamy / zmiana kształtu / własne kolory</strong><span class="small">Wielkie kolorowe bryły rosną, kurczą się i zmieniają kontury. Nie przesuwają się po ekranie. Połączenia bez szwów pozostają także w GIF.</span></div>
+<div class="two">
+<label class="control" title="Gotowa paleta. Aby zmienić pojedyncze kolory, dotknij kolorowych prostokątów poniżej."><span>Gotowe kolory</span><select id="palette"><option value="fx">FX — psychodela</option><option value="rasta">Rasta</option><option value="kobalt">Kobaltowe jezioro</option><option value="mrok">Czarna geometria</option><option value="cukier">Kwasowy cukier</option><option value="ogien">Ogień i otchłań</option><option value="custom">Moje kolory</option></select></label>
+<label class="control" title="Ziarno oznacza liczbę wyznaczającą układ brył. To samo ziarno daje taki sam wzór."><span>Ziarno</span><input id="seed" type="number" min="1" max="999999999" step="1" value="314159"></label>
+</div>
+<div class="panelBox">
+<div><strong>MOJA PALETA</strong><div class="small">Dotknij dowolnego koloru, aby go zmienić. Zmiany od razu widać na obrazku i w animacji.</div></div>
+<div id="colorInputs" class="paletteGrid"></div>
+<div class="two"><button id="addColor" type="button" title="Dodaje kolejne pole koloru do własnej palety.">+ DODAJ KOLOR</button><button id="removeColor" type="button" title="Usuwa ostatni kolor. Co najmniej dwa pozostaną.">− USUŃ OSTATNI</button></div>
+<div class="two"><button id="reverseColors" type="button" title="Odwraca kolejność kolorów.">ODWRÓĆ KOLORY</button><button id="saveColors" type="button" title="Zapisuje własne kolory w tej przeglądarce.">ZAPISZ MOJE KOLORY</button></div>
+</div>
+<div class="two">
+<label class="control" title="Rozmiar kafelka PNG w pikselach. 500 oznacza kwadrat 500 na 500."><span>Rozmiar PNG</span><input id="size" type="number" min="128" max="2048" value="500"></label>
+<label class="control" title="Liczba powtórzeń kafelka obok siebie w podglądzie."><span>Powtórzenia podglądu</span><input id="repeats" type="number" min="2" max="10" value="4"></label>
+</div>
+<details open><summary>BRYŁY I PASY</summary><div class="stack">
+<div class="three">
+<label class="control" title="To wielkie kolorowe, obłe masy. Ustaw 5–9, aby były czytelne i szerokie."><span>Duże bryły</span><input id="bigCount" type="number" min="4" max="18" value="10"></label>
+<label class="control" title="Średnie plamy łączą wielkie masy, nie powinny ich przykrywać."><span>Średnie bryły</span><input id="midCount" type="number" min="10" max="40" value="12"></label>
+<label class="control" title="Małe detale są delikatnym dodatkiem, a nie drobnym szumem."><span>Małe bryły</span><input id="smallCount" type="number" min="20" max="120" value="22"></label>
+</div>
+<div class="two">
+<label class="control" title="Im więcej warstw, tym więcej dużych kolorowych tarasów."><span>Warstwy</span><input id="layers" type="range" min="2" max="18" value="12"></label>
+<label class="control" title="Mniejsza wartość daje szerokie kolorowe plamy; większa daje więcej konturów."><span>Gęstość pasów</span><input id="bands" type="range" min="4" max="32" value="12"></label>
+<label class="control" title="Im większa mięsistość, tym szersze i bardziej wypukłe kolorowe masy."><span>Mięsistość</span><input id="fatness" type="range" min="10" max="100" value="82"></label>
+<label class="control" title="Im większa wartość, tym bardziej wielkie plamy przenikają i tworzą wspólne kontury."><span>Nakładanie</span><input id="overlap" type="range" min="0" max="100" value="70"></label>
+<label class="control" title="Większa wartość to ostre granice między kolorami."><span>Ostrość kolorów</span><input id="sharpness" type="range" min="0" max="100" value="94"></label>
+<label class="control" title="Przesuwa wybraną paletę po kolorowych pasach."><span>Przesunięcie barw</span><input id="shift" type="range" min="0" max="255" value="0"></label>
+<label class="control" title="Jasność gotowego obrazu w procentach."><span>Jasność</span><input id="brightness" type="number" min="40" max="170" value="100"></label>
+<label class="control" title="Kontrast gotowego obrazu w procentach."><span>Kontrast</span><input id="contrast" type="number" min="40" max="220" value="112"></label>
+</div></div></details>
+<details open><summary>ANIMACJA I GIF</summary><div class="stack">
+<div class="two">
+<label class="control" title="Morfowanie: każda bryła zmienia rozmiar i kształt, ale zostaje na miejscu. Bez przesuwania całej tekstury."><span>Co ma się ruszać?</span><select id="animMode"><option value="morph" selected>Bryły zmieniają kształt</option><option value="morphcolors">Bryły + zmiana kolorów</option><option value="colors">Same kolory</option><option value="wobble">Delikatne odkształcenia</option></select></label>
+<label class="control" title="Liczba sekund jednego pełnego cyklu animacji. Po nim wzór wraca dokładnie do punktu początkowego."><span>Długość cyklu (sekundy)</span><input id="duration" type="number" min="1" max="60" step="1" value="4"></label>
+<label class="control" title="Jak mocno bryły puchną i zmieniają obłe kontury. 0 oznacza bez ruchu kształtów."><span>Siła przemiany kształtów</span><input id="motion" type="range" min="0" max="100" value="74"></label>
+<label class="control" title="Ile pełnych obrotów kolorów wykona jeden cykl, gdy wybierzesz tryb ze zmianą kolorów."><span>Obroty kolorów</span><input id="colorLoops" type="number" min="1" max="12" value="2"></label>
+<label class="control" title="Szerokość i wysokość animowanego kafelka GIF. GIF jest zawsze kwadratem i też powtarza się bez szwu."><span>Rozmiar GIF</span><input id="gifSize" type="number" min="64" max="1024" value="320"></label>
+<label class="control" title="Liczba klatek GIF. Więcej daje płynniejszą animację, lecz zwiększa czas i wielkość pliku."><span>Klatki GIF</span><input id="gifFrames" type="number" min="4" max="80" value="24"></label>
+</div>
+<label class="control" title="GIF będzie powtarzał animację w nieskończoność."><span><input id="gifLoop" type="checkbox" checked> Zapętl GIF bez końca</span></label>
+<div class="two"><button id="playBtn" type="button" class="cyan" title="Włącza lub zatrzymuje ruch kafelka i podglądu powtarzania.">START ANIMACJI</button><button id="gifBtn" type="button" class="warn" title="Generuje animowany GIF z własną paletą i pobiera gotowy plik.">POBIERZ GIF</button></div>
+<button id="stopBtn" type="button" title="Przerywa generowanie GIF albo zatrzymuje animację.">STOP / ANULUJ</button>
+</div></details>
+<div class="buttons"><button id="generateBtn" class="primary" type="button">GENERUJ PNG</button><button id="randomBtn" class="cyan" type="button">LOSUJ WZÓR</button><button id="downloadBtn" class="warn" type="button">POBIERZ PNG</button><button id="copyCssBtn" type="button">KOPIUJ CSS TŁA</button></div>
+<div class="small">PNG i GIF łączą się z każdej strony bez szwu. W animacji bryły zmieniają kształt W MIEJSCU i wracają do punktu wyjścia. Kolory możesz dobrać ręcznie.</div>
+<progress id="progress" value="0" max="100" aria-label="Postęp generowania"></progress><div id="status" class="status" role="status" aria-live="polite">Gotowe do generowania.</div>
+</main></fieldset></section>
+<section class="tui-window"><fieldset class="tui-fieldset"><legend>PODGLĄD</legend><main class="sticky">
+<div class="canvasBox"><div class="canvasTop"><strong>JEDEN KAFELEK</strong><span id="tileInfo" class="badge">500 × 500</span></div><div class="canvasFrame"><canvas id="tileCanvas" width="500" height="500" aria-label="Kafelek z obłymi bryłami"></canvas></div></div>
+<div class="canvasBox"><div class="canvasTop"><strong>POWTARZANIE BEZ SZWU</strong><span id="repeatInfo" class="badge">4 × 4</span></div><div class="canvasFrame"><canvas id="repeatCanvas" width="900" height="900" aria-label="Powtarzający się wzór"></canvas></div></div>
+<div class="small">To prawdziwe powtarzanie: bryły bez przerwy przechodzą przez krawędzie, bez odbicia lustrzanego. W animacji również zmieniają kształty, a nie pozycję.</div>
+</main></fieldset></section>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const fields=['palette','seed','size','repeats','bigCount','midCount','smallCount','layers','bands','fatness','overlap','sharpness','shift','brightness','contrast','animMode','duration','motion','colorLoops','gifSize','gifFrames','gifLoop'];
+const e=Object.fromEntries(fields.map(k=>[k,$(k)]));
+const tile=$('tileCanvas'),repeat=$('repeatCanvas'),tctx=tile.getContext('2d',{alpha:false}),rctx=repeat.getContext('2d',{alpha:false});
+const presets={
+fx:['#1200aa','#7000ff','#dd2dfe','#ffaff1','#f5d0ff','#18d9e7','#0074fc','#003d90','#09a688','#3af066','#ffe000','#ef4200','#dc008c'],
+rasta:['#080608','#ef1717','#ffdb00','#009f45','#03a79d','#ffcb00','#a50028'],
+kobalt:['#08104f','#123cc9','#00b9e8','#50ffe9','#e3ffff','#a141ff','#f08fc8','#00246b'],
+mrok:['#030306','#2c063c','#a1003e','#ef452b','#6d1116','#071a36','#09b6d6','#05040b'],
+cukier:['#ef00ff','#ff4aae','#ffc8f4','#ffe600','#4fff82','#00d9ff','#6942ff','#ff5e09'],
+ogien:['#05000a','#8e0020','#f22500','#ffa600','#fff398','#6900cc','#100018']};
+const state={colors:[...presets.fx],field:null,dimension:0,params:null,renderId:0,playing:false,raf:0,playStart:0,phase:0,building:false,cancelGif:false,lastFrame:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mod=(a,m)=>((a%m)+m)%m,mix=(a,b,t)=>a+(b-a)*t;
+const n=(id,d=0)=>{const x=Number(e[id].value);return Number.isFinite(x)?x:d};
+const hexToRgb=s=>{const x=String(s).replace('#','');return [0,2,4].map(i=>parseInt(x.slice(i,i+2),16)||0)};
+function say(s){$('status').textContent=s}
+function progress(v){$('progress').value=clamp(v,0,100)}
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6d2b79f5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function refreshColors(){const box=$('colorInputs');box.replaceChildren();state.colors.forEach((value,i)=>{const label=document.createElement('label');label.className='swatchLabel';label.title=`Kolor ${i+1}: dotknij i wybierz nową barwę.`;const txt=document.createElement('span');txt.textContent=String(i+1);const c=document.createElement('input');c.type='color';c.value=value;c.setAttribute('aria-label',`Kolor ${i+1}`);c.addEventListener('input',()=>{state.colors[i]=c.value;e.palette.value='custom';recolor()});label.append(txt,c);box.appendChild(label)})}
+function setColors(name){if(name==='custom'){refreshColors();recolor();return}state.colors=[...presets[name]];refreshColors();recolor()}
+function paletteValues(){return state.colors.map(hexToRgb)}
+function blobs(seed,big,mid,small,fat){const rnd=rng(seed),list=[];const add=(cnt,rmin,rmax,wmin,wmax,kind)=>{for(let i=0;i<cnt;i++){const radius=mix(rmin,rmax,Math.pow(rnd(),.8)),angle=rnd()*Math.PI*2,rx=radius*mix(.79,1.44,rnd())*mix(.88,1.18,fat),ry=radius*mix(.79,1.44,rnd())*mix(.88,1.18,fat),phase=rnd()*Math.PI*2;list.push({x:rnd(),y:rnd(),ca:Math.cos(angle),sa:Math.sin(angle),ix:1/rx,iy:1/ry,w:mix(wmin,wmax,rnd()),phase,phaseSin:Math.sin(phase),phaseCos:Math.cos(phase),phase2:Math.sin(phase*1.7),twist:mix(-1,1,rnd()),kind})}};add(big,.19,.39,1.22,2.1,0);const bigEnd=list.length;add(mid,.065,.14,.17,.48,1);const midEnd=list.length;add(small,.018,.065,.025,.11,2);return {list,bigEnd,midEnd}}
+function delta(d){return d-Math.floor(d+.5)}
+function collect(){return {size:clamp(Math.round(n('size',500)),128,2048),seed:clamp(Math.round(n('seed',314159)),1,999999999),big:clamp(Math.round(n('bigCount',9)),4,18),mid:clamp(Math.round(n('midCount',15)),10,40),small:clamp(Math.round(n('smallCount',22)),20,120),layers:clamp(n('layers',12),2,18),bands:clamp(n('bands',12),4,32),fat:clamp(n('fatness',82)/100,.1,1),overlap:clamp(n('overlap',70)/100,0,1),sharp:clamp(n('sharpness',94)/100,0,1),shift:clamp(n('shift',0),0,255),brightness:clamp(n('brightness',100)/100,.4,1.7),contrast:clamp(n('contrast',112)/100,.4,2.2)}}
+const delay=()=>new Promise(res=>requestAnimationFrame(res));
+function profiles(N,obj,decay){return obj.list.map(bl=>{const gx=new Float32Array(N),gy=new Float32Array(N),mx=new Float32Array(N),my=new Float32Array(N),ox=new Float32Array(N),oy=new Float32Array(N);
+const make=(g,m,o,center,inverse)=>{for(let i=0;i<N;i++){const pos=(i+.5)/N-center;let sum=0,square=0,odd=0;for(let k=-2;k<=2;k++){const a=(pos+k)*inverse,exp=Math.exp(-decay*a*a);sum+=exp;square+=exp*a*a;odd+=exp*a}g[i]=sum;m[i]=square;o[i]=odd}};
+make(gx,mx,ox,bl.x,bl.ix);make(gy,my,oy,bl.y,bl.iy);return {gx,gy,mx,my,ox,oy,w:bl.w,ps:bl.phaseSin,pc:bl.phaseCos,p2:bl.phase2,tw:bl.twist,kind:bl.kind}})}
+function basisGrid(x,y,prepared){let base=0,a=0,b=0,c=0,d=0;for(const bl of prepared){const X=bl.gx[x],Y=bl.gy[y],raw=X*Y*bl.w,radX=bl.mx[x]*Y*bl.w,radY=X*bl.my[y]*bl.w,cross=bl.ox[x]*bl.oy[y]*bl.w;const kind=bl.kind===0?1:bl.kind===1?.7:.45;
+base+=Math.max(0,raw+.08*bl.tw*cross);
+a+=kind*(.24*bl.ps*(radX+radY)+.13*bl.tw*(radX-radY));
+b+=kind*(.24*bl.pc*(radX+radY)+.16*bl.p2*cross);
+c+=kind*(.105*bl.p2*(radX+radY)+.09*(radX-radY));
+d+=kind*(.10*bl.tw*(radX+radY)-.085*(radX-radY));
+}return [base,a,b,c,d]}
+async function generate(){state.renderId++;state.cancelGif=true;const id=state.renderId;stopPreview();state.phase=0;state.field=null;progress(0);const p=collect(),N=p.size,arr=Array.from({length:5},()=>new Float32Array(N*N)),obj=blobs(p.seed,p.big,p.mid,p.small,p.fat),decay=mix(2.2,1.08,p.overlap),prepared=profiles(N,obj,decay);say('Liczę szerokie, obłe bryły i przemiany ich kształtów...');progress(0);const chunk=clamp(Math.floor(90000/(N*1.4)),1,12);for(let y0=0;y0<N;y0+=chunk){if(state.renderId!==id)return;const yEnd=Math.min(N,y0+chunk);for(let y=y0;y<yEnd;y++){const v=(y+.5)/N;for(let x=0;x<N;x++){const f=basisGrid(x,y,prepared),index=y*N+x;for(let k=0;k<5;k++)arr[k][index]=f[k]}}progress(yEnd/N*90);if(yEnd<N)await delay()}
+if(state.renderId!==id)return;state.field=arr;state.dimension=N;state.params=p;tile.width=N;tile.height=N;$('tileInfo').textContent=`${N} × ${N}`;recolor();progress(100);say('Gotowe. Bryły pozostają w miejscu i w animacji zmieniają kształt.')} 
+function animationSettings(){let mode=e.animMode.value;if(mode==='drift')mode='morph';if(mode==='both')mode='morphcolors';return {mode,motion:clamp(n('motion',74)/100,0,1),colorLoops:clamp(Math.round(n('colorLoops',2)),1,12),duration:clamp(n('duration',4),1,60)}}
+function sampleField(u,v){const N=state.dimension,a=state.field,xx=mod(u*N-.5,N),yy=mod(v*N-.5,N),x0=Math.floor(xx),y0=Math.floor(yy),x1=(x0+1)%N,y1=(y0+1)%N,dx=xx-x0,dy=yy-y0,p00=y0*N+x0,p01=y0*N+x1,p10=y1*N+x0,p11=y1*N+x1;
+return a.map(f=>mix(mix(f[p00],f[p01],dx),mix(f[p10],f[p11],dx),dy))}
+function shading(z,p,pal,phase){const len=pal.length,scale=(.75+p.bands*.155)*(.73+p.layers*.031),paletteShift=p.shift/256*len;let level=Math.max(0,z)*scale+paletteShift+phase;let j=Math.floor(level),frac=level-j;j=mod(j,len);const col=pal[j],next=pal[(j+1)%len],smoothWidth=(1-p.sharp)*.45;const interp=smoothWidth>0?clamp((frac-(1-smoothWidth))/smoothWidth,0,1):0;const k=interp*interp*(3-2*interp);return [0,1,2].map(ch=>Math.round(clamp(((mix(col[ch],next[ch],k)-128)*p.contrast+128)*p.brightness,0,255)))}
+function dynamicValue(a,phase,s){if(s.mode==='colors')return a[0];const theta=phase*Math.PI*2,mag=s.motion*2.15;return Math.max(0,a[0]+mag*(a[1]*Math.sin(theta)+a[2]*(Math.cos(theta)-1)+a[3]*Math.sin(2*theta)+a[4]*(Math.cos(2*theta)-1)))}
+function renderPixels(W,H,phase,settings,pal,outIndices){const img=outIndices?null:new ImageData(W,H),pix=img?img.data:null,p=state.params,A=state.field,N=state.dimension,len=pal.length,theta=phase*2*Math.PI,morph=settings.mode!=='colors',mag=morph?settings.motion*2.15*(settings.mode==='wobble'?.35:1):0,weights=[1,mag*Math.sin(theta),mag*(Math.cos(theta)-1),mag*Math.sin(2*theta),mag*(Math.cos(2*theta)-1)],changeColors=settings.mode==='colors'||settings.mode==='morphcolors',colorShift=changeColors?phase*len*settings.colorLoops:0,factor=(.75+p.bands*.155)*(.73+p.layers*.031),paletteShift=p.shift/256*len,edge=(1-p.sharp)*.45;
+const xs=Array.from({length:W},(_,x)=>{const a=mod((x+.5)*N/W-.5,N),i=Math.floor(a);return [i,(i+1)%N,a-i]}),ys=Array.from({length:H},(_,y)=>{const a=mod((y+.5)*N/H-.5,N),i=Math.floor(a);return [i,(i+1)%N,a-i]});let o=0;
+for(let y=0;y<H;y++){const [y0,y1,ty]=ys[y],r0=y0*N,r1=y1*N;for(let x=0;x<W;x++){const [x0,x1,tx]=xs[x],p00=r0+x0,p01=r0+x1,p10=r1+x0,p11=r1+x1;let z=0;for(let k=0;k<5;k++){const w=weights[k];if(w===0)continue;const data=A[k],a=data[p00],b=data[p01],c=data[p10],d=data[p11];z+=w*mix(mix(a,b,tx),mix(c,d,tx),ty)}const level=Math.max(0,z)*factor+paletteShift+colorShift,integer=Math.floor(level),j=mod(integer,len),fraction=level-integer,k=edge>0?clamp((fraction-(1-edge))/edge,0,1):0,blend=k*k*(3-2*k);
+if(outIndices){outIndices[o++]=Math.floor((j+blend)*256/len)&255;continue}const first=pal[j],last=pal[(j+1)%len];for(let q=0;q<3;q++)pix[o++]=clamp(((mix(first[q],last[q],blend)-128)*p.contrast+128)*p.brightness,0,255);pix[o++]=255}}return img}
+function recolor(){if(!state.field||state.building)return;const pal=paletteValues(),s=animationSettings(),img=renderPixels(state.dimension,state.dimension,state.playing?state.phase:0,s,pal);tctx.putImageData(img,0,0);drawRepeat()}
+function drawRepeat(){const c=repeat,r=clamp(Math.round(n('repeats',4)),2,10),size=c.width;const pat=rctx.createPattern(tile,'repeat');if(!pat)return;rctx.save();rctx.clearRect(0,0,c.width,c.height);rctx.setTransform(size/(tile.width*r),0,0,size/(tile.height*r),0,0);rctx.fillStyle=pat;rctx.fillRect(0,0,tile.width*r,tile.height*r);rctx.restore();$('repeatInfo').textContent=`${r} × ${r}`}
+function start(){if(!state.field){say('Najpierw wygeneruj kafelek.');return}if(state.playing){stopPreview();say('Animacja wstrzymana.');return}state.playing=true;state.playStart=performance.now()-state.phase*animationSettings().duration*1000;let previous=0;$('playBtn').textContent='PAUZA ANIMACJI';const step=now=>{if(!state.playing)return;if(now-previous<80){state.raf=requestAnimationFrame(step);return}previous=now;const s=animationSettings();state.phase=mod((now-state.playStart)/(s.duration*1000),1);const maxPreview=Math.min(state.dimension,Math.max(300,Math.min(540,Math.round(tile.getBoundingClientRect().width*Math.min(devicePixelRatio||1,2))))),img=renderPixels(maxPreview,maxPreview,state.phase,s,paletteValues()),off=state.previewCanvas||(state.previewCanvas=document.createElement('canvas'));off.width=maxPreview;off.height=maxPreview;off.getContext('2d').putImageData(img,0,0);tctx.imageSmoothingEnabled=true;tctx.clearRect(0,0,tile.width,tile.height);tctx.drawImage(off,0,0,tile.width,tile.height);drawRepeat();state.raf=requestAnimationFrame(step)};state.raf=requestAnimationFrame(step);say('Bryły puchną i zmieniają kontury. Żaden fragment nie jest przesuwany po ekranie.')}
+function stopPreview(){const was=state.playing;state.playing=false;cancelAnimationFrame(state.raf);$('playBtn').textContent='START ANIMACJI';if(was&&!state.building&&state.field)recolor()}
+function cancel(){state.cancelGif=true;stopPreview();say('Zatrzymano.')}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000)}
+async function png(){if(!state.field){say('Najpierw wygeneruj kafelek.');return}const img=renderPixels(state.dimension,state.dimension,0,animationSettings(),paletteValues()),c=document.createElement('canvas');c.width=state.dimension;c.height=state.dimension;c.getContext('2d').putImageData(img,0,0);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob){say('Nie udało się utworzyć PNG.');return}download(blob,`kafel_fraktalny_1.5_${state.dimension}_${Math.round(n('seed'))}.png`);say('Pobrano PNG z wielkimi kolorowymi bryłami.')}
+function gifHeader(bytes,w,h,pal,loop){const push=(...x)=>bytes.push(...x),word=x=>push(x&255,(x>>>8)&255);for(const c of 'GIF89a')push(c.charCodeAt(0));word(w);word(h);push(0xf7,0,0);for(let i=0;i<768;i++)push(pal[i]);if(loop){push(0x21,0xff,0x0b);for(const c of 'NETSCAPE2.0')push(c.charCodeAt(0));push(3,1,0,0,0)}}
+function lzw(indices){const output=[],dict=new Map();let codeSize=9,nextCode=258,bitBuffer=0,bits=0;const emit=c=>{bitBuffer|=c<<bits;bits+=codeSize;while(bits>=8){output.push(bitBuffer&255);bitBuffer>>>=8;bits-=8}};emit(256);let prefix=indices[0];for(let i=1;i<indices.length;i++){const suffix=indices[i],key=prefix*256+suffix,found=dict.get(key);if(found!==undefined){prefix=found;continue}emit(prefix);if(nextCode<4096){dict.set(key,nextCode++);if(nextCode>(1<<codeSize)&&codeSize<12)codeSize++}else{emit(256);dict.clear();codeSize=9;nextCode=258}prefix=suffix}emit(prefix);emit(257);if(bits)output.push(bitBuffer&255);return output}
+function writeGifFrame(bytes,indices,w,h,delay){const push=(...x)=>bytes.push(...x),word=x=>push(x&255,(x>>>8)&255);push(0x21,0xf9,4,0x04);word(delay);push(0,0,0x2c);word(0);word(0);word(w);word(h);push(0,8);const encoded=lzw(indices);for(let i=0;i<encoded.length;i+=255){const count=Math.min(255,encoded.length-i);push(count);for(let j=i;j<i+count;j++)bytes.push(encoded[j])}push(0)}
+async function gif(){if(state.building)return;if(!state.field){say('Najpierw wygeneruj kafelek.');return}const W=clamp(Math.round(n('gifSize',320)),64,1024),H=W,frames=clamp(Math.round(n('gifFrames',24)),4,80),pixels=W*H*frames;if(pixels>14000000){say('Ten GIF wymagałby zbyt wiele pamięci. Zmniejsz rozmiar lub liczbę klatek.');return}state.building=true;state.cancelGif=false;const btn=$('gifBtn');btn.disabled=true;const wasPlaying=state.playing;stopPreview();state.cancelGif=false;say('Tworzę GIF z prawdziwym morfowaniem brył...');progress(0);try{const pal=paletteValues(),s=animationSettings(),bytes=[];let table=new Uint8Array(768),pp=state.params;for(let i=0;i<256;i++){const pos=i*pal.length/256,j=Math.floor(pos),t=pos-j;const a=pal[j%pal.length],b=pal[(j+1)%pal.length];for(let q=0;q<3;q++)table[i*3+q]=clamp(Math.round(((mix(a[q],b[q],t)-128)*pp.contrast+128)*pp.brightness),0,255)}gifHeader(bytes,W,H,table,e.gifLoop.checked);const interval=Math.max(2,Math.round(s.duration*100/frames));for(let i=0;i<frames;i++){if(state.cancelGif)throw new Error('anulowano');const indices=new Uint8Array(W*H);indices._table=table;renderPixels(W,H,i/frames,s,pal,indices);writeGifFrame(bytes,indices,W,H,interval);progress((i+1)/frames*100);say(`GIF: klatka ${i+1} z ${frames}`);await delay()}bytes.push(0x3b);const blob=new Blob([Uint8Array.from(bytes)],{type:'image/gif'});download(blob,`kafel_morfowanie_1.5_${W}x${H}_${frames}kl.gif`);say(`Gotowe: ${frames} klatek GIF. Bryły zmieniają kształty w miejscu.`);progress(100)}catch(err){say(err.message==='anulowano'?'Przerwano tworzenie GIF.':'Błąd GIF: '+err.message)}finally{state.building=false;btn.disabled=false;if(wasPlaying&&!state.cancelGif&&state.field)start()}}
+async function copyCss(){if(!state.field){say('Najpierw wygeneruj kafelek.');return}let data;try{data=tile.toDataURL('image/png')}catch{say('Nie udało się odczytać obrazu.');return}const txt=`background-image:url("${data}");background-repeat:repeat;background-size:auto;`;try{await navigator.clipboard.writeText(txt);say('Skopiowano CSS tła.')}catch{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();say(ok?'Skopiowano CSS tła.':'Nie można skopiować automatycznie.')}}
+function randomize(){const rand=rng((Date.now()^Math.floor(Math.random()*1e9))>>>0);e.seed.value=String(1+Math.floor(rand()*999999998));e.bigCount.value=String(5+Math.floor(rand()*6));e.midCount.value=String(10+Math.floor(rand()*11));e.smallCount.value=String(20+Math.floor(rand()*21));e.layers.value=String(7+Math.floor(rand()*6));e.bands.value=String(5+Math.floor(rand()*8));e.fatness.value=String(75+Math.floor(rand()*22));e.overlap.value=String(58+Math.floor(rand()*28));e.sharpness.value=String(87+Math.floor(rand()*13));e.shift.value=String(Math.floor(rand()*256));generate()}
+$('addColor').addEventListener('click',()=>{if(state.colors.length>=20){say('Maksymalnie 20 kolorów.');return}state.colors.push(state.colors[0]);e.palette.value='custom';refreshColors();recolor()});
+$('removeColor').addEventListener('click',()=>{if(state.colors.length<=2){say('Muszą zostać co najmniej dwa kolory.');return}state.colors.pop();e.palette.value='custom';refreshColors();recolor()});
+$('reverseColors').addEventListener('click',()=>{state.colors.reverse();e.palette.value='custom';refreshColors();recolor()});
+$('saveColors').addEventListener('click',()=>{try{localStorage.setItem('kafel_fraktalny_1.5_paleta',JSON.stringify(state.colors));say('Twoje kolory zapisane w przeglądarce.')}catch{say('Przeglądarka nie pozwala zapisać palety.')}});
+e.palette.addEventListener('change',()=>setColors(e.palette.value));
+$('generateBtn').addEventListener('click',()=>{generate().catch(err=>{say('Nie udało się wygenerować kafelka: '+err.message);progress(0)})});$('randomBtn').addEventListener('click',randomize);$('downloadBtn').addEventListener('click',png);$('copyCssBtn').addEventListener('click',copyCss);$('playBtn').addEventListener('click',start);$('stopBtn').addEventListener('click',cancel);$('gifBtn').addEventListener('click',gif);
+e.repeats.addEventListener('change',drawRepeat);
+for(const key of ['layers','bands','sharpness','shift','brightness','contrast'])e[key].addEventListener('change',()=>{if(state.params){state.params=collect();recolor()}});
+for(const key of ['seed','size','bigCount','midCount','smallCount','fatness','overlap'])e[key].addEventListener('change',()=>{generate().catch(err=>{say('Błąd obliczeń: '+err.message);progress(0)})});
+for(const key of ['animMode','motion','colorLoops','duration'])e[key].addEventListener('change',()=>{if(!state.playing)recolor()});
+try{const saved=JSON.parse(localStorage.getItem('kafel_fraktalny_1.5_paleta')||localStorage.getItem('kafel_fraktalny_1.4_paleta')||localStorage.getItem('kafel_fraktalny_1.3_paleta')||'null');if(Array.isArray(saved)&&saved.length>=2&&saved.length<=20&&saved.every(x=>/^#[0-9a-fA-F]{6}$/.test(x))){state.colors=saved;e.palette.value='custom'}}catch{}
+refreshColors();generate().catch(err=>say('Nie udało się rozpocząć: '+err.message));
+})();
+</script>
+</body>
+</html>
