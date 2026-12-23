@@ -1,0 +1,119 @@
+{
+  "name": "KWASOTYP",
+  "version": "1.0",
+  "verification": "Unicode cmap: 18 Polish diacritics present",
+  "fonts": [
+    {
+      "name": "Rubik Beastly",
+      "sha": "17b5507951c3f4113b3583c3a68bae54457e97bd",
+      "category": "psychodelia",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikBeastly-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikbeastly"
+    },
+    {
+      "name": "Rubik Puddles",
+      "sha": "e888b5a028ac9201d7072fc7d77a3fcde83187aa",
+      "category": "psychodelia",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikPuddles-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikpuddles"
+    },
+    {
+      "name": "Rubik Wet Paint",
+      "sha": "99467661dd2ad3e91fd2449f94c8c7415102220d",
+      "category": "psychodelia",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikWetPaint-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikwetpaint"
+    },
+    {
+      "name": "Rubik Glitch",
+      "sha": "01399b166924f94c2ccf42d781835962c324aac1",
+      "category": "punk",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikGlitch-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikglitch"
+    },
+    {
+      "name": "Rubik Bubbles",
+      "sha": "dbfaaa72f262144e200642ac9245a7fe714f0f58",
+      "category": "hippie",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikBubbles-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikbubbles"
+    },
+    {
+      "name": "Rubik Dirt",
+      "sha": "5c8858a71b57f24c6fe10fe0ca327ef775a07dbb",
+      "category": "punk",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikDirt-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikdirt"
+    },
+    {
+      "name": "Rubik Vinyl",
+      "sha": "168fd19eb18654da977ff74ba0d3ac5d3226938e",
+      "category": "hippie",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikVinyl-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikvinyl"
+    },
+    {
+      "name": "Rubik Spray Paint",
+      "sha": "bd4496543143278bf1e1e195e8f287b893af1a2c",
+      "category": "punk",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikSprayPaint-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikspraypaint"
+    },
+    {
+      "name": "Oi",
+      "sha": "5191530869caa67bed7636ea783ef893c601a104",
+      "category": "hippie",
+      "license": "OFL-1.1",
+      "file": "fonts/Oi-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/oi"
+    },
+    {
+      "name": "Ribeye Marrow",
+      "sha": "4fd058d6a51f7ed8cc5b778db4b5ac8dbc1d61c2",
+      "category": "hippie",
+      "license": "OFL-1.1",
+      "file": "fonts/RibeyeMarrow-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/ribeyemarrow"
+    },
+    {
+      "name": "Righteous",
+      "sha": "07fc0b45132b1d7039c202e6d09c91b1a137ec26",
+      "category": "hippie",
+      "license": "OFL-1.1",
+      "file": "fonts/Righteous-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/righteous"
+    },
+    {
+      "name": "Rubik Moonrocks",
+      "sha": "e007c54ee712acce0d43c9ff3319a00d3b069e18",
+      "category": "psychodelia",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikMoonrocks-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikmoonrocks"
+    },
+    {
+      "name": "Rubik Microbe",
+      "sha": "e79eafb130c7912adb7e4f7595eade39360d69b8",
+      "category": "psychodelia",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikMicrobe-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikmicrobe"
+    },
+    {
+      "name": "Rubik Distressed",
+      "sha": "55f00caf35963698eaaafa583fb5509213c52c5d",
+      "category": "punk",
+      "license": "OFL-1.1",
+      "file": "fonts/RubikDistressed-Regular.ttf",
+      "source": "https://github.com/google/fonts/tree/main/ofl/rubikdistressed"
+    }
+  ]
+}
