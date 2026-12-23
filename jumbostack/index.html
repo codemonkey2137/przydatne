@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JumboStack — Pokémon TCG Jumbo</title>
+<meta name="description" content="Galeria kart Pokémon TCG Jumbo z warstwowym systemem obrazów i fallbackami CDN.">
+<meta name="theme-color" content="#070a0f">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#070a0f;--panel:#10151d;--panel2:#171e29;--line:#2c3748;--txt:#f5f8ff;--muted:#91a0b7;--red:#ef3340;--yellow:#ffd83d;--green:#41dc83;--bad:#ff626d}
+html{scroll-behavior:smooth}
+body{margin:0;min-width:320px;background:radial-gradient(circle at 10% 0,rgba(239,51,64,.18),transparent 25rem),radial-gradient(circle at 90% 10%,rgba(70,120,255,.13),transparent 28rem),var(--bg);color:var(--txt);font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+button,input,select{font:inherit}a{color:inherit}:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}.wrap{width:min(1500px,calc(100% - 20px));margin:auto}
+header{position:sticky;top:0;z-index:100;background:rgba(7,10,15,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:900;letter-spacing:-.04em}
+.ball{width:35px;aspect-ratio:1;border:3px solid white;border-radius:50%;background:linear-gradient(#ef3340 0 43%,#fff 43% 57%,#eee 57%);position:relative}
+.ball:after{content:"";position:absolute;width:9px;aspect-ratio:1;border:3px solid #111;border-radius:50%;background:white;left:50%;top:50%;transform:translate(-50%,-50%)}
+.logo b{color:var(--yellow)}.links{display:flex;gap:7px;flex-wrap:wrap}
+.btn,.links a{min-height:42px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:9px;padding:8px 11px;background:var(--panel);color:var(--muted);font-weight:800;text-decoration:none;cursor:pointer}
+.btn:hover,.links a:hover{color:white;border-color:#63738e}
+.hero{padding:40px 0 16px}.hero h1{margin:0;font-size:clamp(2.5rem,9vw,6.6rem);line-height:.86;letter-spacing:-.07em}.hero h1 span{color:var(--red)}
+.hero p{max-width:900px;color:var(--muted);line-height:1.6;font-size:clamp(.95rem,1.7vw,1.12rem)}
+.note{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:9px;background:rgba(255,216,61,.05);color:var(--muted);line-height:1.55}.note strong{color:var(--txt)}
+.controls{position:sticky;top:65px;z-index:90;display:grid;grid-template-columns:minmax(180px,1.6fr) repeat(3,minmax(120px,.6fr)) auto;gap:9px;padding:10px;margin:14px 0;border:1px solid var(--line);border-radius:13px;background:rgba(16,21,29,.95);backdrop-filter:blur(12px)}
+.field{display:grid;gap:4px}.field label{color:var(--muted);text-transform:uppercase;font-size:.68rem;font-weight:900;letter-spacing:.08em}
+.field input,.field select{min-height:44px;width:100%;padding:8px 10px;color:var(--txt);background:#090e16;border:1px solid var(--line);border-radius:8px}
+.status{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:13px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.led{width:11px;aspect-ratio:1;border-radius:50%;background:var(--yellow);box-shadow:0 0 12px currentColor}.led.ok{background:var(--green)}.led.bad{background:var(--bad)}
+.status small{color:var(--muted)}.stats{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:999px;padding:5px 8px;background:var(--panel2);color:var(--muted);font-size:.74rem}
+.grid{--min:190px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--min)),1fr));gap:12px;padding-bottom:50px}.grid.compact{--min:145px}
+.card{min-width:0;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:13px;display:flex;flex-direction:column}
+.card[data-image="ok"]{border-color:rgba(65,220,131,.4)}.card[data-image="bad"]{border-color:rgba(255,98,109,.42)}
+.art{position:relative;aspect-ratio:2.5/3.5;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.04),transparent 50%),repeating-linear-gradient(45deg,#0a1019 0,#0a1019 12px,#0d1420 12px,#0d1420 24px)}
+.image-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;z-index:1}.image-layer.loaded{opacity:1;z-index:20}.image-layer.failed{display:none}
+.loader{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--muted);font-size:.75rem;line-height:1.5}
+.loader:before{content:"";width:38px;aspect-ratio:1;border:3px solid var(--line);border-top-color:var(--yellow);border-radius:50%;animation:spin .8s linear infinite;margin:auto auto 10px}@keyframes spin{to{transform:rotate(360deg)}}
+.card[data-image="ok"] .loader{display:none}.card[data-image="bad"] .loader:before{display:none}.card[data-image="bad"] .loader{color:var(--bad)}
+.num{position:absolute;z-index:50;left:7px;top:7px;padding:4px 6px;border:1px solid rgba(255,255,255,.18);border-radius:7px;background:rgba(3,6,10,.86);font-size:.67rem;font-weight:900}
+.source{position:absolute;z-index:50;right:7px;top:7px;padding:4px 6px;border-radius:7px;background:rgba(3,6,10,.86);border:1px solid rgba(255,255,255,.18);color:#b6c1d3;font-size:.6rem}
+.meta{display:grid;gap:7px;padding:10px;flex:1}.meta h2{margin:0;font-size:.91rem;line-height:1.2;overflow-wrap:anywhere}.ids{font-size:.68rem;color:var(--muted);overflow-wrap:anywhere}
+.actions{display:flex;gap:6px;margin-top:auto}.actions a{flex:1;min-height:36px;display:grid;place-items:center;padding:5px;text-decoration:none;font-size:.67rem;font-weight:900;border:1px solid var(--line);border-radius:7px;background:var(--panel2)}
+.actions a:hover{color:var(--yellow);border-color:var(--yellow)}.empty{grid-column:1/-1;padding:50px 20px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+footer{border-top:1px solid var(--line);color:var(--muted);padding:25px 0 40px;font-size:.8rem;line-height:1.5}
+@media(max-width:900px){.controls{grid-template-columns:1fr 1fr}.controls .search{grid-column:1/-1}}
+@media(max-width:560px){.wrap{width:min(100% - 12px,1500px)}.top{padding:8px 0;align-items:flex-start;flex-wrap:wrap}.links{width:100%}.controls{position:relative;top:auto;grid-template-columns:1fr}.controls .search{grid-column:auto}.stats{margin-left:21px}.grid{--min:145px;gap:7px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap top">
+ <a href="#top" class="logo"><span class="ball" aria-hidden="true"></span><span>JUMBO<b>STACK</b></span></a>
+ <div class="links">
+  <a href="https://tcgdex.net/database/misc-miscellaneous/jumbo-jumbo-cards" target="_blank" rel="noopener noreferrer">TCGDEX JUMBO</a>
+  <a href="https://github.com/tcgdex/cards-database" target="_blank" rel="noopener noreferrer">GITHUB</a>
+  <button class="btn" type="button" id="reload">PRZEŁADUJ</button>
+ </div>
+</div>
+</header>
+<main class="wrap" id="top">
+<section class="hero">
+ <h1>JUMBO<br><span>CARDS</span></h1>
+ <p>Karty pobierane są z prawdziwego rekordu TCGdex. Nie zgadujemy już ścieżek typu <code>/jumbo/1/</code>. Każda karta dostaje stos obrazów — WebP, PNG, JPG oraz kopie językowe — ułożone dokładnie jeden nad drugim.</p>
+ <div class="note"><strong>404 jednej warstwy nie zabija karty.</strong> Martwy obraz znika, a kod odpala następną warstwę. Najpierw próbuje adresu zwróconego przez API, potem inne formaty i języki.</div>
+</section>
+<section class="controls">
+ <div class="field search"><label for="q">Szukaj</label><input id="q" type="search" autocomplete="off" placeholder="Pikachu, Charizard, numer…"></div>
+ <div class="field"><label for="sort">Sortuj</label><select id="sort"><option value="number">Numer ↑</option><option value="number-desc">Numer ↓</option><option value="name">Nazwa A–Z</option></select></div>
+ <div class="field"><label for="density">Rozmiar</label><select id="density"><option value="normal">Duże</option><option value="compact">Gęste</option></select></div>
+ <div class="field"><label for="langFallback">Fallback</label><select id="langFallback"><option value="all">EN + FR + DE + ES + IT</option><option value="en">Tylko EN</option></select></div>
+ <button class="btn" id="clear" type="button">WYCZYŚĆ</button>
+</section>
+<div class="status" role="status" aria-live="polite">
+ <span class="led" id="led"></span>
+ <div><strong id="statusTitle">ŁADOWANIE BAZY…</strong><br><small id="statusText">Pobieram set jumbo.</small></div>
+ <div class="stats"><span class="chip" id="total">0 kart</span><span class="chip" id="visible">0 widocznych</span><span class="chip" id="images">0 obrazów OK</span><span class="chip" id="broken">0 bez obrazu</span></div>
+</div>
+<section class="grid" id="grid"><div class="empty">Ładowanie…</div></section>
+</main>
+<footer><div class="wrap">Dane i obrazy: TCGdex. Ten HTML nie przechowuje grafik kart. System obrazu korzysta wyłącznie z adresu bazowego zwróconego przez API, a następnie testuje warstwy formatów/języków.</div></footer>
+<script>
+(() => {
+"use strict";
+const API_SET = "https://api.tcgdex.net/v2/en/sets/jumbo";
+const API_FILTER = "https://api.tcgdex.net/v2/en/cards?set.id=eq:jumbo";
+const CACHE_KEY = "jumbostack.tcgdex.cards.v5";
+const $ = s => document.querySelector(s);
+const ui = {q:$("#q"),sort:$("#sort"),density:$("#density"),langFallback:$("#langFallback"),clear:$("#clear"),reload:$("#reload"),grid:$("#grid"),led:$("#led"),statusTitle:$("#statusTitle"),statusText:$("#statusText"),total:$("#total"),visible:$("#visible"),images:$("#images"),broken:$("#broken")};
+const state = {cards:[],loaded:0,broken:0,renderId:0,controller:null};
+const collator = new Intl.Collator("pl",{numeric:true,sensitivity:"base"});
+function loadCache(){try{const x=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(!x||!Array.isArray(x.cards)||!x.cards.length)return null;return x}catch{return null}}
+function saveCache(cards){try{localStorage.setItem(CACHE_KEY,JSON.stringify({time:Date.now(),cards}))}catch{}}
+function cleanCard(c){if(!c||typeof c!=="object")return null;const id=String(c.id||"").trim();const localId=String(c.localId??"").trim();const name=String(c.name||id||localId||"Nieznana karta").trim();const image=typeof c.image==="string"?c.image.replace(/\/+$/,""):"";if(!id&&!localId)return null;return{id,localId,name,image}}
+function normalize(data){const arr=Array.isArray(data)?data:Array.isArray(data?.cards)?data.cards:[];return arr.map(cleanCard).filter(Boolean)}
+function makeImageCandidates(base){if(!base)return[];const result=[],seen=new Set();const add=url=>{if(!url||seen.has(url))return;seen.add(url);result.push(url)};const bases=[base];if(ui.langFallback.value==="all"){for(const lang of["fr","de","es","it"]){if(base.includes("/en/"))bases.push(base.replace("/en/",`/${lang}/`))}}for(const b of bases){add(`${b}/high.webp`);add(`${b}/high.png`);add(`${b}/high.jpg`);add(`${b}/low.webp`);add(`${b}/low.png`);add(`${b}/low.jpg`)}return result}
+function sourceName(url){try{const m=url.match(/assets\.tcgdex\.net\/([^/]+)\//);const lang=m?.[1]?.toUpperCase()||"?";if(url.includes("/high.webp"))return`${lang} WEBP`;if(url.includes("/high.png"))return`${lang} PNG`;if(url.includes("/high.jpg"))return`${lang} JPG`;if(url.includes("/low.webp"))return`${lang} LOW`;return lang}catch{return"?"}}
+function createImageStack(card,article){
+ const art=document.createElement("a");art.className="art";art.target="_blank";art.rel="noopener noreferrer";
+ const number=document.createElement("span");number.className="num";number.textContent=card.localId?`#${card.localId}`:card.id;
+ const source=document.createElement("span");source.className="source";source.textContent="SZUKAM…";
+ const loader=document.createElement("div");loader.className="loader";loader.innerHTML="<span>Sprawdzam kolejne warstwy obrazu…</span>";
+ art.append(number,source,loader);
+ const candidates=makeImageCandidates(card.image);
+ if(!candidates.length){article.dataset.image="bad";loader.innerHTML="<span>API nie podało adresu obrazu.</span>";source.textContent="BRAK URL";state.broken++;refreshCounters();return art}
+ const layers=candidates.map((url,index)=>{const img=document.createElement("img");img.className="image-layer";img.alt=index===0?`${card.name} — Pokémon TCG Jumbo`:"";img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";img.dataset.url=url;img.dataset.index=String(index);art.appendChild(img);return img});
+ let current=0,finished=false;
+ const tryLayer=index=>{
+  if(finished)return;
+  if(index>=layers.length){finished=true;article.dataset.image="bad";source.textContent="404 × ALL";loader.innerHTML="<span>Wszystkie warstwy zwróciły błąd.<br>Sam TCGdex nie ma działającego skanu.</span>";state.broken++;refreshCounters();return}
+  current=index;const img=layers[index],url=candidates[index];source.textContent=`${index+1}/${layers.length}`;
+  img.onload=()=>{if(finished)return;finished=true;img.classList.add("loaded");article.dataset.image="ok";source.textContent=sourceName(url);art.href=url;state.loaded++;refreshCounters()};
+  img.onerror=()=>{img.classList.add("failed");img.removeAttribute("src");if(current===index)tryLayer(index+1)};
+  img.src=url
+ };
+ tryLayer(0);return art
+}
+function createCard(card){
+ const article=document.createElement("article");article.className="card";article.dataset.image="loading";
+ const art=createImageStack(card,article);
+ const meta=document.createElement("div");meta.className="meta";
+ const h2=document.createElement("h2");h2.textContent=card.name;
+ const ids=document.createElement("div");ids.className="ids";ids.textContent=`ID: ${card.id||"—"} • localId: ${card.localId||"—"}`;
+ const actions=document.createElement("div");actions.className="actions";
+ const api=document.createElement("a");api.href="https://api.tcgdex.net/v2/en/cards/"+encodeURIComponent(card.id);api.target="_blank";api.rel="noopener noreferrer";api.textContent="JSON";
+ const direct=document.createElement("a");direct.href=card.image?card.image+"/high.webp":"https://tcgdex.net/";direct.target="_blank";direct.rel="noopener noreferrer";direct.textContent="OBRAZ";
+ actions.append(api,direct);meta.append(h2,ids,actions);article.append(art,meta);return article
+}
+function filteredCards(){
+ const q=ui.q.value.trim().toLocaleLowerCase("pl");
+ let list=state.cards.filter(c=>!q||c.name.toLocaleLowerCase("pl").includes(q)||c.id.toLocaleLowerCase("pl").includes(q)||c.localId.toLocaleLowerCase("pl").includes(q));
+ if(ui.sort.value==="name")list.sort((a,b)=>collator.compare(a.name,b.name));
+ else if(ui.sort.value==="number-desc")list.sort((a,b)=>collator.compare(b.localId||b.id,a.localId||a.id));
+ else list.sort((a,b)=>collator.compare(a.localId||a.id,b.localId||b.id));
+ return list
+}
+function refreshCounters(){ui.total.textContent=`${state.cards.length} kart`;ui.images.textContent=`${state.loaded} obrazów OK`;ui.broken.textContent=`${state.broken} bez obrazu`}
+function render(){
+ state.renderId++;state.loaded=0;state.broken=0;const list=filteredCards();ui.grid.classList.toggle("compact",ui.density.value==="compact");ui.visible.textContent=`${list.length} widocznych`;refreshCounters();ui.grid.replaceChildren();
+ if(!list.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=state.cards.length?"Nic nie pasuje do filtra.":"Brak kart.";ui.grid.appendChild(empty);return}
+ const frag=document.createDocumentFragment();for(const card of list)frag.appendChild(createCard(card));ui.grid.appendChild(frag)
+}
+function setStatus(type,title,text){ui.led.className="led"+(type==="ok"?" ok":type==="bad"?" bad":"");ui.statusTitle.textContent=title;ui.statusText.textContent=text}
+async function fetchJSON(url,signal){const res=await fetch(url,{method:"GET",mode:"cors",cache:"no-store",signal,headers:{Accept:"application/json"}});if(!res.ok)throw new Error(`HTTP ${res.status}`);return res.json()}
+async function loadCards(force=false){
+ if(state.controller)state.controller.abort();
+ const controller=new AbortController();state.controller=controller;const timeout=setTimeout(()=>controller.abort(),12000);const cache=loadCache();
+ if(cache?.cards?.length&&!force){state.cards=cache.cards.map(cleanCard).filter(Boolean);setStatus("","CACHE WCZYTANY",`Mam ${state.cards.length} kart. Równolegle próbuję świeżej bazy.`);render()}
+ try{
+  let data;
+  try{data=await fetchJSON(API_SET,controller.signal)}
+  catch(firstError){setStatus("","PIERWSZY ENDPOINT PADŁ",`${firstError.message}. Próbuję filtrowanej listy kart.`);data=await fetchJSON(API_FILTER,controller.signal)}
+  const cards=normalize(data);if(!cards.length)throw new Error("API zwróciło pustą tablicę");
+  state.cards=cards;saveCache(cards);setStatus("ok","BAZA GOTOWA",`${cards.length} kart. Obrazy mają warstwowe fallbacki.`);render()
+ }catch(error){
+  if(error?.name==="AbortError"){setStatus(cache?.cards?.length?"":"bad",cache?.cards?.length?"API MILCZY — CACHE ŻYJE":"API NIE ODPOWIADA",cache?.cards?.length?"Pokazuję ostatnią poprawną kopię.":"Brak wcześniejszego cache. Otwórz stronę przez http/https zamiast file:// albo spróbuj ponownie.")}
+  else if(cache?.cards?.length){state.cards=cache.cards.map(cleanCard).filter(Boolean);setStatus("","API PADŁO — UŻYWAM CACHE",`${error.message}. Zostało ${state.cards.length} zapisanych kart.`);render()}
+  else{setStatus("bad","NIE UDAŁO SIĘ POBRAĆ LISTY",`${error.message}. To błąd danych/API, nie pojedynczych obrazów.`);ui.grid.innerHTML='<div class="empty">Nie mam jeszcze cache, a oba źródła API odmówiły współpracy.<br><br>Kliknij <b>PRZEŁADUJ</b> albo uruchom plik przez zwykły serwer HTTP.</div>'}
+ }finally{clearTimeout(timeout);if(state.controller===controller)state.controller=null}
+}
+let searchTimer=0;
+ui.q.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,100)});
+ui.sort.addEventListener("change",render);ui.density.addEventListener("change",render);ui.langFallback.addEventListener("change",render);
+ui.clear.addEventListener("click",()=>{ui.q.value="";ui.sort.value="number";render();ui.q.focus()});
+ui.reload.addEventListener("click",()=>loadCards(true));
+window.addEventListener("beforeunload",()=>{clearTimeout(searchTimer);if(state.controller)state.controller.abort()},{once:true});
+loadCards(false);
+})();
+</script>
+</body>
+</html>
