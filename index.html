@@ -4,26 +4,23 @@ layout: null
 {%- assign static_paths = site.static_files | map: "path" -%}
 {%- assign page_paths = site.pages | map: "path" -%}
 {%- assign paths = static_paths | concat: page_paths -%}
-{%- assign folders = "" | split: "," -%}
-{%- assign ready = "" | split: "," -%}
+{%- assign projects = "" | split: "," -%}
 {%- for raw in paths -%}
   {%- assign p = raw -%}
   {%- assign lead = p | slice: 0, 1 -%}
   {%- if lead == "/" -%}{%- assign p = p | remove_first: "/" -%}{%- endif -%}
   {%- assign parts = p | split: "/" -%}
-  {%- if parts.size > 1 -%}
-    {%- assign folder = parts[0] -%}
-    {%- assign prefix = folder | slice: 0, 1 -%}
-    {%- unless prefix == "." or prefix == "_" or folder == "" -%}
-      {%- assign folders = folders | push: folder -%}
-      {%- if parts.size == 2 and parts[1] == "index.html" -%}
-        {%- assign ready = ready | push: folder -%}
-      {%- endif -%}
-    {%- endunless -%}
+  {%- assign ext = p | slice: -5, 5 | downcase -%}
+  {%- assign visible = true -%}
+  {%- for part in parts -%}
+    {%- assign first = part | slice: 0, 1 -%}
+    {%- if first == "." or first == "_" -%}{%- assign visible = false -%}{%- endif -%}
+  {%- endfor -%}
+  {%- if visible and ext == ".html" and p != "index.html" and p != "404.html" -%}
+    {%- assign projects = projects | push: p -%}
   {%- endif -%}
 {%- endfor -%}
-{%- assign folders = folders | uniq | sort_natural -%}
-{%- assign ready = ready | uniq -%}
+{%- assign projects = projects | uniq | sort_natural -%}
 <!doctype html>
 <html lang="pl">
 <head>
@@ -40,27 +37,35 @@ layout: null
 <body>
 <main>
 <header><h1>Przydatne<span style="color:var(--accent)">.</span></h1><p>Katalog projektów HTML</p></header>
-{% if folders.size > 0 %}
+{% if projects.size > 0 %}
 <div id="filter" hidden><label for="q">Szukaj projektu</label><input id="q" type="search" placeholder="Nazwa projektu" autocomplete="off"></div>
 {% endif %}
-<p id="count" aria-live="polite">Projekty: {{ folders.size }}</p>
+<p id="count" aria-live="polite">Projekty: {{ projects.size }}</p>
 <ul id="projects">
-{% for folder in folders %}
-{% assign slug = folder | url_encode | replace: "+", "%20" %}
-<li data-project="{{ folder | escape }}">
-{% if ready contains folder %}
-<a href="./{{ slug }}/"><span class="folder" aria-hidden="true">▰</span><span class="name">{{ folder | escape }}</span><span class="arrow" aria-hidden="true">›</span></a>
-{% else %}
-<a href="https://github.com/codemonkey2137/przydatne/tree/main/{{ slug }}"><span class="folder" aria-hidden="true">▱</span><span class="name">{{ folder | escape }}<span class="state">Brak index.html — otwórz pliki na GitHubie</span></span><span class="arrow" aria-hidden="true">↗</span></a>
+{% for project in projects %}
+{% assign parts = project | split: "/" %}
+{% assign filename = parts | last %}
+{% assign href = "" %}
+{% for part in parts %}
+  {% assign encoded = part | url_encode | replace: "+", "%20" %}
+  {% assign href = href | append: encoded %}
+  {% unless forloop.last %}{% assign href = href | append: "/" %}{% endunless %}
+{% endfor %}
+{% assign name = project | remove: ".html" %}
+{% if filename == "index.html" %}
+  {% assign name = project | remove: "/index.html" %}
+  {% assign href = href | remove: "index.html" %}
 {% endif %}
+<li data-project="{{ name | escape }}">
+<a href="./{{ href | escape }}"><span class="folder" aria-hidden="true">▰</span><span class="name">{{ name | escape }}</span><span class="arrow" aria-hidden="true">›</span></a>
 </li>
 {% endfor %}
 </ul>
-{% if folders.size == 0 %}
-<p>Nie ma jeszcze projektów. Dodaj katalog z plikiem <code>index.html</code>, aby pojawił się tutaj po publikacji.</p>
+{% if projects.size == 0 %}
+<p>Nie ma jeszcze projektów. Dodaj dowolny plik <code>.html</code>, aby pojawił się tutaj po publikacji.</p>
 {% endif %}
 <p id="empty" hidden>Nie znaleziono pasujących projektów.</p>
-<footer><a href="https://github.com/codemonkey2137/przydatne">Repozytorium</a> · <a href="https://github.com/codemonkey2137/przydatne/new/main">Dodaj projekt</a><p><small>Jeden katalog = jeden projekt. Lista aktualizuje się przy publikacji GitHub Pages.</small></p></footer>
+<footer><a href="https://github.com/codemonkey2137/przydatne">Repozytorium</a> · <a href="https://github.com/codemonkey2137/przydatne/new/main">Dodaj projekt</a><p><small>Lista wszystkich aplikacji HTML aktualizuje się automatycznie przy publikacji GitHub Pages.</small></p></footer>
 </main>
 <script>
 'use strict';
