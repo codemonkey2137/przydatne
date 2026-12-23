@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000900"><meta name="description" content="TRON 3D, zielony wireframe, trening z botem, endless, obracana kamera i lokalne wyniki."><title>TRON 3D — Kamera zza motocykla V6</title>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#000900"><meta name="description" content="TRON 3D, zielony wireframe, trening z botem, endless, obracana kamera i lokalne wyniki."><title>TRON 3D — Płynny skręt V7</title>
 <style>
 :root{color-scheme:dark;--g:#81ff80;--dim:#1d6b31;--bg:#000803;--panel:#001307ec}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--g);font-family:ui-monospace,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:clamp(12px,1.65vw,15px)}button,select,input{font:inherit}button,select{border:1px solid #398a43;background:#001708;color:#b8ffb2;border-radius:7px;min-height:44px;padding:8px 11px;cursor:pointer;line-height:1.2;white-space:normal;overflow-wrap:anywhere}button:hover{background:#123d19}button:active{transform:scale(.97)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}button:disabled{opacity:.5;cursor:not-allowed}#app{position:fixed;inset:0;inset-block-end:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:100dvh}header{z-index:5;pointer-events:none;padding:calc(6px + env(safe-area-inset-top)) 8px 4px;background:linear-gradient(#001205e8,#0012059c,transparent)}header>*{pointer-events:auto}.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.name{font-size:clamp(15px,2.4vw,23px);font-weight:900;letter-spacing:.08em;margin-right:auto;text-shadow:0 0 8px #2aff4355}.mini{min-height:34px;padding:5px 8px;font-size:12px;flex-shrink:1}.tip{margin-top:5px;padding:6px 9px;border-left:2px solid #55cf69;background:#001706d9;color:#b5ffc0;font-size:clamp(11px,1.6vw,14px);line-height:1.3;max-width:100%;overflow-wrap:anywhere}.stats{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;padding:4px 2px}.stats b{color:#e0ffe0}.game{position:relative;min-height:0;overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%;background:#000502}#canvas2{display:none;position:absolute;inset:0}.tag{position:absolute;z-index:3;pointer-events:none;font-weight:bold;font-size:12px;text-shadow:1px 1px #000,-1px -1px #000;white-space:nowrap;transform:translate(-50%,-115%)}#tagMe{color:#eaff6b}#tagBot{color:#ff8585}.camera{position:absolute;right:8px;top:8px;z-index:3;display:flex;gap:5px;flex-direction:column}.camera button{min-width:44px;font-weight:bold;background:#001307c9}.camera .wide{font-size:11px;max-width:88px}#message{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:min(92vw,460px);background:#001407ee;border:1px solid #56d36d;padding:18px;border-radius:12px;text-align:center;box-shadow:0 8px 40px #000a}#message h2{margin:0 0 10px;font-size:clamp(18px,4vw,27px)}#message p{line-height:1.5}#message button{min-width:135px}#message[hidden]{display:none}footer{z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));background:#000c05e8;border-top:1px solid #184f23}.pad{display:flex;gap:7px}.pad button{min-height:52px;min-width:65px;font-size:18px;font-weight:bold}.footnote{font-size:11px;opacity:.85;line-height:1.3;text-align:right}#settings{position:absolute;z-index:9;right:8px;top:calc(8px + env(safe-area-inset-top));width:min(95vw,390px);max-height:calc(100dvh - 16px);overflow:auto;background:var(--panel);border:1px solid var(--g);border-radius:11px;padding:12px;box-shadow:0 10px 40px #000b}#settings[hidden]{display:none}#settings h2{margin:0 0 12px;font-size:18px}#settings label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:9px 0;min-height:44px}#settings label span{flex:1}#settings select,#settings input{max-width:55%;min-width:110px}#settings input[type=range]{width:46%;min-width:90px}#settings .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.history{font-size:11px;max-height:120px;overflow:auto;line-height:1.6;border-top:1px solid #205b29;margin-top:10px}.tests{font-size:11px;color:#b7dcb7;line-height:1.5}.quiet{opacity:.75}.hidden{display:none!important}@media(max-width:600px){header{padding-left:5px;padding-right:5px}.bar{gap:4px}.name{width:100%;font-size:15px}.mini{min-height:34px;padding:5px 8px;font-size:11px}.stats{gap:8px;font-size:11px}.tip{font-size:11px;padding:4px 6px}.camera{right:4px;top:4px}.camera button{min-height:40px;min-width:40px;padding:4px}.pad button{min-width:57px;min-height:50px}.footnote{font-size:10px}}@media(max-height:500px){.name{width:auto}.tip{padding:3px 6px}.stats{padding:2px}.pad button{min-height:44px}footer{padding-top:2px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}button:active{transform:none}}
 </style></head>
 <body><div id="app">
-<header><div class="bar"><span class="name">◈ TRON 3D / KAMERA V6</span><button class="mini" id="start">▶ START</button><button class="mini" id="pause">Ⅱ PAUZA</button><button class="mini" id="mode">∞ ENDLESS: WYŁ.</button><button class="mini" id="cfg">⚙ OPCJE</button><button class="mini" id="full">⛶</button></div><div class="stats"><span>TY <b id="wins">0</b></span><span>BOT <b id="losses">0</b></span><span>SERIA <b id="streak">0</b></span><span>RENDER <b id="renderer">Ładowanie</b></span><span>KAMERA <b id="viewname">Orbita</b></span></div><div class="tip" id="tip" aria-live="polite">TY = żółtozielony motor. BOT = czerwony. Przetnij mu drogę, zostawiając sobie miejsce.</div></header>
+<header><div class="bar"><span class="name">◈ TRON 3D / PŁYNNY SKRĘT V7</span><button class="mini" id="start">▶ START</button><button class="mini" id="pause">Ⅱ PAUZA</button><button class="mini" id="mode">∞ ENDLESS: WYŁ.</button><button class="mini" id="cfg">⚙ OPCJE</button><button class="mini" id="full">⛶</button></div><div class="stats"><span>🟡 TY <b id="wins">0</b></span><span>🔴 BOT <b id="losses">0</b></span><span>SERIA <b id="streak">0</b></span><span>RENDER <b id="renderer">Ładowanie</b></span><span>KAMERA <b id="viewname">Orbita</b></span></div><div class="tip" id="tip" aria-live="polite">TY = żółtozielony motor. BOT = czerwony. Przetnij mu drogę, zostawiając sobie miejsce.</div></header>
 <main class="game" id="field"><canvas id="canvas" aria-label="Trójwymiarowa arena TRON"></canvas><canvas id="canvas2" aria-label="Awaryjny widok planszy 2D"></canvas><span class="tag" id="tagMe">▼ TY</span><span class="tag" id="tagBot">▼ BOT</span><div class="camera"><button id="plus" aria-label="Przybliż kamerę">＋</button><button id="minus" aria-label="Oddal kamerę">－</button><button id="top" class="wide">Z GÓRY</button><button id="follow" class="wide">ZA MOTOREM</button><button id="orbit" class="wide">SWOBODNA</button></div><section id="message"><h2 id="msgtitle">TRON 3D</h2><p id="msgbody">Zielona arena 3D. Kamera jest stale za motocyklem. Na telefonie steruj ◀ ▶, na komputerze A/D lub strzałkami. Myszą obróć arenę, kółkiem przybliż. Dwoma palcami obracaj i skaluj.</p><button id="go">JEDZIEMY</button></section></main>
 <footer><div class="pad"><button id="left">◀ LEWO</button><button id="right">PRAWO ▶</button><button id="new">↻ NOWA</button></div><div class="footnote">MYSZ: obrót / kółko: zoom<br>DOTYK: dwa palce / klawisze A, D</div></footer>
 <aside id="settings" hidden><div class="bar"><h2 style="margin-right:auto">USTAWIENIA</h2><button class="mini" id="close">✕ ZAMKNIJ</button></div><label><span>Bot</span><select id="difficulty"><option value="easy">Łatwy</option><option value="medium">Średni</option><option value="hard">Trudny</option></select></label><label><span>Prędkość</span><select id="speed"><option value="230">Powoli</option><option value="165">Normalnie</option><option value="110">Szybko</option></select></label><label><span>Kamera</span><select id="cameraMode"><option value="orbit">Orbita</option><option value="top">Z góry</option><option value="follow">Za motocyklem (domyślnie)</option></select></label><label><span>Animacje</span><select id="effects"><option value="high">Dużo</option><option value="medium">Średnio</option><option value="low">Minimum</option></select></label><label><span>Kąt widoku</span><input id="tilt" type="range" min="15" max="86" value="65"></label><label><span>Odległość</span><input id="distance" type="range" min="10" max="110" value="45"></label><label><span>Tryb planszy</span><select id="wrap"><option value="no">Zwykły</option><option value="yes">Endless — zawijanie</option></select></label><div class="actions"><button id="resetCamera">Reset kamery</button><button id="resetStats">Zeruj wyniki</button><button id="export">Eksport wyników</button><button id="import">Import wyników</button><input id="importFile" type="file" accept=".json,application/json" hidden></div><h3>Historia rund</h3><div class="history" id="history">Brak</div><h3>Samotest</h3><div class="tests" id="tests">[~] sprawdzanie…</div></aside>
@@ -18,7 +18,7 @@ let prefs={...defaults,...read(PREF,{})},stats={wins:0,losses:0,streak:0,history
 let THREE=null,renderer=null,scene=null,camera=null,world=null,gridGroup=null,trailGroup=null,sparkGroup=null,bikes=[],stars=null,scan=null;
 let W=30,H=22,occ=[],players=[],trails=[],sparks=[],running=false,paused=false,over=false,frame=0,last=0,acc=0,raf=0,startedAt=0,crashAt=0,intro=0,turnBuffer=0;
 let yaw=.35,pitch=.52,dist=11,targetYaw=.35,targetPitch=.52,targetDist=11,cameraType='follow',drag=null,touchPoints=new Map(),gesture=null,needRebuild=true,quality=1.35,fpsAverage=60,lastQualityChange=0,contextLost=false;
-let rect={w:1,h:1},resizeRaf=0,elapsed=0,active2D=false,storageOK=true,cameraReady=false,chaseLastDir=-1,camAim=null,camDesired=null,camLookDesired=null;
+let rect={w:1,h:1},resizeRaf=0,elapsed=0,active2D=false,storageOK=true,cameraReady=false,chaseLastDir=-1,chaseAngle=0,camAim=null,camDesired=null,camLookDesired=null;
 // Każda nowa sesja zaczyna się za motorem — nie odczytujemy starej orbity.
 prefs.cameraMode='follow';
 prefs.tilt='28';
@@ -36,14 +36,42 @@ function next(p,dir=p.d){let [dx,dy]=D[dir];let [x,y]=norm(p.x+dx,p.y+dy);return
 function area(x,y,limit=900,block=-1){if(!free(x,y)||key(x,y)===block)return 0;let seen=new Uint8Array(W*H),q=[key(x,y)],head=0;seen[q[0]]=1;while(head<q.length&&q.length<limit){let v=q[head++],cx=v%W,cy=(v/W)|0;for(let i=0;i<4;i++){let [nx,ny]=norm(cx+D[i][0],cy+D[i][1]);if(nx<0||ny<0||nx>=W||ny>=H)continue;let n=key(nx,ny);if(!seen[n]&&occ[n]===0&&n!==block){seen[n]=1;q.push(n)}}}return q.length}
 function options(p){let out=[];for(let t of[-1,0,1]){let d=(p.d+t+4)%4,n=next(p,d);if(!free(n.x,n.y))continue;let a=area(n.x,n.y);out.push({t,d,n,a,score:a+Math.random()*.15})}return out}
 function botDir(){let b=players[1],us=players[0],choices=options(b);if(!choices.length)return b.d;for(let c of choices){let enemy=area(us.x,us.y,900,key(c.n.x,c.n.y));let close=(Math.abs(c.n.x-us.x)+Math.abs(c.n.y-us.y));let ahead=0,x=c.n.x,y=c.n.y;for(let k=0;k<8;k++){[x,y]=norm(x+D[c.d][0],y+D[c.d][1]);if(!free(x,y))break;ahead++}c.score=c.a*1.35-enemy*.32+ahead*1.8-close*.15-(c.a<9?80:0)+(c.t===0?2:0);if(prefs.difficulty==='hard'){c.score+=c.a*.5+(ahead<3?-25:0)}if(prefs.difficulty==='easy')c.score+=Math.random()*160;else if(prefs.difficulty==='medium')c.score+=Math.random()*25}choices.sort((a,b)=>b.score-a.score);return choices[0].d}
-function reset(){running=false;paused=false;over=false;acc=0;frame=0;intro=0;cameraReady=false;chaseLastDir=-1;turnBuffer=0;let ar=Math.max(.65,rect.w/Math.max(1,rect.h));H=clamp(Math.round(19+rect.h/120),16,26);W=clamp(Math.round(H*ar*1.25),24,54);occ=new Uint8Array(W*H);trails=[];sparks=[];players=[{x:3,y:Math.floor(H*.33),d:0,dead:false,id:1},{x:W-4,y:Math.floor(H*.67),d:2,dead:false,id:2}];for(const p of players)occ[key(p.x,p.y)]=p.id;needRebuild=true;for(const g of bikes)g.userData.ready=false;last=performance.now();updateTip();show('GOTOWY DO JAZDY','Kamera jest bezpośrednio za motocyklem. Nie obraca się sama. Żółtozielony = TY, czerwony = BOT. Skręcaj A/D lub ◀ ▶. Bez automatycznego wirowania.')}
+function reset(){running=false;paused=false;over=false;acc=0;frame=0;intro=0;cameraReady=false;chaseLastDir=-1;chaseAngle=0;turnBuffer=0;if(camera)camera.userData.followInitialized=false;let ar=Math.max(.65,rect.w/Math.max(1,rect.h));H=clamp(Math.round(19+rect.h/120),16,26);W=clamp(Math.round(H*ar*1.25),24,54);occ=new Uint8Array(W*H);trails=[];sparks=[];players=[{x:3,y:Math.floor(H*.33),prevX:3,prevY:Math.floor(H*.33),d:0,prevD:0,dead:false,id:1},{x:W-4,y:Math.floor(H*.67),prevX:W-4,prevY:Math.floor(H*.67),d:2,prevD:2,dead:false,id:2}];for(const p of players)occ[key(p.x,p.y)]=p.id;needRebuild=true;for(const g of bikes)g.userData.ready=false;last=performance.now();updateTip();show('GOTOWY DO JAZDY','Motor żółtozielony to TY, czerwony to BOT. Kamera płynnie prowadzi za twoim motocyklem. ◀ / ▶ skręcają o 90°. W Endless przejście przez brzeg celowo przenosi na drugi bok.')}
 function start(){if(over||!players.length)reset();running=true;paused=false;over=false;acc=0;last=performance.now();startedAt=performance.now();intro=0;hide()}
 function end(winner,why){running=false;over=true;crashAt=performance.now();let msg=winner===0?'REMIS':winner===1?'WYGRANA':'PRZEGRANA';if(winner===1){stats.wins++;stats.streak++}else if(winner===2){stats.losses++;stats.streak=0}else stats.streak=0;stats.history=Array.isArray(stats.history)?stats.history:[];stats.history.unshift(new Date().toLocaleString('pl-PL')+' — '+msg+' ('+(prefs.wrap==='yes'?'Endless':'Arena')+')');stats.history=stats.history.slice(0,60);save();renderStats();show(msg,why+' Kliknij START, aby zagrać ponownie.');makeSparks(players[winner===1?1:0],42)}
-function step(){if(!running||paused||over)return;frame++;const bot=players[1],me=players[0];if(turnBuffer){me.d=(me.d+turnBuffer+4)%4;turnBuffer=0}bot.d=botDir();const n=players.map(p=>next(p)),dead=n.map(p=>!free(p.x,p.y));if(n[0].x===n[1].x&&n[0].y===n[1].y){dead[0]=dead[1]=true}for(let i=0;i<2;i++){if(dead[i]){players[i].dead=true;makeSparks(players[i],26);continue}let p=players[i],a={x:p.x,y:p.y};p.x=n[i].x;p.y=n[i].y;occ[key(p.x,p.y)]=p.id;let wrap=Math.abs(a.x-p.x)>1||Math.abs(a.y-p.y)>1;trails.push({ax:a.x,ay:a.y,bx:p.x,by:p.y,id:p.id,wrap,born:performance.now()})}needRebuild=true;updateTip();if(dead[0]&&dead[1])end(0,'Oba motocykle się rozbiły.');else if(dead[0])end(2,'Wjechałeś w mur lub ślad.');else if(dead[1])end(1,'Bot nie miał już drogi ucieczki.')}
+function step(){
+ if(!running||paused||over)return;
+ frame++;
+ const me=players[0],bot=players[1];
+ // Jedno naciśnięcie = jeden skręt o 90 stopni, na kolejnym kroku.
+ for(const p of players)p.prevD=p.d;
+ if(turnBuffer){me.d=(me.d+turnBuffer+4)%4;turnBuffer=0}
+ bot.d=botDir();
+ const n=players.map(p=>next(p));
+ const dead=n.map(p=>!free(p.x,p.y));
+ if(n[0].x===n[1].x&&n[0].y===n[1].y)dead[0]=dead[1]=true;
+ for(let i=0;i<2;i++){
+   const p=players[i];
+   p.prevX=p.x;p.prevY=p.y;
+   if(dead[i]){p.dead=true;makeSparks(p,26);continue}
+   const oldX=p.x,oldY=p.y;
+   p.x=n[i].x;p.y=n[i].y;
+   occ[key(p.x,p.y)]=p.id;
+   const wrap=Math.abs(oldX-p.x)>1||Math.abs(oldY-p.y)>1;
+   if(wrap){p.prevX=p.x;p.prevY=p.y;p.wrapJump=true}
+   else p.wrapJump=false;
+   trails.push({ax:oldX,ay:oldY,bx:p.x,by:p.y,id:p.id,wrap,born:performance.now()});
+ }
+ needRebuild=true;
+ updateTip();
+ if(dead[0]&&dead[1])end(0,'Oba motocykle się rozbiły.');
+ else if(dead[0])end(2,'Wjechałeś w mur lub ślad.');
+ else if(dead[1])end(1,'Bot nie miał już drogi ucieczki.');
+}
 function updateTip(){if(!players.length)return;let p=players[0],o=options(p);if(!o.length){setTip('UWAGA: brak bezpiecznej drogi. Porażka blisko.');return}o.sort((a,b)=>b.a-a.a);let v=o[0],names={'-1':'LEWO','0':'PROSTO','1':'PRAWO'};setTip('TY: '+(prefs.wrap==='yes'?'Endless — krawędzie prowadzą na przeciwną stronę. ':'')+'Najwięcej wolnego miejsca: '+names[v.t]+' ('+v.a+' pól). '+(v.a<15?'Nie daj się zamknąć!':'Odcinaj BOT-a, ale zostaw sobie wyjazd.'))}
 function makeSparks(p,n=25){if(!p)return;for(let i=0;i<n;i++){let angle=Math.random()*Math.PI*2;let s=.04+Math.random()*.19;sparks.push({x:p.x+.5,y:.25,z:p.y+.5,vx:Math.cos(angle)*s,vy:Math.random()*.24,vz:Math.sin(angle)*s,t:0,life:18+Math.random()*32})}}
-function turn(d){if(!running||paused||over)return;turnBuffer=d}
-function changeCamera(type){cameraType=type;prefs.cameraMode=type;cameraReady=false;chaseLastDir=-1;$('cameraMode').value=type;renderStats();save()}
+function turn(d){if(!running||paused||over)return;if(d===-1||d===1)turnBuffer=d}
+function changeCamera(type){cameraType=type;prefs.cameraMode=type;cameraReady=false;chaseLastDir=-1;chaseAngle=players[0]?dirAngle(players[0].d):0;if(camera)camera.userData.followInitialized=false;$('cameraMode').value=type;renderStats();save()}
 function zoom(f){targetDist=clamp(targetDist*f,9,125);$('distance').value=String(clamp(Math.round(targetDist),10,110));prefs.distance=$('distance').value;save()}
 function onKey(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','d','A','D','w','W','Enter'].includes(e.key))e.preventDefault();if(e.repeat&&e.key===' ')return;if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')turn(-1);else if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')turn(1);else if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')zoom(.88);else if(e.key==='ArrowDown')zoom(1.13);else if(e.key===' '){if(running)togglePause()}else if(e.key==='Enter'){if(!running||over)start()}}
 function togglePause(){if(!running||over)return;paused=!paused; $('pause').textContent=paused?'▶ WZNÓW':'Ⅱ PAUZA';if(paused)show('PAUZA','Gra zatrzymana. Kliknij WZNÓW lub spację.');else{hide();last=performance.now()}}
@@ -81,132 +109,165 @@ function pointerUp(e){let p=touchPoints.get(e.pointerId);touchPoints.delete(e.po
 async function setup3D(){try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js');renderer=new THREE.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});renderer.setClearColor(0x000502);scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(66,1,.1,500);world=new THREE.Group();scene.add(world);gridGroup=new THREE.Group();trailGroup=new THREE.Group();sparkGroup=new THREE.Group();world.add(gridGroup,trailGroup,sparkGroup);for(let i=0;i<2;i++){let g=new THREE.Group();world.add(g);bikes.push(g)}let verts=[];for(let i=0;i<200;i++){verts.push((Math.random()-.5)*140,20+Math.random()*45,(Math.random()-.5)*140)}let geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));camAim=new THREE.Vector3();camDesired=new THREE.Vector3();camLookDesired=new THREE.Vector3();stars=new THREE.Points(geo,new THREE.PointsMaterial({color:0x287a32,size:.09}));scene.add(stars);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;fallback()});cv.addEventListener('webglcontextrestored',()=>location.reload());resize();rebuild();$('renderer').textContent='Three.js'}catch(err){console.warn('Three.js niedostępny',err);fallback()}}
 function fallback(){active2D=true;cv.style.display='none';cv2.style.display='block';ctx2=cv2.getContext('2d');$('renderer').textContent='Canvas 2D';resize()}
 let ctx2=null;
+// Motocykl ma przód przy lokalnym +X; kąty odnoszą się do świata X/Z.
+const dirAngle=d=>[0,Math.PI/2,Math.PI,-Math.PI/2][d];
+const smoothAngle=(from,to,maxDelta)=>{const delta=Math.atan2(Math.sin(to-from),Math.cos(to-from));return from+clamp(delta,-maxDelta,maxDelta)};
+function visualBike(p,progress){const k=p.wrapJump?1:clamp(progress,0,1);const px=p.prevX??p.x,py=p.prevY??p.y;const delta=(p.d-p.prevD+4)%4,step=delta===1?Math.PI/2:delta===3?-Math.PI/2:delta===2?Math.PI:0;return{x:px+(p.x-px)*k,z:py+(p.y-py)*k,angle:dirAngle(p.prevD)+step*k}}
 function clearGroup(g){if(!g)return;for(let c of [...g.children]){g.remove(c);c.geometry?.dispose();if(Array.isArray(c.material))c.material.forEach(m=>m.dispose());else c.material?.dispose()}}
 function line(points,color,group,opacity=1){let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));let m=new THREE.LineBasicMaterial({color,transparent:opacity<1,opacity});let o=new THREE.LineSegments(g,m);group.add(o);return o}
 function pos(x,y){return [x-W/2+.5,y-H/2+.5]}
 function buildBike(i){
-  // Motocykl ma przód przy +X: dwa obracające się koła, rama, owiewka,
-  // kierownica, siedzenie, sylwetka kierowcy i grot wskazujący kierunek.
-  const g=bikes[i],c=i===0?0xd4ff52:0xff7070,metal=i===0?0x5bbb66:0xb75555;
-  const lines=[],detail=[];
-  const seg=(arr,x,y,z,X,Y,Z)=>arr.push(x,y,z,X,Y,Z);
-  for(const z of [0]){
-    for(const x of [-.40,.41]){
-      const spin=new THREE.Group();
-      spin.position.set(x,.235,z);
-      const ring=[],spokes=[],radius=.216,steps=20;
-      for(let j=0;j<steps;j++){
-        const a=2*Math.PI*j/steps,b=2*Math.PI*(j+1)/steps;
-        seg(ring,Math.cos(a)*radius,Math.sin(a)*radius,0,Math.cos(b)*radius,Math.sin(b)*radius,0);
-      }
-      for(let j=0;j<8;j++){
-        const a=2*Math.PI*j/8;
-        seg(spokes,0,0,0,Math.cos(a)*radius*.87,Math.sin(a)*radius*.87,0);
-      }
-      line(ring,c,spin);
-      line(spokes,metal,spin);
-      g.add(spin);
-      (g.userData.wheels??=[]).push(spin);
+  // Motocykl TRON: dwa koła, grube obręcze, rama przestrzenna,
+  // silnik, wyraźna przednia owiewka, kierownica, siedzenie i kierowca.
+  const g=bikes[i],base=i===0?0xd4ff42:0xff6666,detail=i===0?0x5ba950:0xad4545,bright=i===0?0xe9ffab:0xffb5aa;
+  const frame=[],shape=[],rider=[],cross=[];
+  const ln=(dst,a,b)=>dst.push(...a,...b);
+  const circle=(dst,cx,cy,cz,rx,ry,segments=32)=>{
+    for(let n=0;n<segments;n++){
+      const a=n*2*Math.PI/segments,b=(n+1)*2*Math.PI/segments;
+      ln(dst,[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,cz],[cx+Math.cos(b)*rx,cy+Math.sin(b)*ry,cz]);
     }
-    // rama: dolna belka, trójkąt nośny, amortyzatory i przedni widelec
-    seg(lines,-.40,.235,z,-.11,.48,z);
-    seg(lines,-.11,.48,z,.20,.27,z);
-    seg(lines,.20,.27,z,-.40,.235,z);
-    seg(lines,.20,.27,z,.41,.235,z);
-    seg(lines,.41,.235,z,.28,.74,z);
-    seg(lines,-.37,.29,z,-.36,.51,z);
-    seg(lines,-.36,.51,z,-.02,.52,z);
-    seg(lines,-.02,.52,z,.23,.70,z);
-    // aerodynamiczna owiewka z ostrym nosem (z przodu +X)
-    seg(detail,.19,.53,z,.68,.48,0);
-    seg(detail,.68,.48,0,.37,.31,z);
-    seg(detail,.19,.53,z,.28,.74,z);
+  };
+  // Dwie opony we właściwym kierunku jazdy (+X); obracają się w osi Z.
+  for(const wx of [-.51,.49]){
+    const assembly=new THREE.Group();
+    assembly.position.set(wx,.27,0);
+    const rim=[],spokes=[],tire=[];
+    for(const z of [-.13,.13]){
+      circle(tire,0,0,z,.248,.248,30);
+      circle(rim,0,0,z,.179,.179,30);
+      for(let n=0;n<10;n++){
+        const a=n*Math.PI/5;
+        ln(spokes,[0,0,z],[.175*Math.cos(a),.175*Math.sin(a),z]);
+      }
+    }
+    for(let n=0;n<12;n++){
+      const a=n*Math.PI/6;
+      ln(tire,[.248*Math.cos(a),.248*Math.sin(a),-.13],[.248*Math.cos(a),.248*Math.sin(a),.13]);
+    }
+    line(tire,base,assembly);line(rim,detail,assembly);line(spokes,bright,assembly);
+    g.add(assembly);
+    (g.userData.wheels??=[]).push(assembly);
   }
-  // Bak, siodło, owiewka, boki — bryła czytelna także z kamery za motorem.
-  for(const z of [-.22,.22]){
-    seg(lines,-.43,.57,z,-.15,.57,z);
-    seg(lines,-.15,.57,z,.22,.52,z*.8);
-    seg(lines,.22,.52,z*.8,.58,.47,0);
-    seg(lines,-.36,.52,z,-.17,.77,z*.6);
-    seg(detail,-.12,.54,z,.15,.68,z*.4);
-    seg(detail,-.12,.54,z,.22,.52,z*.8);
-    seg(detail,.15,.68,z*.4,.22,.52,z*.8);
+  // Dwustronne, trójkątne chassis i widelec.
+  for(const z of [-.14,.14]){
+    const segments=[
+      [[-.51,.27,z],[-.18,.56,z]],
+      [[-.18,.56,z],[.21,.34,z]],
+      [[.21,.34,z],[-.51,.27,z]],
+      [[.21,.34,z],[.49,.27,z]],
+      [[.49,.27,z],[.38,.74,z]],
+      [[-.42,.47,z],[-.35,.67,z]],
+      [[-.35,.67,z],[-.06,.67,z]],
+      [[-.06,.67,z],[.23,.56,z]],
+      [[-.06,.67,z],[.21,.34,z]],
+      [[-.18,.56,z],[-.18,.38,z]],
+      [[-.18,.38,z],[.14,.38,z]],
+      [[.14,.38,z],[.14,.56,z]],
+      [[.14,.56,z],[-.18,.56,z]]
+    ]; for(const [a,b] of segments)ln(frame,a,b);
+    // Przednia owiewka z ostrym nosem i obudowa zbiornika.
+    const shell=[
+      [[.15,.56,z],[.68,.46,0]],[[.68,.46,0],[.44,.32,z]],
+      [[.44,.32,z],[.15,.56,z]],[[.15,.56,z],[.34,.83,z*.70]],
+      [[.34,.83,z*.70],[.68,.46,0]],
+      [[-.33,.69,z],[-.09,.75,z]], [[-.09,.75,z],[.23,.59,z]],
+      [[.23,.59,z],[-.33,.69,z]]
+    ];for(const [a,b] of shell)ln(shape,a,b);
+    // Tylny zderzak i błotnik.
+    ln(shape,[-.75,.41,z],[-.62,.65,z]);
+    ln(shape,[-.62,.65,z],[-.29,.70,z]);
+    ln(shape,[-.29,.70,z],[-.20,.63,z]);
   }
-  // Kierownica wystaje na boki: bez wątpliwości, gdzie jest przód.
-  seg(lines,.25,.78,-.39,.25,.78,.39);
-  seg(lines,.25,.78,-.39,.19,.67,-.10);
-  seg(lines,.25,.78,.39,.19,.67,.10);
-  // Kierowca: plecy, barki, ręce chwytające kierownicę.
-  seg(detail,-.17,.62,0,-.24,.98,0);
-  seg(detail,-.24,.98,0,-.07,1.10,0);
-  seg(detail,-.20,.95,-.22,.07,.87,-.25);
-  seg(detail,.07,.87,-.25,.25,.78,-.35);
-  seg(detail,-.20,.95,.22,.07,.87,.25);
-  seg(detail,.07,.87,.25,.25,.78,.35);
-  // Hełm jako obwód + wizjer.
-  for(let j=0;j<12;j++){
-    const a=2*Math.PI*j/12,b=2*Math.PI*(j+1)/12;
-    seg(detail,-.075+Math.cos(a)*.17,1.18+Math.sin(a)*.17,0,-.075+Math.cos(b)*.17,1.18+Math.sin(b)*.17,0);
+  // Mostki poprzeczne w 3D.
+  for(const [x,y,z] of [[-.35,.67,.14],[-.06,.67,.14],[.21,.34,.14],[.35,.83,.09],[-.20,.56,.14]]){
+    ln(cross,[x,y,-z],[x,y,z]);
   }
-  seg(detail,.04,1.22,-.12,.08,1.22,.12);
-  // Ostre światło przednie i widoczny grot skierowania.
-  seg(detail,.70,.48,0,.49,.59,-.13);
-  seg(detail,.70,.48,0,.49,.59,.13);
-  seg(detail,.49,.59,-.13,.49,.59,.13);
-  line(lines,c,g);line(detail,metal,g);
+  // Kierownica, szyba, reflektor na czole +X.
+  ln(shape,[.29,.81,-.4],[.29,.81,.4]);
+  ln(shape,[.29,.81,-.4],[.31,.72,-.11]);
+  ln(shape,[.29,.81,.4],[.31,.72,.11]);
+  ln(shape,[.35,.83,-.09],[.35,.83,.09]);
+  ln(shape,[.35,.83,-.09],[.60,.55,0]);
+  ln(shape,[.35,.83,.09],[.60,.55,0]);
+  // Łatwo rozpoznawalny kierowca w pochylonej pozycji.
+  ln(rider,[-.31,.74,0],[-.24,.98,0]);
+  ln(rider,[-.24,.98,0],[-.07,1.15,0]);
+  for(const sign of [-1,1]){
+    ln(rider,[-.23,1.00,0],[-.14,1.00,sign*.22]);
+    ln(rider,[-.14,1.00,sign*.22],[.30,.81,sign*.35]);
+    ln(rider,[-.27,.74,0],[-.22,.55,sign*.20]);
+    ln(rider,[-.22,.55,sign*.20],[.09,.48,sign*.19]);
+    ln(rider,[-.16,1.08,0],[-.20,1.18,sign*.12]);
+  }
+  circle(rider,-.055,1.29,0,.165,.165,20);
+  ln(rider,[.08,1.32,-.13],[.12,1.32,.13]); // wizjer
+  // Widoczny przód motocykla: płaska trójkątna osłona.
+  ln(shape,[.70,.47,0],[.48,.61,-.19]);
+  ln(shape,[.70,.47,0],[.48,.61,.19]);
+  ln(shape,[.48,.61,-.19],[.48,.61,.19]);
+  line(frame,base,g);
+  line(shape,bright,g);
+  line(rider,detail,g);
+  line(cross,base,g);
+  g.userData.built=true;
 }
 function rebuild(){if(active2D||!renderer)return;clearGroup(gridGroup);clearGroup(trailGroup);clearGroup(sparkGroup);let verts=[],border=[];for(let x=0;x<=W;x++)verts.push(x-W/2,0,-H/2,x-W/2,0,H/2);for(let z=0;z<=H;z++)verts.push(-W/2,0,z-H/2,W/2,0,z-H/2);line(verts,0x195d27,gridGroup);let borders=[[-W/2,-H/2,W/2,-H/2],[W/2,-H/2,W/2,H/2],[W/2,H/2,-W/2,H/2],[-W/2,H/2,-W/2,-H/2]];for(let b of borders){border.push(b[0],0,b[1],b[2],0,b[3]);border.push(b[0],0,b[1],b[0],1.2,b[1])}line(border,prefs.wrap==='yes'?0x1e8f62:0x77ed81,gridGroup);for(let i=0;i<2;i++)if(!bikes[i].children.length)buildBike(i);
 let t1=[],t2=[],walls1=[],walls2=[];for(let t of trails){let [ax,az]=pos(t.ax,t.ay),[bx,bz]=pos(t.bx,t.by);if(t.wrap)continue;let arr=t.id===1?t1:t2,wall=t.id===1?walls1:walls2;arr.push(ax,.035,az,bx,.035,bz);wall.push(ax,.035,az,ax,.75,az,bx,.035,bz,bx,.75,bz,ax,.75,az,bx,.75,bz)}if(t1.length)line(t1,0x9cff72,trailGroup);if(t2.length)line(t2,0xff6565,trailGroup);if(walls1.length)line(walls1,0x438f38,trailGroup,.85);if(walls2.length)line(walls2,0x933333,trailGroup,.85);let gates=[];if(prefs.wrap==='yes'){for(let x=-W/2+1;x<W/2;x+=3)gates.push(x,0,-H/2,x,.9,-H/2,x,0,H/2,x,.9,H/2);for(let z=-H/2+1;z<H/2;z+=3)gates.push(-W/2,0,z,-W/2,.9,z,W/2,0,z,W/2,.9,z);line(gates,0x149e65,gridGroup)}needRebuild=false}
 function draw3D(t,dt){
   if(!renderer||contextLost)return;
+  if(needRebuild)rebuild();
   const intensity=prefs.effects==='low'?0:prefs.effects==='medium'?.5:1;
-  const time=t*.001,follow=players[0],focus=follow?pos(follow.x,follow.y):[0,0];
-  const alpha=1-Math.exp(-Math.max(1,dt)*.009);
-  // Kamera podąża tylko za motorem i zakrętami, nigdy nie okrąża go automatycznie.
-  if(cameraType==='follow'&&follow){
-    const heading=D[follow.d],range=clamp(targetDist,9,32),ahead=clamp(range*.40,2.4,6);
-    camDesired.set(focus[0]-heading[0]*range,Math.max(3.2,range*.35),focus[1]-heading[1]*range);
-    camLookDesired.set(focus[0]+heading[0]*ahead,.64,focus[1]+heading[1]*ahead);
+  const time=t*.001,stepMs=Math.max(50,Number(prefs.speed)||165),progress=running&&!paused?acc/stepMs:1;
+  // Model jedzie między sąsiednimi polami, nie przeskakuje co klatkę.
+  const visuals=players.map(p=>visualBike(p,progress));
+  for(let i=0;i<players.length;i++){
+    const p=players[i],v=visuals[i],g=bikes[i];
+    if(!p)continue;
+    const [x,z]=pos(v.x,v.z);
+    g.position.set(x,intensity?Math.sin(time*5+i)*.008:0,z);
+    g.rotation.y=-v.angle;
+    g.visible=!p.dead;
+    g.scale.setScalar(1+Math.sin(time*5+i)*.008*intensity);
+    if(running&&!paused)for(const wheel of (g.userData.wheels||[]))wheel.rotation.z-=dt*.012;
+  }
+  // Kamera z tyłu: obrót WYŁĄCZNIE podczas skrętu motocykla.
+  // Limit prędkości kąta eliminuje nagły obrót świata przy 90 stopniach.
+  const player=players[0],v=visuals[0];
+  const alpha=1-Math.exp(-Math.max(1,dt)*.015);
+  if(cameraType==='follow'&&player&&v){
+    const targetAngle=dirAngle(player.d);
+    if(!cameraReady){chaseAngle=dirAngle(player.prevD);cameraReady=true}
+    chaseAngle=smoothAngle(chaseAngle,targetAngle,Math.max(0,dt)*1.8/1000);
+    const [cx,cz]=pos(v.x,v.z),hx=Math.cos(chaseAngle),hz=Math.sin(chaseAngle);
+    const range=clamp(targetDist,7.5,35);
+    camDesired.set(cx-hx*range,Math.max(3,range*.40),cz-hz*range);
+    camLookDesired.set(cx+hx*Math.min(4,range*.42),.63,cz+hz*Math.min(4,range*.42));
+    // Dla Endless skok przez krawędź jest świadomą mechaniką.
+    if(player.wrapJump){camera.position.copy(camDesired);camAim.copy(camLookDesired);player.wrapJump=false}
   }else{
     const top=cameraType==='top',theta=top?1.54:targetPitch;
     const a=top?.14:targetYaw,r=targetDist;
     camDesired.set(Math.cos(theta)*Math.sin(a)*r,Math.sin(theta)*r,Math.cos(theta)*Math.cos(a)*r);
     camLookDesired.set(0,.1,0);
   }
-  // Na zakręcie kamera ustawia się od razu za motorem: żadnych oblotów po łuku.
-  const changedDirection=cameraType==='follow'&&follow&&chaseLastDir!==follow.d;
-  if(cameraType==='follow'&&follow)chaseLastDir=follow.d;
-  if(!cameraReady||changedDirection||camera.position.distanceTo(camDesired)>Math.max(W,H)*1.9){
-    camera.position.copy(camDesired);camAim.copy(camLookDesired);cameraReady=true;
+  if(!camera.userData.followInitialized||!cameraReady){
+    camera.position.copy(camDesired);
+    camAim.copy(camLookDesired);
+    camera.userData.followInitialized=true;
+    cameraReady=true;
   }else{
     camera.position.lerp(camDesired,alpha);
     camAim.lerp(camLookDesired,alpha);
   }
   camera.lookAt(camAim);
-  if(needRebuild)rebuild();
-  for(let i=0;i<players.length;i++){
-    const p=players[i],g=bikes[i];if(!p)continue;
-    const [x,z]=pos(p.x,p.y),factor=Math.min(1,dt*.025);
-    if(!g.userData.ready||Math.abs(x-g.position.x)>W/2||Math.abs(z-g.position.z)>H/2){
-      g.position.set(x,0,z);g.userData.ready=true;
-    }else{
-      g.position.x+=(x-g.position.x)*factor;
-      g.position.z+=(z-g.position.z)*factor;
-    }
-    g.position.y=intensity?Math.sin(time*5+i)*.012*intensity:0;
-    g.rotation.y=[0,-Math.PI/2,Math.PI,Math.PI/2][p.d];
-    g.visible=!p.dead;
-    if(intensity)g.scale.setScalar(1+Math.sin(time*7+i)*.018*intensity);
-    for(const wheel of (g.userData.wheels||[]))if(running&&!paused)wheel.rotation.z-=dt*.009;
-  }
-  if(intensity){
-    gridGroup.position.y=.006*Math.sin(time*2);
-    stars.rotation.y=time*.002;
-    const mat=gridGroup.children[0]?.material;if(mat)mat.opacity=.75+.18*Math.sin(time*1.6);
-  }else gridGroup.position.y=0;
+  // Zostają efekty motocykli i iskry; brak obracającego się tła!
+  if(intensity)gridGroup.position.y=.003*Math.sin(time*2);
+  else gridGroup.position.y=0;
   updateParticles(dt,intensity);
   renderer.render(scene,camera);
-  labelPos(players[0],$('tagMe'));labelPos(players[1],$('tagBot'));
+  labelPos(players[0],$('tagMe'));
+  labelPos(players[1],$('tagBot'));
 }
 function updateParticles(dt,intensity){if(intensity&&running&&!paused&&frame%2===0&&players[0]&&sparks.length<170){let p=players[0],a=pos(p.x,p.y);sparks.push({x:a[0],y:.15,z:a[1],vx:(Math.random()-.5)*.045,vy:.01+Math.random()*.045,vz:(Math.random()-.5)*.045,t:0,life:12+Math.random()*25})}for(let p of sparks){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.z+=p.vz*dt/16;p.vy-=.003*dt/16;p.t+=dt/16}sparks=sparks.filter(p=>p.t<p.life);clearGroup(sparkGroup);if(sparks.length){let pts=[];for(let p of sparks)pts.push(p.x,p.y,p.z,p.x+p.vx*2,p.y+p.vy*2,p.z+p.vz*2);line(pts,0xb7ff75,sparkGroup)}}
 function labelPos(p,el){if(!p||p.dead){el.style.display='none';return}el.style.display='block';let [x,z]=pos(p.x,p.y);let v=new THREE.Vector3(x,1.2,z);v.project(camera);if(v.z>1||v.z< -1){el.style.display='none';return}el.style.left=((v.x+1)*.5*rect.w)+'px';el.style.top=((-v.y+1)*.5*rect.h)+'px'}
