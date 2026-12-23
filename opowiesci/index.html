@@ -1,0 +1,2657 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Generator autonomicznych stron HTML z opowiadaniami, skórkami, podglądem na żywo, SEO, autosave i eksportem kompletnego serwisu ZIP.">
+<meta name="theme-color" content="#1a1510">
+<meta name="robots" content="noindex,nofollow">
+<title>Kuźnia Opowieści — generator stron z opowiadaniami</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#17130f;
+ --panel:#221c15;
+ --panel2:#2c241a;
+ --input:#100d0a;
+ --text:#eee6d8;
+ --muted:#ad9f8b;
+ --line:#594937;
+ --accent:#d1a85b;
+ --danger:#e38270;
+ --ok:#8fbf83;
+ --focus:#ffe4a3;
+ --shadow:0 14px 38px #0008
+}
+html{min-height:100%;background:var(--bg)}
+body{
+ margin:0;
+ min-height:100vh;
+ color:var(--text);
+ background:
+  radial-gradient(circle at 10% 0,#7c52231e,transparent 34rem),
+  linear-gradient(#ffffff04 1px,transparent 1px),
+  var(--bg);
+ background-size:auto,100% 30px,auto;
+ font-family:Georgia,"Times New Roman",serif
+}
+button,input,textarea,select{font:inherit}
+button,input,textarea,select{border-radius:0}
+button{
+ min-height:44px;
+ border:1px solid var(--line);
+ background:var(--panel2);
+ color:var(--text);
+ padding:.68rem .9rem;
+ cursor:pointer;
+ touch-action:manipulation
+}
+button:hover{border-color:var(--accent)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{
+ outline:3px solid var(--focus);
+ outline-offset:2px
+}
+input,textarea,select{
+ width:100%;
+ min-height:44px;
+ border:1px solid var(--line);
+ background:var(--input);
+ color:var(--text);
+ padding:.78rem
+}
+textarea{resize:vertical;min-height:110px;line-height:1.55}
+#content{min-height:360px}
+label{display:grid;gap:.38rem;font-weight:700}
+small,.muted{color:var(--muted)}
+[hidden]{display:none!important}
+.layout>aside,.layout>main{min-width:0}
+label{min-width:0}
+#counter{overflow-wrap:anywhere;text-align:right;font-size:.8rem}
+.app-head p{overflow-wrap:anywhere}
+.app{max-width:1560px;margin:auto;padding:clamp(8px,2vw,24px)}
+.app-head{
+ display:flex;
+ align-items:end;
+ justify-content:space-between;
+ gap:18px;
+ padding:12px 0 18px;
+ margin-bottom:18px;
+ border-bottom:2px solid var(--accent)
+}
+.app-head h1{
+ margin:0;
+ font-weight:400;
+ font-size:clamp(2rem,5vw,3.8rem);
+ letter-spacing:-.045em
+}
+.app-head p{margin:.4rem 0 0;color:var(--muted);max-width:850px}
+.badge{
+ border:1px solid var(--line);
+ color:var(--accent);
+ padding:.45rem .65rem;
+ font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+ white-space:nowrap
+}
+.layout{
+ display:grid;
+ grid-template-columns:minmax(320px,490px) minmax(0,1fr);
+ gap:18px
+}
+.panel{
+ min-width:0;
+ border:1px solid var(--line);
+ background:var(--panel);
+ box-shadow:var(--shadow)
+}
+.panel-title{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ padding:10px 12px;
+ border-bottom:1px solid var(--line);
+ background:linear-gradient(90deg,#ffffff03,transparent),var(--panel2)
+}
+.panel-title h2{
+ margin:0;
+ font-size:1rem;
+ text-transform:uppercase;
+ letter-spacing:.08em
+}
+.form{padding:14px;display:grid;gap:13px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.primary{
+ background:var(--accent);
+ color:#19140c;
+ border-color:var(--accent);
+ font-weight:800
+}
+.ok{border-color:#4e7548;color:#c4e9bb}
+.danger{border-color:#84463d;color:#ffb4a8}
+.status{
+ min-height:48px;
+ border-top:1px solid var(--line);
+ padding:11px 14px;
+ color:var(--muted);
+ font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+ overflow-wrap:anywhere
+}
+.notice{
+ margin:0;
+ padding:.75rem .85rem;
+ border-left:3px solid var(--ok);
+ background:#14110d;
+ color:var(--muted);
+ line-height:1.5
+}
+details{border-top:1px solid var(--line);padding:0 14px}
+summary{padding:12px 0;cursor:pointer;font-weight:700}
+.options{display:grid;gap:12px;padding:0 0 14px}
+.checkbox{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ font-weight:400
+}
+.checkbox input{width:20px;height:20px;min-height:20px}
+.library{
+ padding:10px;
+ display:grid;
+ gap:7px;
+ max-height:300px;
+ overflow:auto
+}
+.story-item{
+ width:100%;
+ text-align:left;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ gap:4px 10px
+}
+.story-item strong{
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap
+}
+.story-item small{grid-column:1/-1}
+.story-item.active{border-color:var(--accent);background:#34291d}
+.preview-shell{
+ display:grid;
+ grid-template-rows:auto auto minmax(600px,calc(100vh - 215px));
+ min-height:760px
+}
+.preview-toolbar{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ align-items:center;
+ padding:10px;
+ border-bottom:1px solid var(--line)
+}
+.preview-toolbar span{
+ margin-left:auto;
+ color:var(--muted);
+ font-size:.88rem;
+ min-width:0;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap
+}
+.skin-strip{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(90px,1fr));
+ gap:7px;
+ padding:10px;
+ border-bottom:1px solid var(--line);
+ overflow:auto
+}
+.skin-card{
+ min-width:94px;
+ display:grid;
+ gap:4px;
+ text-align:left;
+ padding:.55rem
+}
+.skin-card strong{font-size:.85rem}
+.skin-card small{font-size:.7rem}
+.skin-card.selected{
+ border-color:var(--accent);
+ box-shadow:0 0 0 1px var(--accent) inset
+}
+.swatch{
+ height:34px;
+ border:1px solid #ffffff24
+}
+.swatch.baroque{background:linear-gradient(135deg,#f2e6c8 50%,#8f2f24 50%)}
+.swatch.book{background:linear-gradient(135deg,#f1e4c5 50%,#352b20 50%)}
+.swatch.paper{background:linear-gradient(135deg,#f7f1e3 50%,#765f36 50%)}
+.swatch.night{background:linear-gradient(135deg,#171a1e 50%,#d2aa64 50%)}
+.swatch.terminal{background:linear-gradient(135deg,#09170e 50%,#9be49b 50%)}
+.swatch.minimal{background:linear-gradient(135deg,#fff 50%,#111 50%)}
+.swatch.typewriter{background:linear-gradient(135deg,#eee9dc 50%,#5b241e 50%)}
+iframe{width:100%;height:100%;border:0;background:white}
+.tag-preview{display:flex;gap:5px;flex-wrap:wrap}
+.tag-chip{
+ border:1px solid var(--line);
+ color:var(--muted);
+ padding:.22rem .42rem;
+ font-size:.75rem
+}
+.char-info{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ color:var(--muted);
+ font-size:.78rem;
+ font-weight:400
+}
+.warn{color:#ffb2a5!important}
+.recovery{
+ display:none;
+ padding:12px 14px;
+ background:#2b2116;
+ border-bottom:1px solid var(--accent)
+}
+.recovery.show{display:block}
+.recovery .actions{margin-top:8px}
+code{
+ font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+ color:#efd38c
+}
+@media(max-width:1100px){
+ .layout{grid-template-columns:1fr}
+ .preview-shell{grid-template-rows:auto auto 72vh;min-height:0}
+}
+@media(max-width:650px){
+ .row{grid-template-columns:1fr}
+ .app-head{align-items:start;flex-direction:column}
+ .badge{white-space:normal}
+ .skin-strip{grid-template-columns:repeat(7,110px)}
+ .preview-toolbar span{width:100%;margin-left:0}
+}
+@media(max-width:360px){
+ .app{padding:7px}
+ .actions button{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;
+  transition:none!important;
+  animation:none!important
+ }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="app-head">
+ <div>
+  <h1>Kuźnia Opowieści</h1>
+  <p>Podgląd masz od razu, nawet gdy jeszcze nic nie wpisałaś. Skórki można zmieniać jednym kliknięciem, demo pokazuje pełne przykładowe opowiadanie, a szkic ląduje w localStorage przy każdym puknięciu klawisza.</p>
+ </div>
+ <div class="badge">LIVE PREVIEW · DEMO · AUTOSAVE · ZIP</div>
+ <a href="#podglad" style="color:var(--accent)">Przejdź do podglądu ↓</a>
+</header>
+
+<div class="layout">
+
+<aside>
+<section class="panel">
+
+ <div id="recovery" class="recovery">
+  <strong>Znaleziono niezapisany szkic.</strong>
+  <div id="recoveryInfo" class="muted"></div>
+  <div class="actions">
+   <button type="button" class="ok" id="restoreDraftBtn">Przywróć</button>
+   <button type="button" id="discardDraftBtn">Odrzuć</button>
+  </div>
+ </div>
+
+ <div class="panel-title">
+  <h2>Opowiadanie</h2>
+  <span id="counter" class="muted">0 znaków</span>
+ </div>
+
+ <form id="storyForm" class="form" novalidate>
+
+  <label>
+   Tytuł
+   <input id="title" maxlength="160" placeholder="Np. Dom, którego nie było wczoraj" required>
+  </label>
+
+  <div class="row">
+   <label>
+    Autor
+    <input id="author" maxlength="100" placeholder="Anonim">
+   </label>
+
+   <label>
+    Data publikacji
+    <input id="date" type="date">
+   </label>
+  </div>
+
+  <label>
+   Zajawka / opis
+   <textarea id="description" maxlength="1000" placeholder="Krótki opis widoczny nad opowiadaniem."></textarea>
+  </label>
+
+  <label>
+   Treść
+   <textarea id="content" placeholder="Wklej lub pisz opowiadanie.
+
+Każdy Enter = nowy akapit &lt;p&gt;.
+
+Tekst zapisuje się lokalnie natychmiast." required></textarea>
+  </label>
+
+  <p class="notice">
+   Jeden Enter tworzy nowy <code>&lt;p&gt;</code>. Nie trzeba zostawiać pustych linii. Szkic jest ratowany przed generowaniem HTML i przed zapisaniem go do biblioteki.
+  </p>
+
+  <div class="row">
+   <label>
+    Skórka
+    <select id="theme">
+     <option value="baroque">Barokowa księga</option>
+     <option value="book">Stara książka</option>
+     <option value="paper">Papier</option>
+     <option value="night">Noc</option>
+     <option value="terminal">Terminal</option>
+     <option value="minimal">Minimalna</option>
+     <option value="typewriter">Maszynopis</option>
+    </select>
+   </label>
+
+   <label>
+    Szerokość
+    <select id="width">
+     <option value="680">Wąska</option>
+     <option value="780" selected>Normalna</option>
+     <option value="920">Szeroka</option>
+    </select>
+   </label>
+  </div>
+
+  <div class="actions">
+   <button class="primary" type="submit">Zapisz opowiadanie</button>
+   <button type="button" id="newBtn">Nowe</button>
+   <button type="button" id="demoBtn">Wstaw demo</button>
+   <button type="button" id="duplicateBtn">Duplikuj</button>
+   <button type="button" class="danger" id="clearDraftBtn">Wyczyść</button>
+   <button type="button" class="danger" id="deleteBtn">Usuń</button>
+  </div>
+ </form>
+
+ <details open>
+  <summary>SEO, tagi i meta</summary>
+  <div class="options">
+
+   <label>
+    Slug / nazwa pliku
+    <input id="slug" maxlength="100" placeholder="dom-ktorego-nie-bylo">
+   </label>
+
+   <label>
+    Tagi
+    <input id="tags" maxlength="500" placeholder="horror, las, noc">
+    <div id="tagPreview" class="tag-preview"></div>
+   </label>
+
+   <label>
+    Tytuł SEO
+    <input id="seoTitle" maxlength="120" placeholder="Puste = zwykły tytuł">
+    <span class="char-info">
+     <span>Cel: ok. 50–60 znaków</span>
+     <span id="seoTitleCount">0/60</span>
+    </span>
+   </label>
+
+   <label>
+    Meta description
+    <textarea id="seoDescription" maxlength="320" placeholder="Opis dla wyszukiwarki i podglądu udostępniania."></textarea>
+    <span class="char-info">
+     <span>Cel: ok. 120–160 znaków</span>
+     <span id="seoDescriptionCount">0/160</span>
+    </span>
+   </label>
+
+   <label>
+    Tytuł social / Open Graph
+    <input id="socialTitle" maxlength="140" placeholder="Opcjonalny">
+   </label>
+
+   <label>
+    Obraz Open Graph
+    <input id="socialImage" type="url" maxlength="1000" placeholder="https://example.pl/okladka.jpg">
+   </label>
+
+   <label class="checkbox">
+    <input id="noindex" type="checkbox">
+    Nie indeksuj tej strony
+   </label>
+  </div>
+ </details>
+
+ <details>
+  <summary>Ustawienia całego serwisu</summary>
+  <div class="options">
+
+   <label>
+    Nazwa serwisu
+    <input id="siteName" value="Biblioteka opowieści" maxlength="120">
+   </label>
+
+   <label>
+    Podtytuł
+    <input id="siteSubtitle" value="Zbiór opowiadań" maxlength="180">
+   </label>
+
+   <label>
+    Adres serwisu
+    <input id="siteUrl" type="url" maxlength="1000" placeholder="https://example.pl/">
+   </label>
+
+   <label>
+    Opis strony głównej
+    <textarea id="siteDescription" maxlength="320"></textarea>
+   </label>
+
+   <label>
+    Globalne tagi
+    <input id="siteTags" maxlength="500" placeholder="proza, opowiadania, literatura">
+   </label>
+
+   <label>
+    Stopka
+    <input id="siteFooter" value="Archiwum opowieści" maxlength="180">
+   </label>
+
+   <label class="checkbox">
+    <input id="showDates" type="checkbox" checked>
+    Pokazuj daty
+   </label>
+
+   <label class="checkbox">
+    <input id="showAuthor" type="checkbox" checked>
+    Pokazuj autora
+   </label>
+
+   <label class="checkbox">
+    <input id="readingProgress" type="checkbox" checked>
+    Pasek postępu czytania
+   </label>
+
+  </div>
+ </details>
+
+ <div class="panel-title">
+  <h2>Biblioteka</h2>
+  <span id="storyCount" class="muted">0</span>
+ </div>
+
+ <div id="library" class="library"></div>
+
+ <div class="form">
+  <div class="actions">
+   <button type="button" class="ok" id="downloadHtmlBtn">Pobierz HTML</button>
+   <button type="button" class="primary" id="downloadZipBtn">Pobierz cały serwis ZIP</button>
+  </div>
+
+  <div class="actions">
+   <button type="button" id="exportJsonBtn">Eksport projektu</button>
+   <button type="button" id="importJsonBtn">Import projektu</button>
+   <button type="button" class="danger" id="resetBtn">Wyczyść projekt</button>
+  </div>
+
+  <input id="fileInput" type="file" accept="application/json,.json" hidden>
+ </div>
+
+ <div id="status" class="status" aria-live="polite">[ ] gotowy</div>
+
+</section>
+</aside>
+
+<main class="panel preview-shell" id="podglad">
+
+ <div class="preview-toolbar">
+  <button type="button" class="primary" id="previewStoryBtn">Podgląd na żywo</button>
+  <button type="button" id="previewDemoBtn">Demo</button>
+  <button type="button" id="previewIndexBtn">Strona główna</button>
+  <span id="previewLabel">demo</span>
+ </div>
+
+ <div class="skin-strip" id="skinStrip">
+  <button type="button" class="skin-card selected" data-skin="baroque">
+   <span class="swatch baroque"></span>
+   <strong>Barok</strong>
+   <small>ornamenty</small>
+  </button>
+
+  <button type="button" class="skin-card" data-skin="book">
+   <span class="swatch book"></span>
+   <strong>Książka</strong>
+   <small>klasyczna</small>
+  </button>
+
+  <button type="button" class="skin-card" data-skin="paper">
+   <span class="swatch paper"></span>
+   <strong>Papier</strong>
+   <small>prosta</small>
+  </button>
+
+  <button type="button" class="skin-card" data-skin="night">
+   <span class="swatch night"></span>
+   <strong>Noc</strong>
+   <small>ciemna</small>
+  </button>
+
+  <button type="button" class="skin-card" data-skin="terminal">
+   <span class="swatch terminal"></span>
+   <strong>Terminal</strong>
+   <small>zielona</small>
+  </button>
+
+  <button type="button" class="skin-card" data-skin="minimal">
+   <span class="swatch minimal"></span>
+   <strong>Minimal</strong>
+   <small>czysta</small>
+  </button>
+
+  <button type="button" class="skin-card" data-skin="typewriter">
+   <span class="swatch typewriter"></span>
+   <strong>Maszynopis</strong>
+   <small>retro</small>
+  </button>
+ </div>
+
+ <iframe id="preview" title="Podgląd wygenerowanej strony" sandbox="allow-scripts"></iframe>
+
+</main>
+
+</div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+if(window.__FORGE_STORIES_STARTED__)return;
+window.__FORGE_STORIES_STARTED__=true;
+
+const $=id=>document.getElementById(id);
+
+const STORAGE_KEY="kuznia_opowiesci_v4";
+const STORAGE_BACKUP_KEY="kuznia_opowiesci_v4_backup";
+const DRAFT_KEY="kuznia_opowiesci_v4_draft";
+const DRAFT_BACKUP_KEY="kuznia_opowiesci_v4_draft_backup";
+
+const THEMES=["baroque","book","paper","night","terminal","minimal","typewriter"];
+
+const els={
+ form:$("storyForm"),
+ title:$("title"),
+ author:$("author"),
+ date:$("date"),
+ description:$("description"),
+ content:$("content"),
+ slug:$("slug"),
+ tags:$("tags"),
+ seoTitle:$("seoTitle"),
+ seoDescription:$("seoDescription"),
+ socialTitle:$("socialTitle"),
+ socialImage:$("socialImage"),
+ noindex:$("noindex"),
+ theme:$("theme"),
+ width:$("width"),
+
+ counter:$("counter"),
+ tagPreview:$("tagPreview"),
+ seoTitleCount:$("seoTitleCount"),
+ seoDescriptionCount:$("seoDescriptionCount"),
+
+ siteName:$("siteName"),
+ siteSubtitle:$("siteSubtitle"),
+ siteUrl:$("siteUrl"),
+ siteDescription:$("siteDescription"),
+ siteTags:$("siteTags"),
+ siteFooter:$("siteFooter"),
+ showDates:$("showDates"),
+ showAuthor:$("showAuthor"),
+ readingProgress:$("readingProgress"),
+
+ recovery:$("recovery"),
+ recoveryInfo:$("recoveryInfo"),
+ restoreDraftBtn:$("restoreDraftBtn"),
+ discardDraftBtn:$("discardDraftBtn"),
+
+ library:$("library"),
+ storyCount:$("storyCount"),
+ status:$("status"),
+
+ preview:$("preview"),
+ previewLabel:$("previewLabel"),
+ previewStoryBtn:$("previewStoryBtn"),
+ previewDemoBtn:$("previewDemoBtn"),
+ previewIndexBtn:$("previewIndexBtn"),
+
+ skinStrip:$("skinStrip"),
+
+ newBtn:$("newBtn"),
+ demoBtn:$("demoBtn"),
+ duplicateBtn:$("duplicateBtn"),
+ clearDraftBtn:$("clearDraftBtn"),
+ deleteBtn:$("deleteBtn"),
+
+ downloadHtmlBtn:$("downloadHtmlBtn"),
+ downloadZipBtn:$("downloadZipBtn"),
+ exportJsonBtn:$("exportJsonBtn"),
+ importJsonBtn:$("importJsonBtn"),
+ resetBtn:$("resetBtn"),
+ fileInput:$("fileInput")
+};
+
+let state=createEmptyState();
+let previewUrl=null;
+let previewTimer=0;
+let projectSaveTimer=0;
+let recoveredDraft=null;
+let dirty=false;
+let previewMode="story";
+let previewStories=[];
+
+const DEMO={
+ id:"demo",
+ title:"Dom, którego nie było wczoraj",
+ author:"Marek Wilk",
+ date:"2026-09-15",
+ description:"Na końcu drogi pojawił się dom, którego poprzedniego dnia z całą pewnością tam nie było.",
+ content:
+`Piotr zauważył dom o szóstej czterdzieści trzy.
+Zapamiętał godzinę, bo właśnie wtedy radio umilkło, telefon stracił zasięg, a silnik zakaszlał jak stary pijak po trzeciej ćwiartce.
+Drogę znał od lat. Po lewej sosny, po prawej ugór. Dalej rów i kamień graniczny.
+Żadnego domu.
+Nigdy.
+A jednak stał.
+Dwupiętrowy. Ciemny. Z dachem ciężkim od mchu i jednym żółtym oknem na piętrze.
+Piotr zatrzymał samochód.
+Pierwszy błąd.
+Wysiadł.
+Drugi.
+Zapukał.
+Drzwi otworzyły się same.
+W środku pachniało drewnem, mokrą ziemią i czymś słodkim.
+Na stole stały dwa talerze.
+— Spóźniłeś się — odezwał się ktoś z góry.
+Piotr zamarł.
+Głos znał.
+Należał do jego ojca.
+Ojca, którego pochował jedenaście lat wcześniej.
+Schody zatrzeszczały.
+Piotr cofnął się ku drzwiom.
+Za jego plecami nie było już pola.
+Był korytarz.
+Długi.
+Ciemny.
+Bez końca.
+Wtedy zrozumiał, że dom nie pojawił się przy drodze.
+To droga pojawiła się przy domu.`,
+ slug:"dom-ktorego-nie-bylo-wczoraj",
+ tags:"horror, las, noc, groza",
+ seoTitle:"Dom, którego nie było wczoraj — opowiadanie grozy",
+ seoDescription:"Mroczne opowiadanie o domu pojawiającym się przy drodze tam, gdzie poprzedniego dnia nie było niczego.",
+ socialTitle:"",
+ socialImage:"",
+ noindex:false,
+ theme:"baroque",
+ width:"780",
+ createdAt:Date.now(),
+ updatedAt:Date.now()
+};
+
+function createEmptyState(){
+ return{
+  version:4,
+  selectedId:null,
+  stories:[],
+  settings:{
+   siteName:"Biblioteka opowieści",
+   siteSubtitle:"Zbiór opowiadań",
+   siteUrl:"",
+   siteDescription:"",
+   siteTags:"",
+   siteFooter:"Archiwum opowieści",
+   showDates:true,
+   showAuthor:true,
+   readingProgress:true
+  }
+ };
+}
+
+function setStatus(text,type=""){
+ const mark=
+  type==="ok"?"[x]":
+  type==="error"?"[!]":
+  type==="work"?"[~]":
+  type==="fallback"?"[-]":"[ ]";
+ els.status.textContent=`${mark} ${text}`;
+}
+
+function uid(){
+ if(globalThis.crypto&&typeof crypto.randomUUID==="function")return crypto.randomUUID();
+ return "s_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);
+}
+
+function today(){
+ const d=new Date();
+ return[
+  d.getFullYear(),
+  String(d.getMonth()+1).padStart(2,"0"),
+  String(d.getDate()).padStart(2,"0")
+ ].join("-");
+}
+
+function escapeHtml(value){
+ return String(value??"")
+  .replaceAll("&","&amp;")
+  .replaceAll("<","&lt;")
+  .replaceAll(">","&gt;")
+  .replaceAll('"',"&quot;")
+  .replaceAll("'","&#039;");
+}
+
+function escapeXml(value){return escapeHtml(value)}
+
+function slugify(value){
+ let s=String(value||"opowiadanie")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .replace(/ł/g,"l")
+  .replace(/Ł/g,"L")
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g,"-")
+  .replace(/^-+|-+$/g,"")
+  .slice(0,90);
+ return s||"opowiadanie";
+}
+
+function normalizeText(text){
+ return String(text??"").replace(/\r\n?/g,"\n").trim();
+}
+
+function paragraphs(text){
+ const normalized=String(text??"").replace(/\r\n?/g,"\n").trim();
+ if(!normalized)return'<p class="empty">Brak treści.</p>';
+
+ return normalized
+  .split("\n")
+  .map(line=>{
+   if(!line.trim())return'<p class="paragraph-gap" aria-hidden="true">&nbsp;</p>';
+   return`<p>${escapeHtml(line)}</p>`;
+  })
+  .join("\n");
+}
+
+function parseTags(value){
+ const source=Array.isArray(value)?value.join(","):String(value||"");
+ const result=[];
+ const seen=new Set();
+
+ for(const raw of source.split(/[,;\n]+/)){
+  const tag=raw.trim().replace(/\s+/g," ");
+  if(!tag)continue;
+
+  const key=tag.toLocaleLowerCase("pl");
+  if(seen.has(key))continue;
+
+  seen.add(key);
+  result.push(tag.slice(0,60));
+
+  if(result.length>=30)break;
+ }
+
+ return result;
+}
+
+function tagsString(value){return parseTags(value).join(", ")}
+
+function countWords(text){
+ const t=normalizeText(text);
+ return t?t.split(/\s+/).length:0;
+}
+
+function readingMinutes(text){
+ return Math.max(1,Math.ceil(countWords(text)/220));
+}
+
+function formatDate(value){
+ if(!value)return"";
+
+ const d=new Date(value+"T12:00:00");
+ if(Number.isNaN(d.getTime()))return value;
+
+ return new Intl.DateTimeFormat("pl-PL",{
+  year:"numeric",
+  month:"long",
+  day:"numeric"
+ }).format(d);
+}
+
+function safeGet(key){
+ try{return localStorage.getItem(key)}catch{return null}
+}
+
+function safeSet(key,value){
+ try{
+  localStorage.setItem(key,value);
+  return true;
+ }catch{
+  return false;
+ }
+}
+
+function safeRemove(key){
+ try{localStorage.removeItem(key)}catch{}
+}
+
+function sanitizeState(data){
+ const out=createEmptyState();
+
+ if(!data||typeof data!=="object")return out;
+
+ if(data.settings&&typeof data.settings==="object"){
+  out.settings.siteName=String(data.settings.siteName||out.settings.siteName).slice(0,120);
+  out.settings.siteSubtitle=String(data.settings.siteSubtitle||"").slice(0,180);
+  out.settings.siteUrl=String(data.settings.siteUrl||"").slice(0,1000);
+  out.settings.siteDescription=String(data.settings.siteDescription||"").slice(0,320);
+  out.settings.siteTags=String(data.settings.siteTags||"").slice(0,500);
+  out.settings.siteFooter=String(data.settings.siteFooter||out.settings.siteFooter).slice(0,180);
+  out.settings.showDates=data.settings.showDates!==false;
+  out.settings.showAuthor=data.settings.showAuthor!==false;
+  out.settings.readingProgress=data.settings.readingProgress!==false;
+ }
+
+ if(Array.isArray(data.stories)){
+  out.stories=data.stories.slice(0,1000).map(item=>({
+   id:String(item?.id||uid()).slice(0,100),
+   title:String(item?.title||"Bez tytułu").slice(0,160),
+   author:String(item?.author||"").slice(0,100),
+   date:/^\d{4}-\d{2}-\d{2}$/.test(String(item?.date||""))?String(item.date):"",
+   description:String(item?.description||"").slice(0,1000),
+   content:String(item?.content||"").slice(0,3000000),
+   slug:String(item?.slug||"").slice(0,100),
+   tags:tagsString(item?.tags||""),
+   seoTitle:String(item?.seoTitle||"").slice(0,120),
+   seoDescription:String(item?.seoDescription||"").slice(0,320),
+   socialTitle:String(item?.socialTitle||"").slice(0,140),
+   socialImage:String(item?.socialImage||"").slice(0,1000),
+   noindex:item?.noindex===true,
+   theme:THEMES.includes(item?.theme)?item.theme:"baroque",
+   width:["680","780","920"].includes(String(item?.width))?String(item.width):"780",
+   createdAt:Number(item?.createdAt)||Date.now(),
+   updatedAt:Number(item?.updatedAt)||Date.now()
+  }));
+ }
+
+ const selected=String(data.selectedId||"");
+ const ids=new Set();
+ for(const story of out.stories){if(ids.has(story.id))story.id=uid();ids.add(story.id);if(!Number.isFinite(story.createdAt)||Math.abs(story.createdAt)>8640000000000000)story.createdAt=Date.now();if(!Number.isFinite(story.updatedAt)||Math.abs(story.updatedAt)>8640000000000000)story.updatedAt=Date.now();}
+ out.selectedId=out.stories.some(s=>s.id===selected)?selected:(data.selectedId===null?null:(out.stories[0]?.id||null));
+
+ return out;
+}
+
+function sanitizeDraft(data){
+ if(!data||typeof data!=="object")return null;
+
+ return{
+  editingId:String(data.editingId||"").slice(0,100),
+  title:String(data.title||"").slice(0,160),
+  author:String(data.author||"").slice(0,100),
+  date:String(data.date||"").slice(0,10),
+  description:String(data.description||"").slice(0,1000),
+  content:String(data.content||"").slice(0,3000000),
+  slug:String(data.slug||"").slice(0,100),
+  tags:String(data.tags||"").slice(0,500),
+  seoTitle:String(data.seoTitle||"").slice(0,120),
+  seoDescription:String(data.seoDescription||"").slice(0,320),
+  socialTitle:String(data.socialTitle||"").slice(0,140),
+  socialImage:String(data.socialImage||"").slice(0,1000),
+  noindex:data.noindex===true,
+  theme:THEMES.includes(data.theme)?data.theme:"baroque",
+  width:["680","780","920"].includes(String(data.width))?String(data.width):"780",
+  savedAt:Number(data.savedAt)||Date.now()
+ };
+}
+
+function loadState(){
+ for(const key of [STORAGE_KEY,STORAGE_BACKUP_KEY,"kuznia_opowiesci_v3","kuznia_opowiesci_v3_backup","kuznia_opowiesci_v2","kuznia_opowiesci_v2_backup","kuznia_opowiesci_v1"]){
+  const raw=safeGet(key);if(!raw)continue;
+  try{const parsed=JSON.parse(raw);if(!Array.isArray(parsed.stories))continue;state=sanitizeState(parsed);if(key!==STORAGE_KEY)setStatus("Odzyskano wcześniejszy zapis projektu","fallback");return;}catch(err){console.warn("Nieprawidłowy zapis",key,err.message);}
+ }
+ state=createEmptyState();
+}
+
+function syncSettingsFromForm(){
+ state.settings.siteName=els.siteName.value.trim()||"Biblioteka opowieści";
+ state.settings.siteSubtitle=els.siteSubtitle.value.trim();
+ state.settings.siteUrl=els.siteUrl.value.trim();
+ state.settings.siteDescription=els.siteDescription.value.trim();
+ state.settings.siteTags=els.siteTags.value.trim();
+ state.settings.siteFooter=els.siteFooter.value.trim()||"Archiwum opowieści";
+ state.settings.showDates=els.showDates.checked;
+ state.settings.showAuthor=els.showAuthor.checked;
+ state.settings.readingProgress=els.readingProgress.checked;
+}
+
+function syncSettingsToForm(){
+ els.siteName.value=state.settings.siteName;
+ els.siteSubtitle.value=state.settings.siteSubtitle;
+ els.siteUrl.value=state.settings.siteUrl;
+ els.siteDescription.value=state.settings.siteDescription;
+ els.siteTags.value=state.settings.siteTags;
+ els.siteFooter.value=state.settings.siteFooter;
+ els.showDates.checked=state.settings.showDates;
+ els.showAuthor.checked=state.settings.showAuthor;
+ els.readingProgress.checked=state.settings.readingProgress;
+}
+
+function saveStateNow(){
+ syncSettingsFromForm();
+
+ try{
+  const json=JSON.stringify(state);
+  const previous=safeGet(STORAGE_KEY);
+  if(previous===json)return true;
+  if(previous){try{if(Array.isArray(JSON.parse(previous).stories))safeSet(STORAGE_BACKUP_KEY,previous);}catch(err){console.warn('Uszkodzona poprzednia kopia',err.message);}}
+
+  if(!safeSet(STORAGE_KEY,json)){
+   setStatus("localStorage odmówił zapisu projektu","error");
+   return false;
+  }
+
+  return true;
+ }catch(err){
+  setStatus("błąd zapisu projektu: "+err.message,"error");
+  return false;
+ }
+}
+
+function scheduleProjectSave(){
+ clearTimeout(projectSaveTimer);
+ projectSaveTimer=setTimeout(()=>{
+  if(saveStateNow())setStatus("projekt zapisany lokalnie","ok");
+ },150);
+}
+
+function collectDraft(){
+ return{
+  editingId:state.selectedId||"",
+  title:els.title.value,
+  author:els.author.value,
+  date:els.date.value,
+  description:els.description.value,
+  content:els.content.value,
+  slug:els.slug.value,
+  tags:els.tags.value,
+  seoTitle:els.seoTitle.value,
+  seoDescription:els.seoDescription.value,
+  socialTitle:els.socialTitle.value,
+  socialImage:els.socialImage.value,
+  noindex:els.noindex.checked,
+  theme:els.theme.value,
+  width:els.width.value,
+  savedAt:Date.now()
+ };
+}
+
+function draftHasContent(d){
+ return Boolean(d&&(d.editingId||d.title||d.author||d.description||d.content||d.slug||d.tags||d.seoTitle||d.seoDescription||d.socialTitle||d.socialImage||d.noindex||d.theme!=="baroque"||d.width!=="780"));
+}
+
+function saveDraftNow(){
+ if(!dirty)return true;
+ const draft=collectDraft(),old=safeGet(DRAFT_KEY);
+ if(old){try{const prior=JSON.parse(old);const comparable={...draft,savedAt:prior.savedAt};if(JSON.stringify(comparable)===old)return true;if(typeof prior.content==="string")safeSet(DRAFT_BACKUP_KEY,old);}catch(err){console.warn("Uszkodzony szkic",err.message);}}
+ const ok=safeSet(DRAFT_KEY,JSON.stringify(draft));
+ if(!ok)setStatus("Nie udało się zapisać szkicu. Wyeksportuj projekt JSON.","error");
+ return ok;
+}
+
+function readRecoverableDraft(){
+ for(const raw of[
+  safeGet(DRAFT_KEY),
+  safeGet(DRAFT_BACKUP_KEY),
+  safeGet("kuznia_opowiesci_v3_draft"),
+  safeGet("kuznia_opowiesci_v3_draft_backup"),
+  safeGet("kuznia_opowiesci_v2_draft")
+ ]){
+  if(!raw)continue;
+
+  try{
+   const d=sanitizeDraft(JSON.parse(raw));
+   if(d&&draftHasContent(d))return d;
+  }catch{}
+ }
+
+ return null;
+}
+
+function loadDraftRecovery(){
+ const draft=readRecoverableDraft();
+ if(!draft)return;
+
+ recoveredDraft=draft;
+
+ const secs=Math.max(1,Math.floor((Date.now()-draft.savedAt)/1000));
+
+ els.recoveryInfo.textContent=
+  secs<60
+   ?`Szkic zapisano ${secs} s temu.`
+   :`Szkic zapisano około ${Math.floor(secs/60)} min temu.`;
+
+ applyDraftToForm(draft);
+ dirty=true;
+ els.recovery.classList.add("show");
+ saveDraftNow();
+}
+
+function clearRecovery(){
+ dirty=false;
+ safeRemove(DRAFT_KEY);
+ safeRemove(DRAFT_BACKUP_KEY);
+ ["kuznia_opowiesci_v3_draft","kuznia_opowiesci_v3_draft_backup","kuznia_opowiesci_v2_draft"].forEach(safeRemove);
+ recoveredDraft=null;
+ els.recovery.classList.remove("show");
+}
+
+function getSelected(){
+ return state.stories.find(s=>s.id===state.selectedId)||null;
+}
+
+function formToStory(existing=null){
+ const title=els.title.value.trim();
+ const content=normalizeText(els.content.value);
+
+ if(!title)throw new Error("Podaj tytuł.");
+ if(!content)throw new Error("Wklej treść.");
+
+ const now=Date.now();
+
+ return{
+  id:existing?.id||uid(),
+  title,
+  author:els.author.value.trim(),
+  date:els.date.value,
+  description:els.description.value.trim(),
+  content,
+  slug:slugify(els.slug.value||title),
+  tags:tagsString(els.tags.value),
+  seoTitle:els.seoTitle.value.trim(),
+  seoDescription:els.seoDescription.value.trim(),
+  socialTitle:els.socialTitle.value.trim(),
+  socialImage:els.socialImage.value.trim(),
+  noindex:els.noindex.checked,
+  theme:THEMES.includes(els.theme.value)?els.theme.value:"baroque",
+  width:els.width.value,
+  createdAt:existing?.createdAt||now,
+  updatedAt:now
+ };
+}
+
+function storyToForm(story){
+ dirty=false;
+ if(!story){
+  els.title.value="";
+  els.author.value="";
+  els.date.value=today();
+  els.description.value="";
+  els.content.value="";
+  els.slug.value="";
+  els.tags.value="";
+  els.seoTitle.value="";
+  els.seoDescription.value="";
+  els.socialTitle.value="";
+  els.socialImage.value="";
+  els.noindex.checked=false;
+  els.theme.value="baroque";
+  els.width.value="780";
+ }else{
+  els.title.value=story.title;
+  els.author.value=story.author;
+  els.date.value=story.date||"";
+  els.description.value=story.description;
+  els.content.value=story.content;
+  els.slug.value=story.slug||"";
+  els.tags.value=story.tags||"";
+  els.seoTitle.value=story.seoTitle||"";
+  els.seoDescription.value=story.seoDescription||"";
+  els.socialTitle.value=story.socialTitle||"";
+  els.socialImage.value=story.socialImage||"";
+  els.noindex.checked=story.noindex===true;
+  els.theme.value=story.theme;
+  els.width.value=story.width;
+ }
+
+ refreshForm();
+ updateSkinSelection();
+}
+
+function applyDraftToForm(d){
+ if(!d)return;
+
+ state.selectedId=
+  d.editingId&&state.stories.some(s=>s.id===d.editingId)
+   ?d.editingId
+   :null;
+
+ els.title.value=d.title;
+ els.author.value=d.author;
+ els.date.value=d.date||"";
+ els.description.value=d.description;
+ els.content.value=d.content;
+ els.slug.value=d.slug;
+ els.tags.value=d.tags;
+ els.seoTitle.value=d.seoTitle;
+ els.seoDescription.value=d.seoDescription;
+ els.socialTitle.value=d.socialTitle;
+ els.socialImage.value=d.socialImage;
+ els.noindex.checked=d.noindex;
+ els.theme.value=d.theme;
+ els.width.value=d.width;
+
+ refreshForm();
+ renderLibrary();
+ updateSkinSelection();
+ renderStoryPreview();
+}
+
+function refreshForm(){
+ const chars=els.content.value.length;
+ const words=countWords(els.content.value);
+ const paragraphsCount=
+  els.content.value.trim()
+   ?els.content.value.replace(/\r\n?/g,"\n").split("\n").filter(v=>v.trim()).length
+   :0;
+
+ els.counter.textContent=
+  `${chars.toLocaleString("pl-PL")} znaków · ${words.toLocaleString("pl-PL")} słów · ${paragraphsCount} akapitów`;
+
+ const seoTitleLen=(els.seoTitle.value.trim()||els.title.value.trim()).length;
+ const seoDescLen=(els.seoDescription.value.trim()||els.description.value.trim()).length;
+
+ els.seoTitleCount.textContent=`${seoTitleLen}/60`;
+ els.seoDescriptionCount.textContent=`${seoDescLen}/160`;
+
+ els.seoTitleCount.classList.toggle("warn",seoTitleLen>65);
+ els.seoDescriptionCount.classList.toggle("warn",seoDescLen>170);
+
+ els.tagPreview.replaceChildren();
+
+ for(const tag of parseTags(els.tags.value)){
+  const span=document.createElement("span");
+  span.className="tag-chip";
+  span.textContent=tag;
+  els.tagPreview.appendChild(span);
+ }
+}
+
+function getStorySlug(story){
+ return slugify(story.slug||story.title);
+}
+
+function uniqueSlug(story,stories){
+ const all=stories.some(item=>item.id===story.id)?stories.map(item=>item.id===story.id?story:item):[...stories,story];
+ const used=new Set(["index"]),names=new Map();
+ for(const item of all){
+  const base=getStorySlug(item);let name=base,n=2;
+  while(used.has(name))name=base+"-"+n++;
+  used.add(name);names.set(item.id,name);
+ }
+ return names.get(story.id);
+}
+
+function updateSkinSelection(){
+ document.querySelectorAll("[data-skin]").forEach(btn=>{
+  const selected=btn.dataset.skin===els.theme.value;
+  btn.classList.toggle("selected",selected);
+  btn.setAttribute("aria-pressed",String(selected));
+ });
+}
+
+function renderLibrary(){
+ els.library.replaceChildren();
+ els.storyCount.textContent=String(state.stories.length);
+
+ if(!state.stories.length){
+  const p=document.createElement("p");
+  p.className="muted";
+  p.textContent="Pusto. Wrzucisz opowiadanie — pojawi się tutaj.";
+  els.library.appendChild(p);
+  return;
+ }
+
+ [...state.stories]
+  .sort((a,b)=>b.updatedAt-a.updatedAt)
+  .forEach(story=>{
+   const btn=document.createElement("button");
+   btn.type="button";
+   btn.className="story-item"+(story.id===state.selectedId?" active":"");
+
+   const strong=document.createElement("strong");
+   strong.textContent=story.title;
+
+   const mins=document.createElement("span");
+   mins.textContent=`${readingMinutes(story.content)} min`;
+
+   const small=document.createElement("small");
+   small.textContent=[
+    story.author||"bez autora",
+    story.theme,
+    `${countWords(story.content)} słów`
+   ].join(" · ");
+
+   btn.append(strong,mins,small);
+
+   btn.addEventListener("click",()=>{
+    if(state.selectedId===story.id)return;
+    if(!canLeave())return;
+    state.selectedId=story.id;
+    storyToForm(story);
+    renderLibrary();
+    renderStoryPreview();
+    clearRecovery();
+    saveStateNow();
+   });
+
+   els.library.appendChild(btn);
+  });
+}
+
+function themeData(theme){
+ const themes={
+  baroque:{
+   bg:"#2b1d15",
+   paper:"#f3e6c7",
+   text:"#281a13",
+   muted:"#77614a",
+   accent:"#922f25",
+   accent2:"#b28c45",
+   line:"#bda77f",
+   font:'"Palatino Linotype","Book Antiqua",Palatino,Georgia,serif',
+   bodyBg:"radial-gradient(circle at 50% 0,#d1a85b24,transparent 35rem),linear-gradient(#00000006 1px,transparent 1px),#2b1d15",
+   paperBg:"linear-gradient(90deg,#00000008,transparent 14%,transparent 86%,#00000008),#f3e6c7"
+  },
+  book:{
+   bg:"#382e22",
+   paper:"#f0e2c3",
+   text:"#2a231a",
+   muted:"#766a57",
+   accent:"#78402d",
+   accent2:"#a58445",
+   line:"#bbab8d",
+   font:'Palatino,Georgia,serif',
+   bodyBg:"#382e22",
+   paperBg:"#f0e2c3"
+  },
+  paper:{
+   bg:"#d6cdb8",
+   paper:"#faf4e6",
+   text:"#2a261f",
+   muted:"#726a5d",
+   accent:"#6f5b34",
+   accent2:"#9a8151",
+   line:"#b4a990",
+   font:'Georgia,"Times New Roman",serif',
+   bodyBg:"linear-gradient(#00000005 1px,transparent 1px),#d6cdb8",
+   paperBg:"#faf4e6"
+  },
+  night:{
+   bg:"#0f1115",
+   paper:"#181b20",
+   text:"#e5e7eb",
+   muted:"#959ca6",
+   accent:"#d8b16a",
+   accent2:"#7384a4",
+   line:"#3a4048",
+   font:'Georgia,"Times New Roman",serif',
+   bodyBg:"radial-gradient(circle at 50% 0,#d8b16a10,transparent 30rem),#0f1115",
+   paperBg:"#181b20"
+  },
+  terminal:{
+   bg:"#031008",
+   paper:"#08170d",
+   text:"#9fe79f",
+   muted:"#5ca566",
+   accent:"#d5ffd5",
+   accent2:"#49ae5c",
+   line:"#1c5128",
+   font:'ui-monospace,SFMono-Regular,Consolas,monospace',
+   bodyBg:"linear-gradient(#11301855 1px,transparent 1px),#031008",
+   paperBg:"#08170d"
+  },
+  minimal:{
+   bg:"#ededeb",
+   paper:"#ffffff",
+   text:"#181818",
+   muted:"#777",
+   accent:"#111",
+   accent2:"#555",
+   line:"#ddd",
+   font:'system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
+   bodyBg:"#ededeb",
+   paperBg:"#fff"
+  },
+  typewriter:{
+   bg:"#c9c2b2",
+   paper:"#eee8da",
+   text:"#161514",
+   muted:"#66605a",
+   accent:"#5b251e",
+   accent2:"#80674c",
+   line:"#aaa190",
+   font:'"Courier New",Courier,monospace',
+   bodyBg:"linear-gradient(#00000007 1px,transparent 1px),#c9c2b2",
+   paperBg:"#eee8da"
+  }
+ };
+
+ return themes[theme]||themes.baroque;
+}
+
+function themeCss(theme,width){
+ const t=themeData(theme);
+ const max=Number(width)||780;
+
+ const baroque=theme==="baroque"?`
+.story-shell{
+ border:1px solid #b79558;
+ box-shadow:
+ 0 0 0 4px #f3e6c7,
+ 0 0 0 5px #8f6d38,
+ 0 18px 55px #0008;
+}
+.ornament{
+ font-size:1.2rem;
+ letter-spacing:.3em;
+ color:var(--accent);
+}
+h1{
+ color:var(--accent);
+ text-align:center;
+}
+article p:first-child::first-letter{
+ font-size:6em;
+ line-height:.66;
+ padding:.14em .2em .08em;
+ margin:.02em .2em 0 0;
+ border:1px solid #aa8242;
+ background:
+  radial-gradient(circle at 30% 25%,#fff9ed,#edce92);
+ color:#872d23;
+ box-shadow:
+ 0 0 0 3px #f6e7c4 inset,
+ 0 8px 22px #5d321c44;
+ text-shadow:0 1px #fff7;
+}
+`:``;
+
+ return`
+:root{
+ --bg:${t.bg};
+ --paper:${t.paper};
+ --text:${t.text};
+ --muted:${t.muted};
+ --accent:${t.accent};
+ --accent2:${t.accent2};
+ --line:${t.line};
+ --max:${max}px;
+ --font:${t.font}
+}
+*{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+ margin:0;
+ min-height:100vh;
+ color:var(--text);
+ font-family:var(--font);
+ background:${t.bodyBg};
+ line-height:1.78
+}
+.progress{
+ position:fixed;
+ top:0;
+ left:0;
+ height:4px;
+ width:0;
+ z-index:20;
+ background:var(--accent)
+}
+.outer{
+ width:min(calc(100% - 26px),calc(var(--max) + 90px));
+ margin:auto;
+ padding:clamp(22px,6vw,70px) 0
+}
+.story-shell{
+ background:${t.paperBg};
+ padding:clamp(22px,6vw,70px);
+ min-height:80vh
+}
+.topnav{
+ display:flex;
+ justify-content:space-between;
+ gap:14px;
+ margin-bottom:35px;
+ color:var(--muted);
+ font-size:.88rem
+}
+a{color:var(--accent);text-underline-offset:3px}
+.ornament{
+ text-align:center;
+ color:var(--accent2);
+ margin:0 0 18px
+}
+h1{
+ font-size:clamp(2.4rem,8vw,5.6rem);
+ line-height:.92;
+ letter-spacing:-.045em;
+ margin:0 0 22px;
+ font-weight:600
+}
+.lead{
+ margin:0 auto 26px;
+ max-width:60ch;
+ color:var(--muted);
+ font-size:clamp(1.05rem,2vw,1.25rem);
+ font-style:italic
+}
+.meta{
+ display:flex;
+ gap:9px 18px;
+ flex-wrap:wrap;
+ padding:14px 0;
+ border-top:1px solid var(--line);
+ border-bottom:1px solid var(--line);
+ color:var(--muted);
+ font-size:.86rem
+}
+.tags{
+ display:flex;
+ gap:6px;
+ flex-wrap:wrap;
+ margin-top:15px
+}
+.tag{
+ border:1px solid var(--line);
+ padding:.2rem .45rem;
+ font-size:.75rem;
+ color:var(--muted)
+}
+article{
+ margin-top:clamp(40px,8vw,75px);
+ font-size:clamp(1.06rem,2vw,1.2rem)
+}
+article p{
+ margin:0 0 1.4em
+}
+article .paragraph-gap{
+ margin:0 0 .65em;
+ min-height:.65em
+}
+article p:first-child::first-letter{
+ float:left;
+ font-size:4.7em;
+ line-height:.7;
+ margin:.03em .16em 0 0;
+ padding:.09em .13em;
+ color:var(--accent);
+ border:1px solid var(--line);
+ background:var(--paper);
+ font-family:Georgia,"Times New Roman",serif;
+ font-weight:700
+}
+footer{
+ margin-top:70px;
+ padding-top:22px;
+ border-top:1px solid var(--line);
+ color:var(--muted);
+ font-size:.82rem
+}
+@media(max-width:500px){
+ .outer{width:min(calc(100% - 14px),calc(var(--max) + 90px));padding:7px 0}
+ .story-shell{padding:25px 18px}
+ .topnav{flex-direction:column}
+ article p:first-child::first-letter{font-size:4.1em}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+${baroque}
+`;
+}
+
+function pageScript(enabled){
+ if(!enabled)return"";
+
+ return`
+<script>
+(()=>{
+"use strict";
+const bar=document.querySelector(".progress");
+if(!bar)return;
+let raf=0;
+const update=()=>{
+ const d=document.documentElement;
+ const max=d.scrollHeight-d.clientHeight;
+ bar.style.width=(max>0?Math.max(0,Math.min(100,d.scrollTop/max*100)):0)+"%";
+ raf=0;
+};
+addEventListener("scroll",()=>{
+ if(!raf)raf=requestAnimationFrame(update);
+},{passive:true});
+addEventListener("resize",update,{passive:true});
+update();
+})();
+<\/script>`;
+}
+
+function cleanBaseUrl(raw){
+ raw=String(raw||"").trim();
+ if(!raw)return"";
+
+ try{
+  const u=new URL(raw);
+  if(!["http:","https:"].includes(u.protocol))return"";
+  u.hash="";
+  u.search="";
+  return u.href.replace(/\/+$/,"")+"/";
+ }catch{
+  return"";
+ }
+}
+
+function absoluteUrl(path){
+ const base=cleanBaseUrl(state.settings.siteUrl);
+ if(!base)return"";
+
+ try{return new URL(path,base).href}catch{return""}
+}
+
+function buildStorySeo(story,filename){
+ const title=story.seoTitle||story.title;
+ const desc=String(story.seoDescription||story.description||story.content.slice(0,220))
+  .replace(/\s+/g," ")
+  .trim()
+  .slice(0,320);
+
+ const tags=parseTags([
+  ...parseTags(state.settings.siteTags),
+  ...parseTags(story.tags)
+ ]);
+
+ const social=story.socialTitle||title;
+ const canonical=absoluteUrl(filename);
+ let image="";
+ try{const url=new URL(story.socialImage);if(["http:","https:"].includes(url.protocol))image=url.href;}catch(err){if(story.socialImage)console.warn("Niepoprawny URL okładki");}
+
+ const meta=[
+  `<meta name="description" content="${escapeHtml(desc)}">`,
+  `<meta name="robots" content="${story.noindex?"noindex,nofollow":"index,follow"}">`,
+  story.author?`<meta name="author" content="${escapeHtml(story.author)}">`:"",
+  tags.length?`<meta name="keywords" content="${escapeHtml(tags.join(", "))}">`:"",
+  canonical?`<link rel="canonical" href="${escapeHtml(canonical)}">`:"",
+  `<meta property="og:type" content="article">`,
+  `<meta property="og:title" content="${escapeHtml(social)}">`,
+  `<meta property="og:description" content="${escapeHtml(desc)}">`,
+  canonical?`<meta property="og:url" content="${escapeHtml(canonical)}">`:"",
+  `<meta property="og:site_name" content="${escapeHtml(state.settings.siteName)}">`,
+  image?`<meta property="og:image" content="${escapeHtml(image)}">`:"",
+  `<meta name="twitter:card" content="${image?"summary_large_image":"summary"}">`,
+  `<meta name="twitter:title" content="${escapeHtml(social)}">`,
+  `<meta name="twitter:description" content="${escapeHtml(desc)}">`,
+  image?`<meta name="twitter:image" content="${escapeHtml(image)}">`:""
+ ].filter(Boolean).join("\n");
+
+ const ld={
+  "@context":"https://schema.org",
+  "@type":"Article",
+  headline:title,
+  description:desc,
+  inLanguage:"pl-PL",
+  wordCount:countWords(story.content),
+  keywords:tags.join(", ")
+ };
+
+ if(story.author)ld.author={"@type":"Person",name:story.author};
+ if(story.date)ld.datePublished=story.date;
+ if(canonical){
+  ld.url=canonical;
+  ld.mainEntityOfPage=canonical;
+ }
+ if(image)ld.image=image;
+
+ return{
+  title,
+  meta,
+  ld:JSON.stringify(ld).replace(/</g,"\\u003c")
+ };
+}
+
+function buildStoryHtml(story,{backLink=true}={}){
+ const filename=uniqueSlug(story,state.stories)+".html";
+ const seo=buildStorySeo(story,filename);
+ const t=themeData(story.theme);
+
+ const author=
+  state.settings.showAuthor&&story.author
+   ?`<span>Autor: ${escapeHtml(story.author)}</span>`
+   :"";
+
+ const date=
+  state.settings.showDates&&story.date
+   ?`<span>${escapeHtml(formatDate(story.date))}</span>`
+   :"";
+
+ const tags=parseTags(story.tags)
+  .map(tag=>`<span class="tag">${escapeHtml(tag)}</span>`)
+  .join("");
+
+ return`<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="${t.bg}">
+${seo.meta}
+<title>${escapeHtml(seo.title)} — ${escapeHtml(state.settings.siteName)}</title>
+<script type="application/ld+json">${seo.ld}<\/script>
+<style>${themeCss(story.theme,story.width)}</style>
+</head>
+<body>
+${state.settings.readingProgress?'<div class="progress" aria-hidden="true"></div>':""}
+
+<div class="outer">
+<main class="story-shell">
+
+<nav class="topnav">
+${backLink?'<a href="index.html">← Wszystkie opowiadania</a>':`<span>${escapeHtml(state.settings.siteName)}</span>`}
+<span>${readingMinutes(story.content)} min czytania</span>
+</nav>
+
+<header>
+<div class="ornament" aria-hidden="true">❦ ❧ ❦</div>
+<h1>${escapeHtml(story.title)}</h1>
+${story.description?`<p class="lead">${escapeHtml(story.description)}</p>`:""}
+
+<div class="meta">
+${author}
+${date}
+<span>${countWords(story.content).toLocaleString("pl-PL")} słów</span>
+</div>
+
+${tags?`<div class="tags">${tags}</div>`:""}
+</header>
+
+<article>
+${paragraphs(story.content)}
+</article>
+
+<footer>
+<div class="ornament" aria-hidden="true">❦</div>
+${escapeHtml(state.settings.siteFooter)}
+</footer>
+
+</main>
+</div>
+
+${pageScript(state.settings.readingProgress)}
+</body>
+</html>`;
+}
+
+function buildIndexCss(){
+ return`
+*{box-sizing:border-box}
+:root{
+ --bg:#15110d;
+ --panel:#211a13;
+ --text:#eee6d7;
+ --muted:#a99d89;
+ --line:#4d4031;
+ --accent:#cba65e
+}
+html{background:var(--bg)}
+body{
+ margin:0;
+ min-height:100vh;
+ background:
+ radial-gradient(circle at top,#8b5f2715,transparent 32rem),
+ var(--bg);
+ color:var(--text);
+ font-family:Georgia,"Times New Roman",serif
+}
+main{
+ width:min(calc(100% - 28px),1100px);
+ margin:auto;
+ padding:clamp(38px,8vw,90px) 0
+}
+.hero{
+ border-bottom:2px solid var(--accent);
+ padding-bottom:35px;
+ margin-bottom:36px
+}
+.ornament{
+ color:var(--accent);
+ letter-spacing:.28em;
+ margin-bottom:14px
+}
+h1{
+ font-size:clamp(3rem,10vw,7rem);
+ line-height:.86;
+ letter-spacing:-.055em;
+ margin:0 0 20px;
+ font-weight:400
+}
+.subtitle{
+ color:var(--muted);
+ font-size:1.2rem
+}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+ gap:14px
+}
+.card{
+ display:flex;
+ flex-direction:column;
+ min-height:260px;
+ padding:22px;
+ border:1px solid var(--line);
+ background:var(--panel);
+ color:var(--text);
+ text-decoration:none
+}
+.card:hover{border-color:var(--accent)}
+.card h2{
+ margin:0 0 12px;
+ font-size:1.6rem;
+ line-height:1.05
+}
+.card p{
+ margin:0 0 20px;
+ color:var(--muted);
+ line-height:1.5
+}
+.tags{
+ display:flex;
+ flex-wrap:wrap;
+ gap:5px;
+ margin-bottom:16px
+}
+.tag{
+ border:1px solid var(--line);
+ color:var(--muted);
+ padding:.18rem .38rem;
+ font-size:.7rem
+}
+.meta{
+ margin-top:auto;
+ border-top:1px solid var(--line);
+ padding-top:12px;
+ display:flex;
+ gap:8px 14px;
+ flex-wrap:wrap;
+ color:var(--muted);
+ font-size:.8rem
+}
+footer{
+ margin-top:55px;
+ padding-top:20px;
+ border-top:1px solid var(--line);
+ color:var(--muted)
+}
+`;
+}
+
+function buildIndexHtml(){
+ const s=state.settings;
+ const desc=String(s.siteDescription||s.siteSubtitle||s.siteName)
+  .replace(/\s+/g," ")
+  .trim()
+  .slice(0,320);
+
+ const canonical=absoluteUrl("index.html");
+
+ const cards=state.stories.length
+  ?state.stories.map(story=>{
+    const descText=
+     story.description||
+     story.content.slice(0,170).replace(/\s+/g," ")+(story.content.length>170?"…":"");
+
+    const tags=parseTags(story.tags).slice(0,5)
+     .map(t=>`<span class="tag">${escapeHtml(t)}</span>`)
+     .join("");
+
+    return`<a class="card" href="${uniqueSlug(story,state.stories)}.html">
+<h2>${escapeHtml(story.title)}</h2>
+<p>${escapeHtml(descText)}</p>
+${tags?`<div class="tags">${tags}</div>`:""}
+<div class="meta">
+${s.showAuthor&&story.author?`<span>${escapeHtml(story.author)}</span>`:""}
+${s.showDates&&story.date?`<span>${escapeHtml(formatDate(story.date))}</span>`:""}
+<span>${readingMinutes(story.content)} min</span>
+</div>
+</a>`;
+   }).join("")
+  :`<p>Nie ma jeszcze opowiadań.</p>`;
+
+ const ld={
+  "@context":"https://schema.org",
+  "@type":"CollectionPage",
+  name:s.siteName,
+  description:desc,
+  inLanguage:"pl-PL"
+ };
+
+ if(canonical)ld.url=canonical;
+ ld.hasPart=state.stories.map(story=>({"@type":"Article",headline:story.title,url:absoluteUrl(uniqueSlug(story,state.stories)+".html")||undefined}));
+
+ return`<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="${escapeHtml(desc)}">
+<meta name="robots" content="index,follow">
+${parseTags(s.siteTags).length?`<meta name="keywords" content="${escapeHtml(tagsString(s.siteTags))}">`:""}
+<meta name="theme-color" content="#15110d">
+${canonical?`<link rel="canonical" href="${escapeHtml(canonical)}">`:""}
+<meta property="og:type" content="website">
+<meta property="og:title" content="${escapeHtml(s.siteName)}">
+<meta property="og:description" content="${escapeHtml(desc)}">
+${canonical?`<meta property="og:url" content="${escapeHtml(canonical)}">`:""}
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${escapeHtml(s.siteName)}">
+<meta name="twitter:description" content="${escapeHtml(desc)}">
+<title>${escapeHtml(s.siteName)}</title>
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}<\/script>
+<style>${buildIndexCss()}</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="ornament">❦ ❧ ❦</div>
+<h1>${escapeHtml(s.siteName)}</h1>
+${s.siteSubtitle?`<div class="subtitle">${escapeHtml(s.siteSubtitle)}</div>`:""}
+</header>
+<section class="grid">
+${cards}
+</section>
+<footer>${escapeHtml(s.siteFooter)}</footer>
+</main>
+</body>
+</html>`;
+}
+
+function revokePreview(){
+ if(previewUrl){
+  URL.revokeObjectURL(previewUrl);
+  previewUrl=null;
+ }
+}
+
+function showPreview(html,label){
+ revokePreview();
+ const bridge='<script>document.addEventListener("click",function(e){const a=e.target.closest("a[href]");if(!a)return;const path=a.getAttribute("href");if(/^[a-z0-9-]+[.]html$/.test(path)){e.preventDefault();parent.postMessage({kind:"forge-preview",path:path},"*");}});<\/script>';
+ const doc=html.replace("</body>",bridge+"</body>");
+ if("srcdoc" in els.preview){els.preview.srcdoc=doc;}else{
+  previewUrl=URL.createObjectURL(new Blob([doc],{type:"text/html;charset=utf-8"}));
+  els.preview.src=previewUrl;
+ }
+ els.previewLabel.textContent=label;
+}
+
+function getDraftStory(){
+ const title=els.title.value.trim();
+ const content=normalizeText(els.content.value);
+
+ if(!title||!content)return null;
+
+ try{return formToStory(getSelected())}catch{return null}
+}
+
+function renderStoryPreview(){
+ previewMode="story";
+ syncSettingsFromForm();
+
+ const draft=getDraftStory();
+
+ if(draft){
+  showPreview(buildStoryHtml(draft,{backLink:false}),draft.title+" · podgląd");
+  return;
+ }
+
+ const selected=getSelected();
+
+ if(selected){
+  showPreview(buildStoryHtml(selected,{backLink:false}),selected.title);
+  return;
+ }
+
+ renderDemoPreview();
+}
+
+function renderDemoPreview(){
+ previewMode="demo";
+ syncSettingsFromForm();
+
+ const demo={
+  ...DEMO,
+  theme:els.theme.value,
+  width:els.width.value
+ };
+
+ showPreview(buildStoryHtml(demo,{backLink:false}),"demo · "+themeName(demo.theme));
+}
+
+function renderIndexPreview(){
+ previewMode="index";
+ syncSettingsFromForm();
+ const original=state.stories;
+ const draft=getDraftStory();
+ let list=original.slice();
+ if(draft){const i=list.findIndex(x=>x.id===draft.id);if(i>=0)list[i]=draft;else list.push(draft);}
+ if(!list.length)list=[{...DEMO,theme:els.theme.value,width:els.width.value}];
+ previewStories=list;
+ state.stories=list;
+ try{showPreview(buildIndexHtml(),original.length||draft?"index.html":"demo strony głównej");}
+ finally{state.stories=original;}
+}
+
+function schedulePreview(){
+ clearTimeout(previewTimer);
+ previewTimer=setTimeout(()=>{if(previewMode==="index")renderIndexPreview();else if(previewMode==="demo")renderDemoPreview();else renderStoryPreview();},180);
+}
+
+addEventListener("message",e=>{
+ if(e.source!==els.preview.contentWindow||e.data?.kind!=="forge-preview")return;
+ if(e.data.path==="index.html"){renderIndexPreview();return;}
+ const story=previewStories.find(x=>uniqueSlug(x,previewStories)+".html"===e.data.path);
+ if(story){const original=state.stories;state.stories=previewStories;try{showPreview(buildStoryHtml(story,{backLink:true}),story.title);}finally{state.stories=original;}}
+});
+function themeName(theme){
+ return{
+  baroque:"Barokowa księga",
+  book:"Stara książka",
+  paper:"Papier",
+  night:"Noc",
+  terminal:"Terminal",
+  minimal:"Minimalna",
+  typewriter:"Maszynopis"
+ }[theme]||theme;
+}
+
+function saveStory(){
+ syncSettingsFromForm();
+
+ const existing=getSelected();
+ const story=formToStory(existing);
+ dirty=true;
+ saveDraftNow();
+
+ if(existing){
+  const i=state.stories.findIndex(s=>s.id===existing.id);
+  if(i<0)throw new Error("Nie znaleziono opowiadania.");
+  state.stories[i]=story;
+ }else{
+  state.stories.push(story);
+ }
+
+ state.selectedId=story.id;
+
+ if(!saveStateNow()){renderLibrary();throw new Error("Nie udało się zapisać localStorage. Szkic pozostaje dostępny do eksportu.");}
+ storyToForm(story);
+ renderLibrary();
+ renderStoryPreview();
+ clearRecovery();
+
+ setStatus("opowiadanie zapisane","ok");
+}
+
+function insertDemo(){
+ if(!canLeave())return;
+ state.selectedId=null;
+
+ const demo={
+  ...DEMO,
+  id:uid(),
+  date:today(),
+  theme:els.theme.value,
+  width:els.width.value,
+  createdAt:Date.now(),
+  updatedAt:Date.now()
+ };
+
+ storyToForm(demo);
+ dirty=true;
+ saveDraftNow();
+ renderLibrary();
+ renderStoryPreview();
+
+ setStatus("demo wstawione do formularza","ok");
+}
+
+function canLeave(){
+ if(!dirty)return true;
+ if(!confirm("Bieżący szkic ma niezapisane zmiany. Opuścić go? Aby zachować tekst, anuluj i zapisz opowiadanie."))return false;
+ clearRecovery();return true;
+}
+function newStory(force=false){
+ if(force!==true&&!canLeave())return;
+ state.selectedId=null;
+ storyToForm(null);
+ clearRecovery();
+ renderLibrary();
+ renderDemoPreview();
+ saveStateNow();
+ els.title.focus();
+ setStatus("nowe opowiadanie");
+}
+
+function duplicateCurrent(){
+ const current=getDraftStory()||getSelected();
+
+ if(!current){
+  setStatus("najpierw zapisz opowiadanie","error");
+  return;
+ }
+
+ const copy={
+  ...current,
+  id:uid(),
+  title:current.title+" — kopia",
+  slug:"",
+  createdAt:Date.now(),
+  updatedAt:Date.now()
+ };
+
+ state.stories.push(copy);
+ state.selectedId=copy.id;
+ clearRecovery();
+
+ storyToForm(copy);
+ renderLibrary();
+ renderStoryPreview();
+ saveStateNow();
+
+ setStatus("utworzono kopię","ok");
+}
+
+function clearForm(){
+ if(!confirm("Wyczyścić bieżący formularz?"))return;
+ newStory(true);
+}
+
+function deleteCurrent(){
+ const current=getSelected();
+
+ if(!current){
+  setStatus("nie wybrano zapisanego opowiadania","error");
+  return;
+ }
+
+ if(!confirm(`Usunąć „${current.title}”?`))return;
+
+ clearRecovery();
+ state.stories=state.stories.filter(s=>s.id!==current.id);
+ state.selectedId=state.stories[0]?.id||null;
+
+ storyToForm(getSelected());
+ renderLibrary();
+ renderStoryPreview();
+ saveStateNow();
+
+ setStatus("opowiadanie usunięte","ok");
+}
+
+function downloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download=filename;
+ a.rel="noopener";
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+function downloadText(text,name,type){
+ downloadBlob(new Blob([text],{type:type||"text/plain;charset=utf-8"}),name);
+}
+
+const CRC_TABLE=(()=>{
+ const table=new Uint32Array(256);
+
+ for(let n=0;n<256;n++){
+  let c=n;
+  for(let k=0;k<8;k++){
+   c=(c&1)?0xEDB88320^(c>>>1):c>>>1;
+  }
+  table[n]=c>>>0;
+ }
+
+ return table;
+})();
+
+function crc32(bytes){
+ let crc=0xffffffff;
+
+ for(const b of bytes){
+  crc=CRC_TABLE[(crc^b)&255]^(crc>>>8);
+ }
+
+ return(crc^0xffffffff)>>>0;
+}
+
+function u16(v){
+ return new Uint8Array([v&255,(v>>>8)&255]);
+}
+
+function u32(v){
+ return new Uint8Array([
+  v&255,
+  (v>>>8)&255,
+  (v>>>16)&255,
+  (v>>>24)&255
+ ]);
+}
+
+function concat(parts){
+ const length=parts.reduce((n,p)=>n+p.length,0);
+ const out=new Uint8Array(length);
+ let offset=0;
+
+ for(const p of parts){
+  out.set(p,offset);
+  offset+=p.length;
+ }
+
+ return out;
+}
+
+function dosTime(date=new Date()){
+ const year=Math.max(1980,date.getFullYear());
+
+ return{
+  time:(date.getHours()<<11)|(date.getMinutes()<<5)|Math.floor(date.getSeconds()/2),
+  date:((year-1980)<<9)|((date.getMonth()+1)<<5)|date.getDate()
+ };
+}
+
+function createZip(files){
+ const enc=new TextEncoder();
+ const locals=[];
+ const centrals=[];
+ let offset=0;
+ const dt=dosTime();
+
+ for(const file of files){
+  const name=enc.encode(file.name);
+  const data=typeof file.data==="string"?enc.encode(file.data):file.data;
+  const crc=crc32(data);
+
+  const local=concat([
+   u32(0x04034b50),
+   u16(20),
+   u16(0x0800),
+   u16(0),
+   u16(dt.time),
+   u16(dt.date),
+   u32(crc),
+   u32(data.length),
+   u32(data.length),
+   u16(name.length),
+   u16(0),
+   name,
+   data
+  ]);
+
+  locals.push(local);
+
+  centrals.push(concat([
+   u32(0x02014b50),
+   u16(20),
+   u16(20),
+   u16(0x0800),
+   u16(0),
+   u16(dt.time),
+   u16(dt.date),
+   u32(crc),
+   u32(data.length),
+   u32(data.length),
+   u16(name.length),
+   u16(0),
+   u16(0),
+   u16(0),
+   u16(0),
+   u32(0),
+   u32(offset),
+   name
+  ]));
+
+  offset+=local.length;
+ }
+
+ const localData=concat(locals);
+ const centralData=concat(centrals);
+
+ const end=concat([
+  u32(0x06054b50),
+  u16(0),
+  u16(0),
+  u16(files.length),
+  u16(files.length),
+  u32(centralData.length),
+  u32(localData.length),
+  u16(0)
+ ]);
+
+ return new Blob([localData,centralData,end],{type:"application/zip"});
+}
+
+function buildSitemap(){
+ const base=cleanBaseUrl(state.settings.siteUrl);
+
+ if(!base){
+  return`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>`;
+ }
+
+ const urls=[
+  {
+   loc:absoluteUrl("index.html"),
+   date:today()
+  },
+  ...state.stories
+   .filter(s=>!s.noindex)
+   .map(s=>({
+    loc:absoluteUrl(uniqueSlug(s,state.stories)+".html"),
+    date:s.date||new Date(s.updatedAt).toISOString().slice(0,10)
+   }))
+ ];
+
+ return`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map(u=>`<url><loc>${escapeXml(u.loc)}</loc><lastmod>${u.date}</lastmod></url>`).join("\n")}
+</urlset>`;
+}
+
+function buildRobots(){
+ return[
+  "User-agent: *",
+  "Allow: /",
+  cleanBaseUrl(state.settings.siteUrl)?`Sitemap: ${absoluteUrl("sitemap.xml")}`:""
+ ].filter(Boolean).join("\n");
+}
+
+function buildReadme(){
+ return`KUŹNIA OPOWIEŚCI
+
+Otwórz index.html.
+
+Serwis nie wymaga PHP, Node.js, CDN ani bazy danych.
+
+Każdy Enter z generatora jest osobnym akapitem <p>.
+
+Pliki:
+- index.html
+- osobny HTML dla każdego opowiadania
+- sitemap.xml
+- robots.txt
+
+Wygenerowano: ${new Date().toLocaleString("pl-PL")}
+`;
+}
+
+function downloadCurrentHtml(){
+ const story=getDraftStory()||getSelected();
+
+ if(!story){
+  setStatus("najpierw wpisz tytuł i treść","error");
+  return;
+ }
+
+ saveDraftNow();
+
+ downloadText(
+  buildStoryHtml(story,{backLink:false}),
+  uniqueSlug(story,state.stories)+".html",
+  "text/html;charset=utf-8"
+ );
+
+ setStatus("HTML pobrany","ok");
+}
+
+function downloadSite(){
+ try{
+  syncSettingsFromForm();
+  saveDraftNow();
+  const draft=getDraftStory();
+
+  if(draft){
+   const current=getSelected();
+
+   if(current){
+    const i=state.stories.findIndex(s=>s.id===current.id);
+    if(i>=0)state.stories[i]=draft;
+   }else{
+    state.stories.push(draft);
+    state.selectedId=draft.id;
+   }
+
+   if(saveStateNow()){storyToForm(draft);clearRecovery();}
+   renderLibrary();
+  }
+
+  if(!state.stories.length)throw new Error("Brak opowiadań.");
+
+  const files=[
+   {name:"index.html",data:buildIndexHtml()},
+   {name:"robots.txt",data:buildRobots()},
+   {name:"sitemap.xml",data:buildSitemap()},
+   {name:"README.txt",data:buildReadme()}
+  ];
+
+  for(const story of state.stories){
+   files.push({
+    name:uniqueSlug(story,state.stories)+".html",
+    data:buildStoryHtml(story,{backLink:true})
+   });
+  }
+
+  downloadBlob(
+   createZip(files),
+   slugify(state.settings.siteName)+".zip"
+  );
+
+  setStatus(`ZIP gotowy: ${files.length} plików`,"ok");
+ }catch(err){
+  setStatus(err.message,"error");
+ }
+}
+
+function exportProject(){
+ saveDraftNow();
+
+ downloadText(
+  JSON.stringify({
+   ...state,
+   unsavedDraft:collectDraft(),
+   exportedAt:new Date().toISOString()
+  },null,2),
+  "kuznia-opowiesci-projekt.json",
+  "application/json;charset=utf-8"
+ );
+
+ setStatus("projekt wyeksportowany","ok");
+}
+
+async function importProject(file){
+ try{
+  const text=await file.text();
+  const data=JSON.parse(text);
+  if(!data||!Array.isArray(data.stories)||typeof data.settings!=="object")throw new Error("Niepoprawny format projektu.");
+  if(!confirm("Zastąpić bieżący projekt importowanym plikiem?"))return;
+  clearRecovery();
+  state=sanitizeState(data);
+  syncSettingsToForm();
+  storyToForm(getSelected());
+  renderLibrary();
+  renderStoryPreview();
+  saveStateNow();
+
+  if(data.unsavedDraft){
+   const d=sanitizeDraft(data.unsavedDraft);
+   if(d&&draftHasContent(d)){
+    safeSet(DRAFT_KEY,JSON.stringify(d));
+    loadDraftRecovery();
+   }
+  }
+
+  setStatus("projekt zaimportowany","ok");
+ }catch(err){
+  setStatus("błędny plik: "+err.message,"error");
+ }finally{
+  els.fileInput.value="";
+ }
+}
+
+function resetProject(){
+ if(!confirm("Wyczyścić cały projekt i szkice?"))return;
+
+ [
+  STORAGE_KEY,
+  STORAGE_BACKUP_KEY,
+  DRAFT_KEY,
+  DRAFT_BACKUP_KEY,
+  ...[1,2,3].flatMap(v=>["","_backup","_draft","_draft_backup"].map(suffix=>"kuznia_opowiesci_v"+v+suffix))
+ ].forEach(safeRemove);
+
+ clearTimeout(projectSaveTimer);
+ clearTimeout(previewTimer);
+ state=createEmptyState();
+
+ syncSettingsToForm();
+ storyToForm(null);
+ renderLibrary();
+ renderDemoPreview();
+ clearRecovery();
+
+ setStatus("projekt wyczyszczony","ok");
+}
+
+function restoreDraft(){
+ if(!recoveredDraft)return;
+
+ applyDraftToForm(recoveredDraft);
+ dirty=true;
+ els.recovery.classList.remove("show");
+ saveDraftNow();
+
+ setStatus("szkic przywrócony","ok");
+}
+
+function onStoryInput(){
+ dirty=true;
+ if(previewMode==="demo"&&(els.title.value||els.content.value))previewMode="story";
+ els.recovery.classList.remove("show");
+ refreshForm();
+ updateSkinSelection();
+ saveDraftNow();
+ schedulePreview();
+}
+
+function onSettingsInput(){
+ syncSettingsFromForm();
+ scheduleProjectSave();
+ schedulePreview();
+}
+
+els.form.addEventListener("submit",e=>{
+ e.preventDefault();
+
+ try{
+  saveStory();
+ }catch(err){
+  setStatus(err.message,"error");
+ }
+});
+
+[
+ els.title,
+ els.author,
+ els.date,
+ els.description,
+ els.content,
+ els.slug,
+ els.tags,
+ els.seoTitle,
+ els.seoDescription,
+ els.socialTitle,
+ els.socialImage,
+ els.noindex,
+ els.theme,
+ els.width
+].forEach(el=>{
+ el.addEventListener("input",onStoryInput);
+ el.addEventListener("change",onStoryInput);
+});
+
+[
+ els.siteName,
+ els.siteSubtitle,
+ els.siteUrl,
+ els.siteDescription,
+ els.siteTags,
+ els.siteFooter,
+ els.showDates,
+ els.showAuthor,
+ els.readingProgress
+].forEach(el=>{
+ el.addEventListener("input",onSettingsInput);
+ el.addEventListener("change",onSettingsInput);
+});
+
+els.skinStrip.addEventListener("click",e=>{
+ const btn=e.target.closest("[data-skin]");
+ if(!btn)return;
+
+ els.theme.value=btn.dataset.skin;
+ dirty=true;
+ updateSkinSelection();
+ saveDraftNow();
+ if(previewMode==="index")renderIndexPreview();else if(previewMode==="demo")renderDemoPreview();else renderStoryPreview();
+});
+
+els.previewStoryBtn.addEventListener("click",renderStoryPreview);
+els.previewDemoBtn.addEventListener("click",renderDemoPreview);
+els.previewIndexBtn.addEventListener("click",renderIndexPreview);
+
+els.restoreDraftBtn.addEventListener("click",restoreDraft);
+els.discardDraftBtn.addEventListener("click",()=>{
+ if(!confirm("Odrzucić odzyskany szkic? Zapisane opowiadania pozostaną."))return;
+ clearRecovery();
+ storyToForm(getSelected());
+ renderLibrary();
+ renderStoryPreview();
+ setStatus("szkic odrzucony","ok");
+});
+
+els.newBtn.addEventListener("click",newStory);
+els.demoBtn.addEventListener("click",insertDemo);
+els.duplicateBtn.addEventListener("click",duplicateCurrent);
+els.clearDraftBtn.addEventListener("click",clearForm);
+els.deleteBtn.addEventListener("click",deleteCurrent);
+
+els.downloadHtmlBtn.addEventListener("click",downloadCurrentHtml);
+els.downloadZipBtn.addEventListener("click",downloadSite);
+els.exportJsonBtn.addEventListener("click",exportProject);
+els.importJsonBtn.addEventListener("click",()=>els.fileInput.click());
+els.resetBtn.addEventListener("click",resetProject);
+
+els.fileInput.addEventListener("change",()=>{
+ const file=els.fileInput.files?.[0];
+ if(file)importProject(file);
+});
+
+document.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){
+  e.preventDefault();
+  try{saveStory()}catch(err){setStatus(err.message,"error")}
+ }
+
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){
+  e.preventDefault();
+  newStory();
+ }
+
+ if(e.key==="Escape"&&document.activeElement instanceof HTMLElement){
+  document.activeElement.blur();
+ }
+});
+
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="hidden"){
+  saveDraftNow();
+  saveStateNow();
+ }
+});
+
+addEventListener("pagehide",()=>{
+ saveDraftNow();
+ saveStateNow();
+ revokePreview();
+});
+
+addEventListener("beforeunload",()=>{
+ saveDraftNow();
+ saveStateNow();
+ revokePreview();
+});
+
+setInterval(()=>{
+ if(document.visibilityState==="visible"){
+  saveDraftNow();
+ }
+},2000);
+
+async function runSelfTests(){
+ const checks=[];
+ const test=(name,measured,expected)=>checks.push({name,status:JSON.stringify(measured)===JSON.stringify(expected)?"pass":"fail",measured,expected,message:name});
+ try{
+  test("Enter",paragraphs("A\nB"),"<p>A</p>\n<p>B</p>");
+  test("Escaping",paragraphs("<b>"),"<p>&lt;b&gt;</p>");
+  test("Polski slug",slugify("Żółta Łódź"),"zolta-lodz");
+  const list=[{id:"a",title:"index"},{id:"b",title:"index"},{id:"c",title:"index-2"}];
+  test("Kolizje i index",list.map(x=>uniqueSlug(x,list)),["index-2","index-3","index-2-2"]);
+  test("Skórki",THEMES.every(t=>themeCss(t,"780").includes("::first-letter")),true);
+  test("SEO",buildStoryHtml(DEMO).includes('property="og:title"'),true);
+  const bytes=new Uint8Array(await createZip([{name:"index.html",data:"abc"}]).arrayBuffer());
+  test("ZIP magic",Array.from(bytes.slice(0,4)),[80,75,3,4]);
+  test("CRC32",crc32(new TextEncoder().encode("123456789")),0xcbf43926);
+  const key=STORAGE_KEY+"_selftest",ok=safeSet(key,"ą");test("localStorage",ok&&safeGet(key)==="ą",true);safeRemove(key);
+ }catch(err){checks.push({name:"Self-test",status:"fail",measured:err.message,expected:"Brak błędu",message:err.message});}
+ console.table(checks);
+ const errors=checks.filter(x=>x.status!=="pass");
+ if(errors.length)setStatus("Testy: "+errors.map(x=>x.name).join(", "),"error");
+ else if(!dirty)setStatus("Testy startowe: "+checks.length+"/"+checks.length+" OK","ok");
+}
+loadState();
+syncSettingsToForm();
+
+if(state.stories.length){
+ storyToForm(getSelected());
+}else{
+ storyToForm(null);
+}
+
+renderLibrary();
+loadDraftRecovery();
+updateSkinSelection();
+
+if(getDraftStory()){
+ renderStoryPreview();
+}else{
+ renderDemoPreview();
+}
+runSelfTests();
+
+})();
+</script>
+</body>
+</html>
