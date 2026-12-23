@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10171d">
+<meta name="description" content="Kuźnia Liter — osobne bryły 3D, obrót napisu, przeloty przez otwory O i A, przezroczyste zapętlone GIF, GLB, PNG i JSON.">
+<title>Kuźnia Liter — Pracownia Brył 3D</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com; img-src 'self' blob: data:; font-src 'self' data: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'none'">
+<style>
+:root{color-scheme:dark;--bg:#10171d;--pane:#1b252d;--pane2:#223039;--line:#35434b;--text:#e9edf0;--muted:#a6b5be;--focus:#ffc36b;--accent:#e99d55;--error:#ff9a96;--good:#95d8ba;--radius:13px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}body{min-width:320px}button,input,textarea,select{font:inherit}button,select,input[type=color]{cursor:pointer}button{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--pane2);color:var(--text);padding:9px 12px;transition:background .18s,border-color .18s}button:hover:not(:disabled){background:#36454e;border-color:#70808a}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.47;cursor:not-allowed}button.primary{background:var(--accent);color:#1a120c;border-color:#f4ba79;font-weight:800}button.primary:hover{background:#f5b471}button.small{font-size:12px;padding:6px 9px;min-height:37px}button.active{background:#37504b;border-color:#78b2a1}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;background:#111b22;color:var(--text);padding:10px;min-height:42px}textarea{resize:vertical;min-height:84px;line-height:1.4}input[type=range]{min-height:25px;padding:0;background:transparent;accent-color:var(--accent)}input[type=color]{padding:3px;width:52px;min-width:52px;height:42px}input[type=checkbox]{width:18px;height:18px;min-height:unset;accent-color:var(--accent)}input[type=file]{font-size:12px;min-height:40px;max-width:100%;padding:8px}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}label{display:block;color:var(--muted);font-size:12px;letter-spacing:.02em}label strong{color:var(--text);font-weight:650}.app{display:flex;flex-direction:column;min-height:100dvh}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#111c23}.brand{margin:0;font-size:18px;letter-spacing:.015em;font-weight:850}.brand em{font-style:normal;color:var(--accent)}.subtitle{color:var(--muted);font-size:11px;white-space:nowrap}.layout{display:flex;flex-direction:column;flex:1;min-height:0}.stage-wrap{position:relative;height:51dvh;min-height:275px;background:#dce1e2;overflow:hidden;isolation:isolate}.stage-wrap.alpha-preview{background-color:#d9dcdd;background-image:conic-gradient(#adb7bc 25%,#e4e9eb 0 50%,#adb7bc 0 75%,#e4e9eb 0);background-size:24px 24px}.stage-wrap canvas{display:block;width:100%;height:100%;touch-action:none}.stage-tools{position:absolute;top:11px;left:11px;right:11px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}.stage-tools button{pointer-events:auto;background:#f6f8f3e8;color:#253039;border-color:#c3cbcb;box-shadow:0 1px 5px #21313818;min-height:37px}.stage-tools button:hover{background:#fff}.stage-help{position:absolute;bottom:12px;left:12px;right:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}.tag{background:#15232bdc;color:#eff3f3;font-size:11px;padding:7px 9px;border-radius:7px;max-width:100%;overflow-wrap:anywhere}.stage-info{position:absolute;right:12px;top:60px;background:#162530e8;color:#e7f0f3;border:1px solid #50616b;border-radius:10px;padding:10px;font-size:12px;max-width:220px;box-shadow:0 10px 24px #17232b29}.stage-info[hidden]{display:none}.stage-info .flex{margin-top:8px}.stage-info label{font-size:11px}.stage-info button{min-height:35px}.loading{position:absolute;inset:0;display:grid;place-content:center;gap:10px;background:#dce1e2c9;color:#293943;z-index:3;text-align:center;padding:20px}.loading[hidden]{display:none}.loader{height:31px;width:31px;border:3px solid #bcc7c8;border-top-color:#a85a2b;border-radius:50%;animation:spin 1s linear infinite;margin:auto}@keyframes spin{to{transform:rotate(360deg)}}.sidebar{background:var(--pane);border-top:1px solid var(--line);padding:14px 14px 28px;overflow-y:auto}.group{border:1px solid var(--line);border-radius:var(--radius);background:#18232b;margin-bottom:11px;overflow:hidden}#spacingCustomWrap[hidden]{display:none}.group>summary{list-style:none;padding:12px 14px;font-weight:750;cursor:pointer;user-select:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.group>summary::-webkit-details-marker{display:none}.group>summary:after{content:'▾';font-size:14px;color:var(--muted)}.group:not([open])>summary:after{content:'▸'}.group-body{padding:4px 13px 14px;display:grid;gap:13px}.field{display:grid;gap:5px;min-width:0}.flex{display:flex;align-items:center;gap:9px}.flex>*{min-width:0}.inline{display:flex;align-items:center;justify-content:space-between;gap:10px}.inline output{font-size:12px;font-weight:700;color:#f5c58f;font-variant-numeric:tabular-nums}.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checks{display:flex;align-items:center;gap:9px;color:var(--text);font-size:12px}.checks label{color:var(--text)}.help{font-size:11px;line-height:1.5;color:var(--muted);margin:0}.warn{color:#ffca8f}.control-row{display:flex;flex-wrap:wrap;gap:7px}.control-row>*{flex:1 1 98px}.export-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.export-grid>*{font-size:12px}.message{font-size:12px;color:var(--muted);padding:11px 12px;background:#101a21;border:1px solid var(--line);border-radius:9px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.message[data-kind=error]{color:var(--error);border-color:#80514d}.message[data-kind=success]{color:var(--good);border-color:#467560}.message[data-kind=warn]{color:#f5cb9d;border-color:#89724d}.tests{font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:190px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e2e6;background:#0f1920;border-radius:8px;padding:9px}.counter{color:var(--muted);font-size:11px}.foot{color:var(--muted);font-size:11px;line-height:1.5;margin-top:10px}.hidden-file{display:none}@media(min-width:840px){.topbar{padding:13px 22px}.layout{flex-direction:row-reverse}.stage-wrap{height:auto;min-height:calc(100dvh - 58px);flex:1}.sidebar{width:350px;flex:0 0 350px;border-top:0;border-right:1px solid var(--line);padding:15px 12px 28px}.stage-tools{top:16px;left:16px;right:16px}.stage-help{bottom:16px;left:16px}}@media(min-width:1400px){.sidebar{width:390px;flex-basis:390px}}@media(max-width:365px){.brand{font-size:16px}.subtitle{display:none}.stage-tools button{font-size:11px;padding:6px 7px}.stage-info{top:99px}.sidebar{padding:10px 9px 25px}.duo{gap:7px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms;transition-duration:.01ms;scroll-behavior:auto}}
+.flight-actions{display:grid;grid-template-columns:1fr;gap:8px}.flight-actions button{min-width:0}.flight-actions .primary{grid-column:1/-1}.flight-state{font-size:12px;color:var(--good);font-variant-numeric:tabular-nums;text-align:right}.render-progress{display:grid;gap:7px;padding:10px;border:1px solid var(--line);background:#111c24;border-radius:9px}.render-progress[hidden],#gifResult[hidden]{display:none}.render-progress progress{width:100%;height:15px;accent-color:var(--accent)}.gif-result{display:grid;gap:8px;border:1px solid var(--line);padding:10px;border-radius:10px;background:#0e1a20}.gif-result img{width:100%;height:auto;max-height:240px;object-fit:contain;background:repeating-conic-gradient(#9ca8a9 0 25%,#d5dcdd 0 50%) 50% / 18px 18px;border-radius:7px}.gif-result a{color:#f2c38f;text-align:center;padding:8px;min-height:40px;text-decoration:underline}input[type=range]:disabled{cursor:default}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js" defer></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><h1 class="brand">KUŹNIA <em>LITER</em> <span aria-hidden="true">◈</span></h1><span class="subtitle">PRACOWNIA BRYŁ 3D · THREE.JS</span></header>
+<main class="layout">
+<section id="stage" class="stage-wrap" aria-label="Obrotowy podgląd napisu 3D">
+<div id="loading" class="loading" role="status"><span class="loader" aria-hidden="true"></span><strong id="loadingText">Uruchamianie sceny…</strong></div>
+<div class="stage-tools" aria-label="Kamera">
+<button type="button" id="frontBtn" class="small" title="Na wprost">Przód</button>
+<button type="button" id="angleBtn" class="small" title="Widok trójwymiarowy">Perspektywa</button>
+<button type="button" id="fitBtn" class="small" title="Obejmij cały tekst">Dopasuj</button>
+<button type="button" id="camResetBtn" class="small" title="Zresetuj kierunek i powiększenie">Reset widoku</button>
+</div>
+<div id="selectedPanel" class="stage-info" hidden><strong id="selectedName">Litera</strong><div class="flex"><label for="selectedColor">Kolor litery</label><input id="selectedColor" type="color" value="#d68049" aria-label="Kolor wybranej litery"></div><button id="clearSelection" class="small" type="button">Edytuj cały napis</button></div>
+<div class="stage-help"><span class="tag">Przeciągnij: obrót · Kółko/szczypanie: zoom · Dotknij: zaznacz</span><span class="tag" id="sceneStats">Oczekiwanie na font…</span></div>
+</section>
+<aside class="sidebar" aria-label="Edytor napisu">
+<details class="group" open><summary>01 · Napis i font</summary><div class="group-body">
+<div class="field"><div class="inline"><label for="word">Twój napis</label><span class="counter" id="chars">0/140</span></div><textarea id="word" rows="3" maxlength="300" spellcheck="false">FLORIAN</textarea></div>
+<div class="field"><label for="fontChoice">Font (TTF z prawdziwymi obrysami)</label><select id="fontChoice"><option value="lato-bold">Lato Bold · gruby</option><option value="lato-black">Lato Black · masywny</option><option value="lato-regular">Lato Regular · lżejszy</option><option value="custom">Własny TTF/OTF</option></select></div>
+<div class="field"><label for="fontFile">Wczytaj swój font TTF lub OTF (maks. 12 MB)</label><input type="file" id="fontFile" accept=".ttf,.otf,font/ttf,font/otf"></div>
+<p id="fontStatus" class="help" aria-live="polite">Font domyślny: Lato Bold. Ładowanie z sieci.</p>
+<div class="duo"><div class="field"><label for="layoutMode">Ustawienie liter</label><select id="layoutMode"><option value="blocks">Klocki na podłożu</option><option value="type">Typograficzne</option></select></div><div class="field"><label for="spacingMode">Odstępy</label><select id="spacingMode"><option value="tight">Ciasno</option><option value="standard" selected>Standardowo</option><option value="wide">Szeroko</option><option value="custom">Własne</option></select></div></div>
+<div class="field" id="spacingCustomWrap" hidden><div class="inline"><label for="spacingCustom">Odstęp własny (% wielkości)</label><output id="spacingCustomOut"></output></div><input id="spacingCustom" type="range" min="-35" max="80" step="1" value="8"></div>
+<div class="field"><div class="inline"><label for="lineHeight">Interlinia (× wielkość)</label><output id="lineHeightOut"></output></div><input id="lineHeight" type="range" min="1" max="2.8" step="0.05" value="1.35"></div>
+<p class="help">Klocki: dolna krawędź każdej litery spoczywa na linii wiersza. Typografia: litery mają jedną linię bazową — „g”, „p” i „ą” schodzą niżej.</p>
+</div></details>
+<details class="group" open><summary>02 · Kształt brył</summary><div class="group-body">
+<div class="field"><div class="inline"><label for="letterSize">Rozmiar liter</label><output id="letterSizeOut"></output></div><input id="letterSize" type="range" min="0.7" max="3" step="0.05" value="1.65"></div>
+<div class="field"><div class="inline"><label for="depth">Głębokość bryły</label><output id="depthOut"></output></div><input id="depth" type="range" min="0.08" max="1.1" step="0.01" value="0.32"></div>
+<div class="field"><div class="inline"><label for="bevelSize">Szerokość zaokrąglenia</label><output id="bevelSizeOut"></output></div><input id="bevelSize" type="range" min="0" max="0.09" step="0.002" value="0.018"></div>
+<div class="field"><div class="inline"><label for="bevelThickness">Głębokość zaokrąglenia</label><output id="bevelThicknessOut"></output></div><input id="bevelThickness" type="range" min="0" max="0.11" step="0.002" value="0.025"></div>
+<div class="duo"><div class="field"><div class="inline"><label for="bevelSegments">Segmenty</label><output id="bevelSegmentsOut"></output></div><input id="bevelSegments" type="range" min="1" max="8" step="1" value="4"></div><div class="field"><div class="inline"><label for="curveSteps">Krzywe</label><output id="curveStepsOut"></output></div><input id="curveSteps" type="range" min="3" max="18" step="1" value="9"></div></div>
+<p class="help warn" id="bevelWarning" aria-live="polite">Bevel ograniczany konserwatywnie względem rozmiaru i głębokości; cienkie kroje mogą wymagać mniejszych wartości.</p>
+</div></details>
+<details class="group" open><summary>03 · Materiał i barwy</summary><div class="group-body">
+<div class="field"><label for="materialType">Wykończenie</label><select id="materialType"><option value="matte">Matowy plastik</option><option value="satin" selected>Satynowy plastik</option><option value="resin">Błyszcząca żywica</option><option value="metal">Metal</option></select></div>
+<div class="duo"><div class="field"><label for="frontColor">Kolor frontu</label><input id="frontColor" type="color" value="#d98c57"></div><div class="field"><label for="sideColor">Kolor boków</label><input id="sideColor" type="color" value="#9e6342"></div></div>
+<div class="checks"><input id="useSideColor" type="checkbox" checked><label for="useSideColor">Oddzielny kolor boków</label></div>
+<div class="checks"><input id="rainbow" type="checkbox"><label for="rainbow">Paleta różnych kolorów liter</label></div>
+<div class="duo"><div class="field"><div class="inline"><label for="roughness">Roughness</label><output id="roughnessOut"></output></div><input id="roughness" type="range" min="0.05" max="1" step="0.01" value="0.38"></div><div class="field"><div class="inline"><label for="metalness">Metalness</label><output id="metalnessOut"></output></div><input id="metalness" type="range" min="0" max="1" step="0.01" value="0.04"></div></div>
+</div></details>
+<details class="group"><summary>04 · Scena i wydajność</summary><div class="group-body">
+<div class="field"><label for="quality">Jakość renderingu</label><select id="quality"><option value="low">Niska · mniej pikseli</option><option value="medium" selected>Średnia · zalecana</option><option value="high">Wysoka · mocniejszy sprzęt</option></select></div>
+<div class="checks"><input id="autoFit" type="checkbox" checked><label for="autoFit">Dopasowuj kamerę po przebudowie</label></div>
+<div class="checks"><input id="rimLight" type="checkbox" checked><label for="rimLight">Światło kontrowe</label></div>
+<button id="testBtn" type="button">Uruchom autotesty</button><div id="testResults" class="tests" aria-live="polite">[ ] Testy oczekują.</div>
+</div></details>
+<details class="group" open id="flightSection"><summary>05 · Szalone loty kamery i GIF</summary><div class="group-body">
+<div class="field"><label for="flightMode">Tor kamery · płynna pętla</label><select id="flightMode"><option value="orbit">Orbita 360° · pełny obrót</option><option value="figure8">Ósemka · boczne przeloty</option><option value="barrel">Beczka · obrót i przechyły</option><option value="helix">Korkociąg · podwójny oblot</option><option value="swoop">Nurkowanie · blisko i daleko</option><option value="chaos">Obłęd · dzikie spirale</option><option value="turntable" selected>Obrót samego napisu 360°</option><option value="through">Tunel · przez otwór O, A, R…</option><option value="slalom">Slalom · przez kolejne otwory</option></select></div>
+<div class="field"><label for="holeTarget">Wybór dziury w literze (tryb Tunel)</label><select id="holeTarget"><option value="auto">Automatycznie · największy dostępny otwór</option></select><p id="holeStatus" class="help" aria-live="polite">Sprawdzanie rzeczywistych otworów liter…</p></div>
+<div class="field"><div class="inline"><label for="flightPower">Intensywność lotu</label><output id="flightPowerOut">100%</output></div><input id="flightPower" type="range" min="25" max="200" step="5" value="100"></div>
+<div class="duo"><div class="field"><div class="inline"><label for="flightDuration">Długość pętli</label><output id="flightDurationOut">4 s</output></div><input id="flightDuration" type="range" min="2" max="10" step="0.5" value="4"></div><div class="field"><label for="flightDirection">Kierunek</label><select id="flightDirection"><option value="forward">Naprzód</option><option value="reverse">Wstecz</option></select></div></div>
+<div class="field"><div class="inline"><label for="flightScrub">Przebieg lotu</label><output id="flightTime" class="flight-state">0.00 s</output></div><input id="flightScrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Przewiń animację lotu kamery"></div>
+<div class="flight-actions"><button id="flightPlayBtn" type="button" class="primary">▶ Uruchom lot</button><button id="flightStopBtn" type="button">■ Zatrzymaj i przywróć kamerę</button></div>
+<div class="duo"><div class="field"><label for="gifSize">Rozdzielczość GIF</label><select id="gifSize"><option value="320x180">320 × 180 · lekki</option><option value="480x270" selected>480 × 270 · standard</option><option value="640x360">640 × 360 · duży</option><option value="384x384">384 × 384 · kwadrat</option><option value="512x512">512 × 512 · duży kwadrat</option></select></div><div class="field"><label for="gifFPS">Klatki na sekundę</label><select id="gifFPS"><option value="8">8 · mały plik</option><option value="12" selected>12 · płynnie</option><option value="16">16 · płynniej</option><option value="20">20 · bardzo płynnie</option></select></div></div>
+<div class="checks"><input id="gifAlpha" type="checkbox" checked><label for="gifAlpha">Przezroczysty GIF · tylko litery (alfa 1-bit)</label></div>
+<div class="checks"><input id="flightGround" type="checkbox"><label for="flightGround">Pokazuj cień pod napisem podczas lotu</label></div>
+<p class="help">Domyślnie GIF jest przezroczysty, bez podłoża i bez linii horyzontu. Podczas lotu podgląd pokazuje szachownicę przez kanał alfa. W scenie statycznej pozostaje tylko cień, bez widocznej płaszczyzny podłoża. Tunel i slalom wykorzystują prawdziwe otwory w obrysach glifów. W GIF alfa jest 1-bitowa. Maksymalnie 200 klatek.</p>
+<button type="button" id="gifBtn" class="primary">↻ Wygeneruj zapętlony GIF</button>
+<div id="gifProgressWrap" class="render-progress" hidden><div class="inline"><strong style="font-size:12px">Kodowanie animacji</strong><output id="gifProgressText" class="flight-state">0%</output></div><progress id="gifProgress" max="100" value="0">0%</progress><button id="gifCancelBtn" type="button">Anuluj generowanie</button></div>
+<div id="gifResult" class="gif-result" hidden><img id="gifPreview" alt="Podgląd wygenerowanego zapętlonego GIF-a" width="480" height="270" loading="lazy"><a id="gifReDownload" href="#" download="litery.gif">Pobierz GIF ponownie</a></div>
+</div></details>
+<details class="group" open><summary>06 · Eksport i projekt</summary><div class="group-body">
+<div class="export-grid"><button id="pngBtn" type="button" class="primary">PNG · scena</button><button id="pngAlphaBtn" type="button">PNG · przezroczyste</button><button id="glbBtn" type="button">GLB · bryły 3D</button><button id="jsonBtn" type="button">Zapisz JSON</button></div>
+<button id="jsonLoadBtn" type="button">Wczytaj projekt JSON</button><input id="jsonFile" type="file" class="hidden-file" accept=".json,application/json">
+<button id="resetBtn" type="button">Przywróć ustawienia początkowe</button>
+<p class="help">PNG przezroczyste zawiera tylko litery, bez podłoża, jego cienia i ramki zaznaczenia. GLB zawiera osobne bryły i materiały, bez sceny oświetleniowej. Projekt JSON nie osadza pliku własnego fontu.</p>
+</div></details>
+<div id="message" class="message" data-kind="info" role="status" aria-live="polite">Inicjalizacja edytora…</div>
+<p class="foot">Zależności internetowe: Three.js 0.180.0, OpenType.js 1.3.4, GIFEnc 1.0.3 (wczytywany przy eksporcie), fonty Lato z Google Fonts. Edytor pracuje na rzeczywistych siatkach 3D; nie jest w pełni offline.</p>
+</aside>
+</main></div>
+<script type="module">
+'use strict';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+const $ = id => document.getElementById(id);
+const IDS = ['word','fontChoice','fontFile','fontStatus','layoutMode','spacingMode','spacingCustom','lineHeight','letterSize','depth','bevelSize','bevelThickness','bevelSegments','curveSteps','materialType','frontColor','sideColor','useSideColor','rainbow','roughness','metalness','quality','autoFit','rimLight','flightMode','flightPower','flightDuration','flightDirection','holeTarget','flightGround','gifSize','gifFPS','gifAlpha'];
+const ui = Object.fromEntries(IDS.map(id=>[id,$(id)]));
+const defaultState = Object.freeze({word:'FLORIAN',fontChoice:'lato-bold',layoutMode:'blocks',spacingMode:'standard',spacingCustom:8,lineHeight:1.35,letterSize:1.65,depth:.32,bevelSize:.018,bevelThickness:.025,bevelSegments:4,curveSteps:9,materialType:'satin',frontColor:'#d98c57',sideColor:'#9e6342',useSideColor:true,rainbow:false,roughness:.38,metalness:.04,quality:'medium',autoFit:true,rimLight:true,flightMode:'turntable',flightPower:100,flightDuration:4,flightDirection:'forward',holeTarget:'auto',flightGround:false,gifSize:'480x270',gifFPS:'12',gifAlpha:true});
+const BUILTIN = {
+ 'lato-bold':'Lato-Bold.ttf',
+ 'lato-black':'Lato-Black.ttf',
+ 'lato-regular':'Lato-Regular.ttf'
+};
+const PRESETS={matte:[.82,0],satin:[.38,.04],resin:[.16,.02],metal:[.24,.86]};
+const PALETTE=['#d98c57','#579fa7','#e5b350','#9a83b9','#a4b86a','#d37178','#588cce','#b98560'];
+const MAX_CHARS=140, MAX_FONTSIZE=12*1024*1024;
+let scene,camera,renderer,controls,wordGroup,ground,keyLight,rimLight,selectionHelper;
+let currentFont=null,currentFontId='',currentFontName='',fontToken=0;
+let meshes=[],selected=null,overrides={},geometryTimer=0,raf=0,resizeRaf=0,dirty=true,stopRender=false,exportBusy=false;
+let resizeObserver=null,pointerStart=null,activePointers=new Set(),suppressPointerPick=false,lastBounds=new THREE.Box3(),webglReady=false,autoQuality=1,slowFrames=0,fastFrames=0,hasBuilt=false;
+let lastWord=ui.word.value,fontLoads=new Map(),watchdog=0;
+const TAU=Math.PI*2;
+const FLIGHT_MODES=['orbit','figure8','barrel','helix','swoop','chaos','turntable','through','slalom'];
+let pendingHoleChoice=null,apertures=[]; // Otwory odnalezione z prawdziwych konturów fontu, we współrzędnych sceny.
+let flightPlaying=false,flightSaved=null,flightClock=0,flightPhase=0,gifAbort=false,gifObjectURL=null,gifEncoderModule=null,deferredBuild=false;
+let temporarilyDisabled=[];
+const flightCameraPos=new THREE.Vector3(),flightCameraTarget=new THREE.Vector3(),flightCenter=new THREE.Vector3(),flightExtent=new THREE.Vector3();
+const rafYield=()=>new Promise(resolve=>setTimeout(resolve,0));
+const raycaster=new THREE.Raycaster(),mouse=new THREE.Vector2();
+const stage=$('stage'),loading=$('loading'),selectedPanel=$('selectedPanel');
+const numberControl=['spacingCustom','lineHeight','letterSize','depth','bevelSize','bevelThickness','bevelSegments','curveSteps','roughness','metalness'];
+const rounded=n=>Number(n).toFixed(n<.1?3:2).replace(/0+$/,'').replace(/\.$/,'');
+const clamp=(v,min,max,def=min)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):def;
+const normHex=s=>/^#[0-9a-f]{6}$/i.test(s)?s.toLowerCase():null;
+const setMessage=(text,kind='info')=>{const el=$('message');el.textContent=text;el.dataset.kind=kind;};
+const showLoad=(text,show=true)=>{loading.hidden=!show;if(text)$('loadingText').textContent=text;};
+const refreshOutputs=()=>{for(const id of numberControl){const out=$(id+'Out');if(out)out.textContent=id==='spacingCustom'?ui[id].value+'%':rounded(Number(ui[id].value));} $('spacingCustomWrap').hidden=ui.spacingMode.value!=='custom';$('chars').textContent=Array.from(ui.word.value).length+'/'+MAX_CHARS; $('flightPowerOut').textContent=ui.flightPower.value+'%';$('flightDurationOut').textContent=ui.flightDuration.value+' s';};
+function writeControls(s){for(const [k,v] of Object.entries(s)){const el=ui[k];if(!el)continue;if(k==='holeTarget'){pendingHoleChoice=String(v);continue;}if(el.type==='checkbox')el.checked=Boolean(v);else el.value=String(v);}refreshOutputs();}
+function collect(){const s={};for(const k of Object.keys(defaultState)){const el=ui[k];s[k]=el.type==='checkbox'?el.checked:el.type==='range'?Number(el.value):el.value;}return s;}
+function validateSettings(obj){if(!obj||typeof obj!=='object'||Array.isArray(obj))throw Error('Uszkodzony projekt JSON.');const s={...defaultState};for(const k of Object.keys(defaultState))if(Object.prototype.hasOwnProperty.call(obj,k)){
+ const v=obj[k];if(typeof defaultState[k]==='number')s[k]=Number.isFinite(v)?v:defaultState[k];
+ else if(typeof defaultState[k]==='boolean')s[k]=typeof v==='boolean'?v:defaultState[k];
+ else if(typeof v==='string')s[k]=v.slice(0,1000);
+}
+ const limits={spacingCustom:[-35,80],lineHeight:[1,2.8],letterSize:[.7,3],depth:[.08,1.1],bevelSize:[0,.09],bevelThickness:[0,.11],bevelSegments:[1,8],curveSteps:[3,18],roughness:[.05,1],metalness:[0,1],flightPower:[25,200],flightDuration:[2,10]};
+ for(const [k,r] of Object.entries(limits))s[k]=clamp(s[k],r[0],r[1],defaultState[k]);
+ for(const k of ['bevelSegments','curveSteps','spacingCustom','flightPower'])s[k]=Math.round(s[k]);
+ for(const [k,opts] of Object.entries({fontChoice:[...Object.keys(BUILTIN),'custom'],layoutMode:['blocks','type'],spacingMode:['tight','standard','wide','custom'],materialType:Object.keys(PRESETS),quality:['low','medium','high'],flightMode:FLIGHT_MODES,flightDirection:['forward','reverse'],gifSize:['320x180','480x270','640x360','384x384','512x512'],gifFPS:['8','12','16','20']}))if(!opts.includes(s[k]))s[k]=defaultState[k];
+ s.holeTarget=(typeof s.holeTarget==='string'&&(/^(auto|[0-9]{1,3}:[0-9]{1,2})$/).test(s.holeTarget))?s.holeTarget:'auto';
+ s.word=Array.from(s.word.replace(/\r\n?/g,'\n').normalize('NFC')).slice(0,MAX_CHARS).join('');
+ for(const k of ['frontColor','sideColor'])s[k]=normHex(s[k])||defaultState[k];return s;
+}
+function stateForScene(){const s=collect();const maxBW=Math.min(.065*s.letterSize,s.depth*.22,.09);const maxBT=Math.min(.068*s.letterSize,s.depth*.35,.11);let bw=Math.min(s.bevelSize,maxBW),bt=Math.min(s.bevelThickness,maxBT); // Domknięcie naroży nadmiernym fazowaniem jest celowo ograniczane.
+ $('bevelWarning').textContent=(bw<s.bevelSize||bt<s.bevelThickness)?'Ograniczono bevel dla bezpieczeństwa: szerokość '+rounded(bw)+', głębokość '+rounded(bt)+'.':'Delikatny bevel; w bardzo cienkich fontach zmniejsz wartości, gdy otwory są wąskie.';
+ return {...s,bevelSize:bw,bevelThickness:bt};}
+function nameFor(ch){return ch===' '?'spacja':ch==='\t'?'tabulator':ch==='\n'?'nowa linia':ch;}
+function graphemes(str){const normalized=str.replace(/\r\n?/g,'\n').normalize('NFC').replace(/\t/g,'    ');if(typeof Intl!=='undefined'&&Intl.Segmenter){return [...new Intl.Segmenter('pl',{granularity:'grapheme'}).segment(normalized)].map(x=>x.segment);}return Array.from(normalized);}
+function isSpace(g){return /^\s+$/u.test(g)&&g!=='\n';}
+
+function initScene(){
+ const canvasParent=stage;
+ scene=new THREE.Scene();scene.background=new THREE.Color('#dce1e2');
+ camera=new THREE.PerspectiveCamera(35,1,.02,500);
+ renderer=new THREE.WebGLRenderer({alpha:true,premultipliedAlpha:false,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.setClearColor('#dce1e2',1);
+ renderer.domElement.setAttribute('aria-label','Interaktywny podgląd liter 3D');renderer.domElement.tabIndex=0;
+ canvasParent.insertBefore(renderer.domElement,canvasParent.firstChild);
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.screenSpacePanning=true;controls.minDistance=.5;controls.maxDistance=900;
+ controls.addEventListener('change',()=>{dirty=true;});
+ scene.add(new THREE.HemisphereLight(0xf4f9ff,0x72767c,2.0));
+ const amb=new THREE.AmbientLight(0xffffff,.35);scene.add(amb);
+ keyLight=new THREE.DirectionalLight(0xfff4e5,3.2);keyLight.position.set(-7,13,12);keyLight.castShadow=true;
+ keyLight.shadow.mapSize.set(1536,1536);keyLight.shadow.bias=-.0002;keyLight.shadow.normalBias=.025;
+ keyLight.shadow.camera.near=.1;keyLight.shadow.camera.far=120;
+ keyLight.shadow.camera.left=-22;keyLight.shadow.camera.right=22;keyLight.shadow.camera.top=22;keyLight.shadow.camera.bottom=-22;
+ keyLight.shadow.radius=3;scene.add(keyLight);scene.add(keyLight.target);
+ rimLight=new THREE.DirectionalLight(0xcbe4ff,1.15);rimLight.position.set(7,8,-10);scene.add(rimLight);
+ const groundGeo=new THREE.PlaneGeometry(2000,2000);
+ const groundMat=new THREE.ShadowMaterial({color:'#364650',opacity:.27,transparent:true,depthWrite:false});
+ ground=new THREE.Mesh(groundGeo,groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;ground.position.y=0;ground.name='Podłoże pod napis';scene.add(ground);
+ wordGroup=new THREE.Group();wordGroup.name='KUŹNIA LITER — modele liter';scene.add(wordGroup);
+ renderer.domElement.addEventListener('pointerdown',onPointerDown,{passive:true});renderer.domElement.addEventListener('pointerup',onPointerUp,{passive:true});renderer.domElement.addEventListener('pointercancel',e=>{activePointers.delete(e.pointerId);pointerStart=null;if(!activePointers.size)suppressPointerPick=false;},{passive:true});
+ const resize=()=>{if(resizeRaf)return;resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;resizeScene();});};
+ resizeObserver=new ResizeObserver(resize);resizeObserver.observe(stage);
+ window.addEventListener('orientationchange',resize,{passive:true});window.addEventListener('resize',resize,{passive:true});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(flightPlaying)flightClock=performance.now()-flightPhase*Number(ui.flightDuration.value)*1000;dirty=true;startLoop();}else{if(flightPlaying)flightPhase=((performance.now()-flightClock)/(Number(ui.flightDuration.value)*1000))%1;if(raf){cancelAnimationFrame(raf);raf=0;}}});
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected)chooseMesh(null);});
+ webglReady=true;resizeScene();startLoop();
+ watchdog=setInterval(()=>{if(document.hidden||!webglReady)return;if(!renderer.domElement.isConnected){stage.insertBefore(renderer.domElement,stage.firstChild);resizeScene();setMessage('Odbudowano element podglądu po jego utracie.','warn');}if(!raf)startLoop();},12000);
+ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();gifAbort=true;flightPlaying=false;webglReady=false;showLoad('Utracono kontekst WebGL; oczekiwanie na przywrócenie…');setMessage('Sterownik grafiki utracił kontekst WebGL.','error');});
+ renderer.domElement.addEventListener('webglcontextrestored',()=>{webglReady=true;renderer.shadowMap.needsUpdate=true;resizeScene();dirty=true;startLoop();showLoad('',false);setMessage('Przywrócono kontekst WebGL.','success');});
+}
+function startLoop(){if(raf||document.hidden)return;raf=requestAnimationFrame(loop);}
+let lastTime=0;
+function loop(now){raf=0;if(document.hidden)return;
+ if(webglReady&&!stopRender&&flightPlaying){flightPhase=((now-flightClock)/(Number(ui.flightDuration.value)*1000))%1;if(flightPhase<0)flightPhase+=1;applyFlight(flightPhase,camera.aspect);updateFlightUI();dirty=true;}
+ const controlsChanged=(!stopRender&&!flightSaved&&controls?.update())||false;
+ if(webglReady&&!stopRender&&(dirty||controlsChanged)){
+   renderer.render(scene,camera);dirty=false;
+   if(lastTime&&controlsChanged){const dt=now-lastTime;if(dt>42){slowFrames++;fastFrames=0;}else if(dt<21){fastFrames++;slowFrames=Math.max(0,slowFrames-1);}if(slowFrames>35&&autoQuality>.57){autoQuality=Math.max(.57,autoQuality*.78);slowFrames=0;setRenderSize();}else if(fastFrames>110&&autoQuality<1){autoQuality=Math.min(1,autoQuality*1.16);fastFrames=0;setRenderSize();}}
+   lastTime=now;
+ }else lastTime=0;
+ raf=requestAnimationFrame(loop);
+}
+function setRenderSize(){if(!renderer)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);const q=ui.quality.value;const maxDpr={low:1,medium:1.5,high:2}[q]||1.3;const budget={low:800000,medium:1700000,high:3200000}[q]||1700000;const actual=Math.min(window.devicePixelRatio||1,maxDpr,Math.sqrt(budget/(w*h)))*autoQuality;
+ renderer.setPixelRatio(Math.max(.55,actual));renderer.setSize(w,h,false);dirty=true;
+}
+function resizeScene(){if(!renderer||!camera||stopRender)return;const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();setRenderSize();if(flightSaved){applyFlight(flightPhase,camera.aspect);}else if(hasBuilt&&ui.autoFit.checked)fitCamera('keep');}
+function disposeGroup(){chooseMesh(null);const geometrySet=new Set(),materialSet=new Set();wordGroup.traverse(obj=>{if(obj.isMesh){if(obj.geometry)geometrySet.add(obj.geometry);(Array.isArray(obj.material)?obj.material:[obj.material]).forEach(m=>{if(m)materialSet.add(m);});}});
+ wordGroup.clear();apertures=[];for(const geo of geometrySet)geo.dispose();for(const mat of materialSet)mat.dispose();meshes=[];
+}
+function makeContourShapes(path,curveSteps){
+ // Zamykanie konturów i rozpoznawanie dziur według geometrii, nie zależnie od kierunku fontu.
+ const contours=[];let cur=null;
+ const flush=()=>{if(!cur)return;cur.closePath();const pts=cur.getPoints(Math.max(4,curveSteps));if(pts.length>=3){const box=new THREE.Box2().setFromPoints(pts);let twice=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];twice+=a.x*b.y-b.x*a.y;}if(Math.abs(twice)>1e-7)contours.push({path:cur,pts,box,area:Math.abs(twice)/2,parent:-1,depth:0});}cur=null;};
+ for(const cmd of path.commands){const t=cmd.type;
+  if(t==='M'){flush();cur=new THREE.Path();cur.moveTo(cmd.x,-cmd.y);}
+  else if(!cur)continue;
+  else if(t==='L')cur.lineTo(cmd.x,-cmd.y);
+  else if(t==='Q')cur.quadraticCurveTo(cmd.x1,-cmd.y1,cmd.x,-cmd.y);
+  else if(t==='C')cur.bezierCurveTo(cmd.x1,-cmd.y1,cmd.x2,-cmd.y2,cmd.x,-cmd.y);
+  else if(t==='Z')flush();
+ }
+ flush();
+ const inside=(p,polygon)=>{let yes=false;for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){const a=polygon[i],b=polygon[j];if(((a.y>p.y)!=(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))yes=!yes;}return yes;};
+ for(let i=0;i<contours.length;i++){const a=contours[i],p=a.pts[0];let size=Infinity;
+  for(let j=0;j<contours.length;j++){if(i===j)continue;const b=contours[j];if(b.area<=a.area||b.area>=size)continue;if(!b.box.containsPoint(p))continue;if(inside(p,b.pts)){size=b.area;a.parent=j;}}
+ }
+ const depthOf=(i,stack=new Set())=>{const c=contours[i];if(c.parent<0)return 0;if(stack.has(i))return 0;stack.add(i);return 1+depthOf(c.parent,stack);};
+ contours.forEach((c,i)=>{c.depth=depthOf(i);});
+ const shapes=[];for(let i=0;i<contours.length;i++){const c=contours[i];if(c.depth%2)continue;const s=new THREE.Shape();s.curves=c.path.curves;for(const h of contours){if(h.parent===i&&h.depth%2===1)s.holes.push(h.path);}shapes.push(s);}
+ return {shapes,holes:contours.filter(c=>c.depth%2===1).length};
+}
+function selectedMaterials(mesh){const s=collect(),id=mesh.userData.colorIndex,base=overrides[id]|| (s.rainbow?PALETTE[id%PALETTE.length]:s.frontColor);
+ const front=mesh.material[0],side=mesh.material[1];front.color.set(base);
+ let sideCol=s.useSideColor?s.sideColor:base;
+ if(overrides[id]){sideCol=overrides[id];if(s.useSideColor){const tint=new THREE.Color(overrides[id]);tint.multiplyScalar(.76);sideCol=tint;}}
+ side.color.set(sideCol);
+ const isSelected=mesh===selected;
+ for(const mat of mesh.material){mat.roughness=Number(s.roughness);mat.metalness=Number(s.metalness);mat.clearcoat=s.materialType==='resin'?.7:s.materialType==='metal'?.23:.16;mat.clearcoatRoughness=s.materialType==='resin'?.14:.3;mat.emissive.set(isSelected?'#281404':'#000000');mat.emissiveIntensity=isSelected?.32:0;mat.needsUpdate=true;}
+}
+function refreshMaterials(){if(!meshes.length)return;for(const mesh of meshes)selectedMaterials(mesh);dirty=true;}
+function newMaterials(){const mats=[0,1].map(()=>new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.38,metalness:.04,clearcoat:.16,clearcoatRoughness:.3,side:THREE.FrontSide}));return mats;}
+function apertureCircle(path,steps){
+ const pts=path.getPoints(Math.max(14,steps*4));if(pts.length<3)return null;
+ const bbox=new THREE.Box2().setFromPoints(pts);const sz=bbox.getSize(new THREE.Vector2());if(sz.x<=0||sz.y<=0)return null;
+ const inside=(p)=>{let hit=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)hit=!hit;}return hit;};
+ const dist=(p)=>{if(!inside(p))return -1;let ds=Infinity;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];const dx=b.x-a.x,dy=b.y-a.y;const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));ds=Math.min(ds,Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy));}return ds;};
+ const best={x:0,y:0,r:-1};const tryPoint=(x,y)=>{const r=dist({x,y});if(r>best.r){best.x=x;best.y=y;best.r=r;}};
+ for(let i=0;i<=20;i++)for(let j=0;j<=20;j++)tryPoint(bbox.min.x+sz.x*i/20,bbox.min.y+sz.y*j/20);
+ let step=Math.max(sz.x,sz.y)/20;for(let iteration=0;iteration<5;iteration++){for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)tryPoint(best.x+i*step/3,best.y+j*step/3);step/=2.7;}
+ return best.r>0?best:null;
+}
+function updateApertures(){
+ const previous=pendingHoleChoice||ui.holeTarget.value||'auto';pendingHoleChoice=null;apertures=[];const bevelMargin=stateForApertureBevel();
+ for(const mesh of meshes){for(const [i,c] of (mesh.userData.localHoles||[]).entries()){
+  const radius=Math.max(0,c.r-bevelMargin);if(radius<.009)continue;
+  apertures.push({key:mesh.userData.colorIndex+':'+i,char:mesh.userData.char,row:mesh.userData.row,x:mesh.position.x+c.x,y:mesh.position.y+c.y,z:0,radius,mesh});
+ }}
+ const chooser=ui.holeTarget;const auto=document.createElement('option');auto.value='auto';auto.textContent='Automatycznie · największy otwór';chooser.replaceChildren(auto);
+ for(const hole of apertures){const opt=document.createElement('option');opt.value=hole.key;opt.textContent=hole.char+' · wiersz '+hole.row+' · otwór '+(Number(hole.key.split(':')[1])+1)+' · światło '+rounded(hole.radius*2);chooser.append(opt);}
+ chooser.value=apertures.some(h=>h.key===previous)?previous:'auto';
+ if(!apertures.length){$('holeStatus').textContent='W aktualnym napisie brak prześwitów w literach. Dodaj O, A, P, R, B, D albo 8.';}
+ else {$('holeStatus').textContent='Znaleziono '+apertures.length+' prawdziwych otworów. Tunel trafi dokładnie w ich środek, a nie w płaski napis.';}
+}
+function stateForApertureBevel(){const s=stateForScene();return s.bevelSize+Math.min(.008,s.letterSize*.004);}
+function activeAperture(){
+ const requested=apertures.find(h=>h.key===ui.holeTarget.value);if(requested)return requested;
+ return [...apertures].sort((a,b)=>{
+  const prefer=h=>h.char.toUpperCase()==='O'?4:h.char.toUpperCase()==='A'?3:0;
+  return (prefer(b)-prefer(a)) || (b.radius-a.radius);
+ })[0]||null;
+}
+function createHoleFlightPath(mode,aspect,power){
+ const candidates=(mode==='slalom'?[...apertures].sort((a,b)=>a.x-b.x):[activeAperture()]).filter(Boolean);
+ if(!candidates.length)return null;
+ const box=getFocusBox(),size=box.getSize(new THREE.Vector3()),p=clamp(power,.25,2,1),zSafe=Math.max(2.5,baseFlightDistance(aspect,box)*(.57+.1*p));
+ const maxX=box.max.x+Math.max(2.5,zSafe*.5),start=candidates[0];const segs=[];
+ const V=(a,z)=>new THREE.Vector3(a.x,a.y,z);
+ let current=V(start,zSafe),side=1;
+ const add=(dest,kind)=>{const distance=current.distanceTo(dest);if(distance<1e-7)return;segs.push({a:current,b:dest,kind,weight:Math.max(.25,distance)*(kind==='cross'?1.55:.82)});current=dest;};
+ for(let i=0;i<candidates.length;i++){
+  const h=candidates[i];const entry=V(h,side*zSafe),exit=V(h,-side*zSafe);
+  add(entry,'travel');add(exit,'cross');side=-side;
+ }
+ if(side<0){
+  const outsideY=Math.max(box.max.y+Math.max(.8,size.y*.25),start.y);
+  add(new THREE.Vector3(maxX,outsideY,-zSafe),'travel');add(new THREE.Vector3(maxX,outsideY,zSafe),'travel');
+ }
+ add(V(start,zSafe),'travel');
+ const total=segs.reduce((sum,s)=>sum+s.weight,0);return {segs,total,start,candidates,zSafe};
+}
+function sampleHolePath(path,u){
+ let length=(((u%1)+1)%1)*path.total;
+ for(const seg of path.segs){if(length<=seg.weight){const t=Math.max(0,Math.min(1,length/seg.weight));const eased=t*t*(3-2*t);return seg.a.clone().lerp(seg.b,eased);}length-=seg.weight;}
+ return path.segs[path.segs.length-1].b.clone();
+}
+function buildModel(){if(exportBusy){deferredBuild=true;return;}if(!currentFont||!renderer||!webglReady)return;stopFlight();const s=stateForScene();const list=graphemes(s.word);const count=list.length;if(count>MAX_CHARS){ui.word.value=list.slice(0,MAX_CHARS).join('');setMessage('Ograniczono napis do '+MAX_CHARS+' znaków.','warn');return buildModel();}
+ disposeGroup();lastWord=s.word;const font=currentFont;const upm=font.unitsPerEm||1000;const scale=s.letterSize/upm;
+ const tracking=s.letterSize*(s.spacingMode==='tight'?.025:s.spacingMode==='wide'?.22:s.spacingMode==='custom'?s.spacingCustom/100:.085);
+ const allowOverlap=s.spacingMode==='custom'&&s.spacingCustom<0;
+ const lines=s.word.replace(/\r\n?/g,'\n').normalize('NFC').replace(/\t/g,'    ').split('\n');
+ const missing=new Set(),shownLines=[];let colorIndex=0,glyphCount=0,holes=0;
+ for(let lineNo=0;lineNo<lines.length;lineNo++){
+  const line=graphemes(lines[lineNo]);const lineMeshes=[];let x=0,previous=null,prevRight=-Infinity;
+  for(let idx=0;idx<line.length;idx++){
+   const char=line[idx];const white=isSpace(char);let glyph=null,advance=upm*.35;
+   if(white)advance=(font.charToGlyph(' ')?.advanceWidth)||upm*.32;
+   else {
+     glyph=font.charToGlyph(char);
+     if(!glyph||glyph.index===0){missing.add(nameFor(char));glyph=null;}
+     if(glyph)advance=glyph.advanceWidth||upm*.5;
+   }
+   if(previous&&glyph){x+=(font.getKerningValue(previous,glyph)||0)*scale;}
+   if(glyph){
+    try{
+     const path=glyph.getPath(0,0,s.letterSize,{kerning:false});
+     const built=makeContourShapes(path.commands?path:{commands:[]},s.curveSteps);
+     if(built.shapes.length){
+       const geo=new THREE.ExtrudeGeometry(built.shapes,{depth:s.depth,steps:1,bevelEnabled:s.bevelSize>0||s.bevelThickness>0,bevelThickness:s.bevelThickness,bevelSize:s.bevelSize,bevelSegments:s.bevelSegments,curveSegments:s.curveSteps,material:0,extrudeMaterial:1});
+       geo.computeBoundingBox();const bb=geo.boundingBox;
+       if(!bb||!Number.isFinite(bb.min.x)||!Number.isFinite(bb.max.y))throw Error('niefinitywna geometria');
+       const mesh=new THREE.Mesh(geo,newMaterials());
+       mesh.position.set(x,(lines.length-1-lineNo)*s.lineHeight*s.letterSize-(s.layoutMode==='blocks'?bb.min.y:0),-(s.depth/2));
+       if(!allowOverlap&&Number.isFinite(prevRight)){
+         const left=mesh.position.x+bb.min.x,clearance=s.letterSize*.024;
+         if(left<prevRight+clearance){const shift=prevRight+clearance-left;mesh.position.x+=shift;x+=shift;}
+       }
+       prevRight=mesh.position.x+bb.max.x;
+       mesh.castShadow=true;mesh.receiveShadow=false;
+       mesh.name='Litera '+nameFor(char)+' · wiersz '+(lineNo+1)+' · znak '+(idx+1);
+       mesh.userData={char,row:lineNo+1,column:idx+1,colorIndex,holes:built.holes,localHoles:built.shapes.flatMap(shape=>shape.holes.map(h=>apertureCircle(h,s.curveSteps)).filter(Boolean))};
+       wordGroup.add(mesh);meshes.push(mesh);lineMeshes.push(mesh);
+       colorIndex++;glyphCount++;holes+=built.holes;
+      }
+    }catch(err){missing.add(nameFor(char)+' (błąd obrysu)');console.error('Błąd litery',char,err);}
+   }
+   x+=advance*scale+(idx===line.length-1?0:tracking);previous=glyph;
+  }
+  shownLines.push(lineMeshes);
+ }
+ // Każdy wiersz poziomo wyśrodkowany według realnych zewnętrznych granic siatek.
+ for(const rowMeshes of shownLines){if(!rowMeshes.length)continue;let left=Infinity,right=-Infinity;
+  for(const mesh of rowMeshes){left=Math.min(left,mesh.position.x+mesh.geometry.boundingBox.min.x);right=Math.max(right,mesh.position.x+mesh.geometry.boundingBox.max.x);}
+  const dx=(left+right)/2;for(const mesh of rowMeshes)mesh.position.x-=dx;
+ }
+ wordGroup.updateMatrixWorld(true);
+ lastBounds.setFromObject(wordGroup);
+ if(meshes.length&&!lastBounds.isEmpty()){
+   const shift=(lastBounds.min.y-.009*s.letterSize);
+   for(const mesh of meshes)mesh.position.y-=shift;
+   wordGroup.updateMatrixWorld(true);lastBounds.setFromObject(wordGroup);
+ }
+ chooseMesh(null);refreshMaterials();hasBuilt=true;updateApertures();updateShadow();
+ if(ui.autoFit.checked||!camera.userData.manuallySet)fitCamera('perspective');else dirty=true;
+ $('sceneStats').textContent=glyphCount+' brył · '+lines.length+' wiersz(e) · '+holes+' otwór/otworów';
+ let note=glyphCount?'Utworzono '+glyphCount+' oddzielnych brył. Kliknij literę, aby ją pokolorować.':'Brak widocznych znaków — wpisz tekst zawierający litery.';
+ if(missing.size)note+=' Brak glifów lub obrysów: '+[...missing].slice(0,20).join(', ')+'.';
+ if(allowOverlap)note+=' Ujemny odstęp: świadome nakładanie brył jest włączone.';
+ if(count>90)note+=' Długi tekst może obciążyć urządzenie.';
+ setMessage(note,missing.size||allowOverlap?'warn':'success');
+ runTests();dirty=true;
+}
+function updateShadow(){if(!keyLight||!meshes.length)return;const size=lastBounds.getSize(new THREE.Vector3()),center=lastBounds.getCenter(new THREE.Vector3());const r=Math.max(6,size.x*.75,size.y*.9,size.z*3);keyLight.shadow.camera.left=-r;keyLight.shadow.camera.right=r;keyLight.shadow.camera.top=r;keyLight.shadow.camera.bottom=-r;
+ keyLight.target.position.set(center.x,Math.max(0,center.y*.6),center.z);keyLight.position.set(center.x-r*.46,Math.max(9,r*1.7),center.z+r*.72);keyLight.shadow.camera.far=Math.max(40,r*5);keyLight.shadow.camera.updateProjectionMatrix();keyLight.target.updateMatrixWorld();keyLight.shadow.needsUpdate=true;
+}
+function getFocusBox(){const box=new THREE.Box3().setFromObject(wordGroup);if(box.isEmpty()||!Number.isFinite(box.min.x))return new THREE.Box3(new THREE.Vector3(-1,0,-.3),new THREE.Vector3(1,1,.3));return box;}
+function fitCamera(mode='perspective'){
+ if(!camera||!controls)return;stopFlight();
+ const box=getFocusBox(),size=box.getSize(new THREE.Vector3()),target=box.getCenter(new THREE.Vector3());
+ const hfov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov)*.5)*camera.aspect);
+ const reqH=Math.max(size.y, .7),reqW=Math.max(size.x,.7),reqD=Math.max(size.z,.1);
+ const dH=(reqH+reqD*.3)*.5/Math.tan(THREE.MathUtils.degToRad(camera.fov)*.5);
+ const dW=(reqW+reqD*.45)*.5/Math.tan(hfov*.5);
+ const distance=Math.max(dH,dW,1.3)*1.31+reqD;
+ let direction;
+ if(mode==='front')direction=new THREE.Vector3(0,0,1);
+ else if(mode==='keep')direction=camera.position.clone().sub(controls.target).normalize();
+ else direction=new THREE.Vector3(.29,.22,1).normalize();
+ if(direction.lengthSq()<.1)direction=new THREE.Vector3(.29,.22,1).normalize();
+ camera.position.copy(target).addScaledVector(direction,distance);camera.near=Math.max(.01,distance/300);camera.far=Math.max(200,distance*25);camera.updateProjectionMatrix();
+ controls.target.copy(target);controls.minDistance=Math.max(.18,reqD*.55);controls.maxDistance=distance*35;controls.update();camera.userData.manuallySet=true;dirty=true;
+}
+function chooseMesh(mesh){
+ if(selected===mesh)return;
+ const previouslySelected=selected;
+ selected=mesh;
+ if(previouslySelected)selectedMaterials(previouslySelected);
+ if(selectionHelper){scene.remove(selectionHelper);selectionHelper.geometry.dispose();selectionHelper.material.dispose();selectionHelper=null;}
+ selectedPanel.hidden=!mesh;
+ if(mesh){
+   selectionHelper=new THREE.BoxHelper(mesh,0x354b5a);
+   selectionHelper.name='Kontur zaznaczenia';scene.add(selectionHelper);selectionHelper.update();
+   $('selectedName').textContent=mesh.name;
+   const chosenColor=overrides[mesh.userData.colorIndex]||('#'+mesh.material[0].color.getHexString());
+   $('selectedColor').value=normHex(chosenColor)||'#d98c57';
+   selectedMaterials(mesh);
+ }
+ dirty=true;
+}
+function onPointerDown(e){
+ activePointers.add(e.pointerId);
+ if(activePointers.size>1){pointerStart=null;suppressPointerPick=true;return;}
+ if(e.button!==0&&e.pointerType==='mouse')return;
+ pointerStart={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()};
+}
+function onPointerUp(e){
+ activePointers.delete(e.pointerId);
+ if(suppressPointerPick){if(!activePointers.size)suppressPointerPick=false;pointerStart=null;return;}
+ if(!pointerStart||pointerStart.id!==e.pointerId||!renderer)return;
+ const d=Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y);
+ const elapsed=performance.now()-pointerStart.time;
+ pointerStart=null;
+ if(d>8||elapsed>650||exportBusy||flightSaved)return;
+ const rect=renderer.domElement.getBoundingClientRect();
+ if(!rect.width||!rect.height)return;
+ mouse.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height*2-1));
+ raycaster.setFromCamera(mouse,camera);
+ const hits=raycaster.intersectObjects(meshes,false);
+ chooseMesh(hits.length?hits[0].object:null);
+}
+function scheduleBuild(){if(exportBusy)return;clearTimeout(geometryTimer);geometryTimer=setTimeout(()=>{geometryTimer=0;buildModel();},210);}
+function applyPreset(){const key=ui.materialType.value;const p=PRESETS[key]||PRESETS.satin;ui.roughness.value=p[0];ui.metalness.value=p[1];refreshOutputs();refreshMaterials();}
+function updateQuality(){autoQuality=1;slowFrames=0;fastFrames=0;setRenderSize();const shadowSize={low:768,medium:1280,high:2048}[ui.quality.value]||1280;if(keyLight){keyLight.shadow.mapSize.set(shadowSize,shadowSize);keyLight.shadow.map?.dispose();keyLight.shadow.map=null;keyLight.shadow.needsUpdate=true;}dirty=true;}
+function setSelectedColor(value){if(!selected||!normHex(value))return;overrides[selected.userData.colorIndex]=value;selectedMaterials(selected);dirty=true;}
+const downloadable=(blob,name)=>{if(!(blob instanceof Blob)||!blob.size)throw Error('Powstał pusty plik.');const link=document.createElement('a');const url=URL.createObjectURL(blob);link.href=url;link.download=name;link.style.display='none';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);};
+const safeName=()=>((ui.word.value.trim().replace(/\s+/g,'-').replace(/[^a-z0-9ąęćłńóśźż_-]/gi,'').slice(0,34))||'napis').toLowerCase();
+function setExportBusy(busy){exportBusy=busy;if(busy){temporarilyDisabled=[];for(const el of document.querySelectorAll('.sidebar input,.sidebar textarea,.sidebar select,.sidebar button,.stage-tools button,.stage-info button')){if(el.id==='gifCancelBtn')continue;temporarilyDisabled.push([el,el.disabled]);el.disabled=true;}}else{for(const [el,wasDisabled] of temporarilyDisabled)el.disabled=wasDisabled;temporarilyDisabled=[];}}
+// Lot kamery: ściśle okresowe funkcje trygonometryczne dają bezszwową pętlę.
+function cameraSnapshot(){return {position:camera.position.clone(),quaternion:camera.quaternion.clone(),up:camera.up.clone(),target:controls.target.clone(),near:camera.near,far:camera.far,aspect:camera.aspect,enabled:controls.enabled,groupQuaternion:wordGroup.quaternion.clone()};}
+function restoreCamera(state){if(!state)return;camera.position.copy(state.position);camera.quaternion.copy(state.quaternion);camera.up.copy(state.up);camera.near=state.near;camera.far=state.far;camera.aspect=state.aspect;camera.updateProjectionMatrix();controls.target.copy(state.target);controls.enabled=state.enabled;if(state.groupQuaternion)wordGroup.quaternion.copy(state.groupQuaternion);wordGroup.updateMatrixWorld(true);dirty=true;}
+function baseFlightDistance(aspect,box){const dims=box.getSize(flightExtent);const hfov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov)*.5)*Math.max(.2,aspect));const dh=Math.max(.8,dims.y+dims.z*.5)*.5/Math.tan(THREE.MathUtils.degToRad(camera.fov)*.5);const dw=Math.max(.8,dims.x+dims.z*.6)*.5/Math.tan(hfov*.5);return Math.max(1.5,dh,dw)*1.48+Math.max(.2,dims.z);}
+function calculateFlightPose(u,mode,power,base,size,reverse=false){
+ // Każdy przebieg ma całkowitą liczbę fal w pełnym okresie, z identycznym początkiem i końcem.
+ const t=(reverse?(1-u):u)*TAU,p=clamp(power,.25,2,1),s=Math.sin,c=Math.cos;
+ let a=.28,el=.18,zoom=1,roll=0,tx=0,ty=0;
+ switch(mode){
+  case 'orbit':a=t;el=.2+.12*p*s(t);zoom=1+.08*p*c(t*2);break;
+  case 'figure8':a=.15+.92*p*s(t);el=.18+.35*p*s(t*2);zoom=.95+.2*p*c(t*2);tx=.19*p*s(t*2);break;
+  case 'barrel':a=t;el=.16+.14*p*s(t*2);zoom=1+.13*p*c(t);roll=t+.35*(p-1)*s(t);break;
+  case 'helix':a=2*t;el=.21+.30*p*s(t);zoom=1+.17*p*c(t*2);roll=t+.42*p*s(t*2);break;
+  case 'swoop':a=.3+(.5+.12*p)*s(t);el=.22+.36*p*s(t);zoom=1+.38*p*c(t);roll=.42*p*s(t*2);tx=.23*p*s(t);ty=.14*p*s(t*2);break;
+  case 'chaos':a=t+.72*p*s(t*3);el=.25+.32*p*s(t*2)+.14*p*c(t*5);zoom=1+.28*p*c(t*3);roll=2*t+.65*p*s(t*3);tx=.19*p*s(t*3);ty=.16*p*c(t*2);break;
+  case 'turntable':a=.20;el=.12;zoom=1.05;break;
+  case 'through':case 'slalom':a=.20;el=.12;zoom=1.05;break;
+ }
+ el=clamp(el,-1.18,1.18,.2);zoom=Math.max(.55,zoom);return {azimuth:a,elevation:el,radius:base*zoom,roll,tx:tx*size.x,ty:ty*size.y};
+}
+function applyFlight(phase,aspect,mode=ui.flightMode.value,power=Number(ui.flightPower.value),reverse=ui.flightDirection.value==='reverse'){
+ const box=lastBounds.isEmpty()?getFocusBox():lastBounds;box.getCenter(flightCenter);const size=box.getSize(flightExtent);const base=baseFlightDistance(aspect,box),u=((phase%1)+1)%1;
+ // Jedynie w tym trybie obraca się rzeczywisty tekst, nie kamera.
+ wordGroup.rotation.set(0,mode==='turntable'?(reverse?-1:1)*TAU*u:0,0);wordGroup.updateMatrixWorld(true);
+ if((mode==='through'||mode==='slalom')&&apertures.length){
+  const path=createHoleFlightPath(mode,aspect,power/100);
+  if(path){
+   const pu=reverse?1-u:u,pos=sampleHolePath(path,pu);
+   const before=sampleHolePath(path,pu-.008),after=sampleHolePath(path,pu+.008);
+   const tangent=(reverse?before.sub(after):after.sub(before));
+   if(tangent.lengthSq()<1e-9)tangent.set(0,0,-1);else tangent.normalize();
+   camera.position.copy(pos);camera.up.set(0,1,0);camera.lookAt(pos.clone().addScaledVector(tangent,Math.max(1,base)));
+   camera.rotateZ(.12*(power/100)*Math.sin(u*TAU*3));
+   camera.near=.008;camera.far=Math.max(250,base*32);camera.updateProjectionMatrix();dirty=true;return;
+  }
+ }
+ const pose=calculateFlightPose(u,mode,power/100,base,size,reverse);
+ flightCameraTarget.set(flightCenter.x+pose.tx,flightCenter.y+pose.ty,flightCenter.z);
+ const z=pose.radius*Math.cos(pose.elevation),y=pose.radius*Math.sin(pose.elevation);
+ flightCameraPos.set(flightCameraTarget.x+z*Math.sin(pose.azimuth),flightCameraTarget.y+y,flightCameraTarget.z+z*Math.cos(pose.azimuth));
+ camera.position.copy(flightCameraPos);camera.up.set(0,1,0);camera.lookAt(flightCameraTarget);camera.rotateZ(pose.roll);
+ camera.near=Math.max(.005,base/1500);camera.far=Math.max(200,base*25);camera.updateProjectionMatrix();dirty=true;
+}
+function refreshFlightBackdrop(){
+ if(!renderer||!scene||!ground||exportBusy)return;
+ const isFlight=Boolean(flightSaved),alpha=isFlight&&ui.gifAlpha.checked;
+ scene.background=alpha?null:new THREE.Color('#dce1e2');
+ renderer.setClearColor(alpha?0x000000:0xdce1e2,alpha?0:1);
+ ground.visible=!isFlight || (ui.flightGround.checked&&!alpha);
+ stage.classList.toggle('alpha-preview',alpha);dirty=true;
+}
+
+function updateFlightUI(){const t=flightPhase*Number(ui.flightDuration.value);$('flightScrub').value=Math.round(flightPhase*1000);$('flightTime').textContent=t.toFixed(2)+' s';$('flightPlayBtn').textContent=flightPlaying?'Ⅱ Pauza':'▶ Odtwórz';$('flightPlayBtn').setAttribute('aria-pressed',String(flightPlaying));$('flightStopBtn').disabled=!flightSaved||exportBusy;}
+function beginFlight(){if(!webglReady||!meshes.length){setMessage('Najpierw zbuduj napis, by kamera miała co oblatywać.','warn');return false;}if((ui.flightMode.value==='through'||ui.flightMode.value==='slalom')&&!apertures.length){setMessage('Brak otworów do przelotu: wpisz O, A, P, R, B, D lub 8.','warn');return false;}if(!flightSaved){flightSaved=cameraSnapshot();controls.enabled=false;refreshFlightBackdrop();}return true;}
+function toggleFlight(){if(exportBusy)return;if(flightPlaying){flightPlaying=false;updateFlightUI();setMessage('Lot wstrzymany. Przeciągnij suwak albo wznow odtwarzanie.','info');return;}
+ if(!beginFlight())return;flightClock=performance.now()-flightPhase*Number(ui.flightDuration.value)*1000;flightPlaying=true;updateFlightUI();dirty=true;startLoop();setMessage('Kamera leci po zamkniętym torze: '+ui.flightMode.selectedOptions[0].textContent+'.','success');}
+function stopFlight(){if(!flightSaved){flightPlaying=false;flightPhase=0;wordGroup?.rotation.set(0,0,0);updateFlightUI();return;}
+ const state=flightSaved;flightSaved=null;flightPlaying=false;flightPhase=0;restoreCamera(state);refreshFlightBackdrop();updateFlightUI();}
+function scrubFlight(value){if(exportBusy||!beginFlight())return;flightPhase=clamp(value,0,1000,0)/1000;if(flightPlaying)flightClock=performance.now()-flightPhase*Number(ui.flightDuration.value)*1000;applyFlight(flightPhase,camera.aspect);updateFlightUI();}
+function modifyFlight(){if(exportBusy)return;refreshOutputs();if(flightSaved){if((ui.flightMode.value==='through'||ui.flightMode.value==='slalom')&&!apertures.length){stopFlight();setMessage('Brak otworów; wprowadź O, A lub R, by wykonać przelot.','warn');return;}if(flightPlaying)flightClock=performance.now()-flightPhase*Number(ui.flightDuration.value)*1000;applyFlight(flightPhase,camera.aspect);dirty=true;}updateFlightUI();}
+function updateGifProgress(done,total,phase='Renderowanie'){const pct=total?Math.round(done/total*100):0;$('gifProgress').value=pct;$('gifProgressText').textContent=phase+' · '+pct+'% ('+done+'/'+total+')';}
+async function gifExport(){
+ if(exportBusy)throw Error('Trwa inny eksport.');if(!webglReady||!meshes.length)throw Error('Nie ma brył do animowania.');if(['through','slalom'].includes(ui.flightMode.value)&&!apertures.length)throw Error('Nie ma otworów do lotu: dodaj O, A, P, R lub 8.');
+ const [width,height]=ui.gifSize.value.split('x').map(Number),fps=Number(ui.gifFPS.value),duration=Number(ui.flightDuration.value),frames=Math.round(fps*duration),alpha=ui.gifAlpha.checked;
+ if(width*height>350000||frames<2||frames>200||!Number.isFinite(frames))throw Error('Za duża animacja dla tego trybu. Zmniejsz rozdzielczość albo liczbę klatek.');
+ const mode=ui.flightMode.value,power=Number(ui.flightPower.value),reverse=ui.flightDirection.value==='reverse';
+ gifAbort=false;$('gifProgressWrap').hidden=false;$('gifResult').hidden=true;updateGifProgress(0,frames,'Ładowanie kodera');$('gifCancelBtn').disabled=false;
+ const state=cameraSnapshot(),savedPlaying=flightPlaying,savedClock=flightClock,savedPhase=flightPhase,savedStopRender=stopRender,background=scene.background,groundVisible=ground.visible,selectionVisible=selectionHelper?.visible;
+ let ctxCanvas=null;setExportBusy(true);stopRender=true;flightPlaying=false;
+ try{
+  if(!gifEncoderModule){try{gifEncoderModule=await import('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/+esm');}catch(err){throw Error('Nie udało się wczytać GIFEnc 1.0.3. Sprawdź połączenie z CDN: '+err.message);}}
+  const {GIFEncoder,quantize,applyPalette}=gifEncoderModule;if(typeof GIFEncoder!=='function'||typeof quantize!=='function'||typeof applyPalette!=='function')throw Error('Koder GIF nie udostępnia wymaganego interfejsu.');
+  if(gifAbort)throw Error('Anulowano generowanie.');
+  ctxCanvas=document.createElement('canvas');ctxCanvas.width=width;ctxCanvas.height=height;const ctx=ctxCanvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Brak Canvas2D do odczytu klatek.');
+  const gif=GIFEncoder();const isValidFrame=(data)=>data.length===width*height*4;
+  camera.aspect=width/height;camera.updateProjectionMatrix();renderer.setPixelRatio(1);renderer.setSize(width,height,false);
+  if(alpha){scene.background=null;renderer.setClearColor(0x000000,0);ground.visible=false;}else{scene.background=new THREE.Color('#dce1e2');renderer.setClearColor('#dce1e2',1);ground.visible=ui.flightGround.checked;}if(selectionHelper)selectionHelper.visible=false;
+  for(let i=0;i<frames;i++){
+   if(gifAbort||!webglReady)throw Error(gifAbort?'Anulowano generowanie.':'Utracono kontekst WebGL w trakcie eksportu.');
+   applyFlight(i/frames,width/height,mode,power,reverse);renderer.render(scene,camera);
+   ctx.clearRect(0,0,width,height);ctx.drawImage(renderer.domElement,0,0,width,height);
+   const rgba=ctx.getImageData(0,0,width,height).data;if(!isValidFrame(rgba))throw Error('Niepoprawny bufor RGBA.');
+   const palette=quantize(rgba,alpha?255:256,{format:'rgb565'});if(!palette.length)throw Error('Pusta paleta GIF.');
+   const indexed=applyPalette(rgba,palette,'rgb565');let transparentIndex=0;
+   if(alpha){transparentIndex=palette.length;palette.push([0,0,0]);for(let j=0;j<indexed.length;j++){if(rgba[j*4+3]<128)indexed[j]=transparentIndex;}}
+   const frameDelay=10*(Math.round((i+1)*100/fps)-Math.round(i*100/fps));
+   gif.writeFrame(indexed,width,height,{palette,delay:frameDelay,repeat:0,transparent:alpha,transparentIndex,dispose:alpha?2:1});
+   updateGifProgress(i+1,frames,'Klatki 3D');if(i%2===1||i===frames-1)await rafYield();
+  }
+  if(gifAbort)throw Error('Anulowano generowanie.');gif.finish();const binary=gif.bytes();
+  if(binary.length<50||String.fromCharCode(...binary.subarray(0,6))!=='GIF89a')throw Error('Koder zwrócił niepoprawny plik GIF.');
+  const loopToken=new TextEncoder().encode('NETSCAPE2.0');let hasLoop=false;for(let n=0;n<=binary.length-loopToken.length;n++){if(binary[n]===loopToken[0]){let equal=true;for(let k=1;k<loopToken.length;k++)if(binary[n+k]!==loopToken[k]){equal=false;break;}if(equal){hasLoop=true;break;}}}if(!hasLoop)throw Error('Plik GIF nie zawiera znacznika zapętlenia.');
+  const blob=new Blob([binary],{type:'image/gif'});
+  if(gifObjectURL){URL.revokeObjectURL(gifObjectURL);gifObjectURL=null;}
+  gifObjectURL=URL.createObjectURL(blob);$('gifPreview').src=gifObjectURL;$('gifPreview').width=width;$('gifPreview').height=height;
+  const name='kuznia-'+safeName()+'-'+mode+'-'+width+'x'+height+'-loop.gif';$('gifReDownload').href=gifObjectURL;$('gifReDownload').download=name;
+  $('gifResult').hidden=false;downloadable(blob,name);setMessage('GIF gotowy: '+width+'×'+height+', '+frames+' rzeczywistych klatek, '+duration+' s, powtarzanie bez końca, '+(blob.size/1024/1024).toFixed(2)+' MB.','success');
+ }catch(err){if(gifAbort){setMessage('Generowanie GIF-a anulowane.','warn');return;}throw err;}
+ finally{
+  scene.background=background;renderer.setClearColor('#dce1e2',1);ground.visible=groundVisible;if(selectionHelper)selectionHelper.visible=selectionVisible;
+  restoreCamera(state);stopRender=savedStopRender;flightPlaying=savedPlaying;flightPhase=savedPhase;flightClock=savedPlaying?performance.now()-savedPhase*duration*1000:savedClock;
+  setExportBusy(false);refreshFlightBackdrop();$('gifCancelBtn').disabled=true;$('gifProgressWrap').hidden=true;ctxCanvas=null;resizeScene();if(deferredBuild){deferredBuild=false;buildModel();}updateFlightUI();dirty=true;startLoop();
+ }
+}
+async function pngExport(transparent){if(!webglReady||!meshes.length)throw Error('Brak liter do zapisania.');const bg=scene.background,groundVisible=ground.visible,helperVisible=selectionHelper?.visible;
+ setExportBusy(true);stopRender=true;
+ try{
+  if(transparent){scene.background=null;renderer.setClearColor(0x000000,0);ground.visible=false;if(selectionHelper)selectionHelper.visible=false;}
+  renderer.render(scene,camera);
+  const blob=await new Promise((resolve,reject)=>{renderer.domElement.toBlob(b=>b?resolve(b):reject(Error('Nie udało się zapisać PNG.')),'image/png');});
+  downloadable(blob,'kuznia-'+safeName()+(transparent?'-alpha':'')+'.png');setMessage(transparent?'Zapisano PNG z kanałem alfa — wyłącznie litery.':'Zapisano PNG aktualnego widoku sceny.','success');
+ }finally{scene.background=bg;renderer.setClearColor('#dce1e2',1);ground.visible=groundVisible;if(selectionHelper)selectionHelper.visible=helperVisible;stopRender=false;dirty=true;setExportBusy(false);refreshFlightBackdrop();if(deferredBuild){deferredBuild=false;buildModel();}}
+}
+async function glbExport(){if(!meshes.length)throw Error('Nie ma siatek do eksportu.');setExportBusy(true);try{const exporter=new GLTFExporter();const output=await exporter.parseAsync(wordGroup,{binary:true,onlyVisible:true,trs:true,maxTextureSize:1024});if(!(output instanceof ArrayBuffer))throw Error('Eksport GLB nie zwrócił binarnego pliku.');downloadable(new Blob([output],{type:'model/gltf-binary'}),'kuznia-'+safeName()+'.glb');setMessage('Zapisano GLB: '+meshes.length+' niezależnych brył z materiałami.','success');}finally{setExportBusy(false);if(deferredBuild){deferredBuild=false;buildModel();}}}
+function jsonExport(){const setting=collect();const obj={format:'kuznia-liter/1',version:1,savedAt:new Date().toISOString(),settings:setting,font:{type:ui.fontChoice.value==='custom'?'custom':'builtin',id:currentFontId,name:currentFontName,embedded:false},overrides:{...overrides},note:'Własny font TTF/OTF nie jest osadzony — trzeba go ponownie wczytać.'};downloadable(new Blob([JSON.stringify(obj,null,2)],{type:'application/json;charset=utf-8'}),'kuznia-'+safeName()+'.json');setMessage('Zapisano ustawienia projektu. Font użytkownika nie jest osadzony.','success');}
+async function jsonImport(file){if(!file) return;if(file.size>1_000_000)throw Error('Plik JSON jest zbyt duży.');const parsed=JSON.parse(await file.text());if(!parsed||parsed.format!=='kuznia-liter/1'||parsed.version!==1)throw Error('Nieznany format projektu.');const s=validateSettings(parsed.settings);const importedOverrides={};if(parsed.overrides&&typeof parsed.overrides==='object'&&!Array.isArray(parsed.overrides)){for(const [k,v] of Object.entries(parsed.overrides)){if(/^\d{1,3}$/.test(k)&&Number(k)<MAX_CHARS&&normHex(v))importedOverrides[k]=normHex(v);}}
+ overrides=importedOverrides;
+ if(s.fontChoice==='custom'&&(!currentFont||currentFontId!==parsed.font?.id)){s.fontChoice='lato-bold';}stopFlight();
+ writeControls(s);updateQuality();rimLight.visible=ui.rimLight.checked;
+ if(s.fontChoice==='custom'&&currentFont){buildModel();return;}
+ await loadBuiltin(s.fontChoice);
+}
+function verifyFont(data){if(!data||data.byteLength<300||data.byteLength>MAX_FONTSIZE)throw Error('Plik fontu jest pusty, zbyt duży lub uszkodzony.');const dv=new DataView(data);const tag=String.fromCharCode(...new Uint8Array(data,0,4));if(!((dv.getUint32(0,false)===0x00010000)||tag==='OTTO'||tag==='true'))throw Error('Obsługiwane są TTF i OTF, nie WOFF/WOFF2.');if(!window.opentype?.parse)throw Error('Nie załadowano biblioteki opentype.js. Sprawdź Internet i blokowanie skryptów.');const parsed=window.opentype.parse(data);if(!parsed||!parsed.unitsPerEm||!parsed.charToGlyph)throw Error('Parser nie rozpoznał kroju pisma.');return parsed;}
+async function loadBuiltin(id){if(!BUILTIN[id])throw Error('Nieznany font domyślny.');const token=++fontToken;ui.fontChoice.value=id;showLoad('Pobieranie fontu '+BUILTIN[id]+'…');ui.fontStatus.textContent='Ładowanie '+BUILTIN[id]+'…';setMessage('Ładowanie fontu i geometrii…');
+ try{
+  if(!fontLoads.has(id)){
+   const fontName=BUILTIN[id];const urls=[`https://raw.githubusercontent.com/google/fonts/main/ofl/lato/${fontName}`,`https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/lato/${fontName}`];
+   const promise=(async()=>{let lastError;for(const url of urls){try{const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),12000);let resp;try{resp=await fetch(url,{mode:'cors',signal:ctrl.signal});}finally{clearTimeout(timeout);}if(!resp.ok)throw Error('HTTP '+resp.status);const buf=await resp.arrayBuffer();return verifyFont(buf);}catch(e){lastError=e;}}
+    throw Error('Nie udało się pobrać fontu Lato: '+(lastError?.message||'nieznany błąd'));})();fontLoads.set(id,promise);promise.catch(()=>fontLoads.delete(id));
+  }
+  const f=await fontLoads.get(id);if(token!==fontToken)return;
+  currentFont=f;currentFontId=id;currentFontName=BUILTIN[id];ui.fontStatus.textContent='✓ '+BUILTIN[id]+' · font z polskimi znakami';
+  showLoad('',false);buildModel();
+ }catch(err){if(token!==fontToken)return;showLoad('',false);ui.fontStatus.textContent='Błąd ładowania fontu: '+err.message;setMessage('Font: '+err.message,'error');console.error(err);}
+}
+async function loadCustomFont(file){if(!file)return;if(!/\.(ttf|otf)$/i.test(file.name))throw Error('Wybierz plik z rozszerzeniem TTF lub OTF.');if(file.size>MAX_FONTSIZE)throw Error('Font jest większy niż 12 MB.');const token=++fontToken;showLoad('Odczytywanie fontu lokalnego…');try{const buf=await file.arrayBuffer();const font=verifyFont(buf);if(token!==fontToken)return;currentFont=font;currentFontId='custom:'+file.name;currentFontName=file.name;ui.fontChoice.value='custom';ui.fontStatus.textContent='✓ '+file.name+' · '+font.numGlyphs+' glifów';showLoad('',false);buildModel();}catch(err){if(token!==fontToken)return;showLoad('',false);setMessage('Nie można wczytać fontu: '+err.message,'error');throw err;}}
+function runTests(){const results=[];const test=(name,check,measured,expected,message='')=>{let ok=false;try{ok=Boolean(check());}catch(e){message=e.message;}results.push({name,status:ok?'[x]':'[!]',measured:typeof measured==='function'?measured():measured,expected,message});};
+ test('Renderer WebGL',()=>webglReady&&renderer.getContext()!=null,()=>renderer?.capabilities.isWebGL2?'WebGL2':'aktywne WebGL','aktywny kontekst');
+ test('Font',()=>currentFont?.unitsPerEm>0,()=>currentFontName||'brak','TTF/OTF wczytany');
+ test('Osobne siatki',()=>meshes.every(m=>m.isMesh&&m.parent===wordGroup)&&new Set(meshes).size===meshes.length,()=>meshes.length+' mesh(y)','1 mesh / widoczny glif');
+ test('Geometria + normalne',()=>meshes.every(m=>m.geometry?.attributes.position?.count>0&&m.geometry.attributes.normal?.count>0),()=>meshes.reduce((sum,m)=>sum+(m.geometry?.attributes.position?.count||0),0)+' wierzchołków','skończone bufory z normalnymi');
+ test('Fronty i boki',()=>meshes.every(m=>m.geometry.groups.some(g=>g.materialIndex===0)&&m.geometry.groups.some(g=>g.materialIndex===1)&&m.material.length===2),()=>meshes.length+' materiałów podwójnych','2 grupy powierzchni na bryłę');
+ test('Otwory w O',()=>{const g=currentFont?.charToGlyph('O');if(!g||g.index===0)return true;const c=makeContourShapes(g.getPath(0,0,1),8);return c.holes>=1;},()=>currentFont?.charToGlyph('O')?.index===0?'brak O':makeContourShapes(currentFont.charToGlyph('O').getPath(0,0,1),8).holes+' otwór/otworów','>= 1, jeżeli font ma O');
+ test('Polskie znaki',()=>['Ą','Ł','Ż'].every(c=>currentFont?.charToGlyph(c)?.index>0),()=>['Ą','Ł','Ż'].filter(c=>currentFont?.charToGlyph(c)?.index>0).join(' ')||'brak','Ą Ł Ż (font domyślny)');
+ test('Kamera + rozmiar',()=>Number.isFinite(camera.position.length())&&camera.far>camera.near&&renderer.domElement.width>0,()=>`${renderer.domElement.width}×${renderer.domElement.height}`,'wymiary dodatnie, near < far');
+ test('Eksport',()=>typeof renderer.domElement.toBlob==='function'&&typeof GLTFExporter.prototype.parseAsync==='function',()=>typeof GLTFExporter.prototype.parseAsync,'PNG i GLB');
+ test('Zgodność danych projektu',()=>validateSettings(collect()).word===graphemes(ui.word.value).join('').slice(0,MAX_CHARS),()=>graphemes(ui.word.value).length+' znaków','dane bez naruszeń');
+ test('Ciągłość pętli kamery',()=>FLIGHT_MODES.every(mode=>{const size=new THREE.Vector3(3,2,.3);return [.25,1,2].every(power=>{const p0=calculateFlightPose(0,mode,power,8,size),p1=calculateFlightPose(1,mode,power,8,size);return Object.keys(p0).every(k=>['azimuth','roll'].includes(k)?Math.abs(Math.sin(p0[k])-Math.sin(p1[k]))<1e-8&&Math.abs(Math.cos(p0[k])-Math.cos(p1[k]))<1e-8:Math.abs(p0[k]-p1[k])<1e-8);});}),()=>FLIGHT_MODES.length+' torów','takie same pozycje na krańcach okresu');
+ test('Otwory geometrii (tunel)',()=>!meshes.length||apertures.length>=0&&apertures.every(h=>Number.isFinite(h.radius)&&h.radius>0&&h.mesh.parent===wordGroup),()=>apertures.length+' otworów ze współrzędnymi','rzeczywiste wycięcia konturów');
+ test('Tor przechodzi środkiem otworu',()=>{
+  if(!apertures.length)return true;
+  const path=createHoleFlightPath('through',camera.aspect,1),cross=path?.segs.find(s=>s.kind==='cross');
+  if(!cross)return false;
+  const at=cross.a.clone().lerp(cross.b,.5),h=path.start;
+  return Math.hypot(at.x-h.x,at.y-h.y,at.z)<1e-7&&h.radius>0;
+ },()=>apertures.length?'środek rzeczywistego otworu':'bez otworów','XYZ środka rzeczywistej dziury');
+ test('Bez horyzontu i alfa',()=>{
+  const gl=renderer.getContext(),attrs=gl?.getContextAttributes();return attrs?.alpha===true&&(!flightSaved||ground.visible===Boolean(ui.flightGround.checked&&!ui.gifAlpha.checked));
+ },()=>flightSaved?(ground.visible?'podłoże widoczne':'podłoże ukryte'):'renderowanie z alfa','WebGL z kanałem alfa i podłoże ukryte przy lotach alfa');
+ test('GIF: zakres i kontrolki',()=>Boolean($('gifBtn')&&$('gifProgress')&&Number(ui.flightDuration.value)>=2&&typeof gifExport==='function'),()=>ui.gifFPS.value+' fps · '+ui.gifSize.value,'poprawne parametry animacji');
+ test('Panel i kliknięcia',()=>Boolean($('pngBtn')&&$('selectedColor')&&$('fitBtn')&&renderer.domElement.isConnected),()=>stage.clientWidth+'px','podgląd aktywny');
+ const passed=results.filter(t=>t.status==='[x]').length;
+ $('testResults').textContent=results.map(r=>`${r.status} ${r.name}\n    ${r.measured} | oczekiwane: ${r.expected}${r.message?' | '+r.message:''}`).join('\n')+'\n'+passed+'/'+results.length+' testów.';
+ return passed===results.length;
+}
+const asyncClick=(id,fn)=>$(id).addEventListener('click',()=>Promise.resolve().then(fn).catch(err=>{console.error(err);setMessage('Błąd: '+err.message,'error');}));
+function bindUI(){
+ refreshOutputs();
+ ui.word.addEventListener('input',()=>{const gs=graphemes(ui.word.value);if(gs.length>MAX_CHARS){ui.word.value=gs.slice(0,MAX_CHARS).join('');setMessage('Limit: '+MAX_CHARS+' znaków, włącznie z odstępami.','warn');}if(ui.word.value!==lastWord)overrides={};refreshOutputs();scheduleBuild();});
+ ui.fontChoice.addEventListener('change',()=>{if(ui.fontChoice.value==='custom'){if(currentFontId.startsWith('custom:')){buildModel();}else{ui.fontFile.click();setMessage('Wybierz własny font TTF/OTF lub wróć do fontu Lato.','warn');}}else loadBuiltin(ui.fontChoice.value);});
+ ui.fontFile.addEventListener('change',async()=>{const f=ui.fontFile.files?.[0];if(f)try{await loadCustomFont(f);}catch(err){console.error(err);}finally{ui.fontFile.value='';}});
+ ui.fontFile.addEventListener('cancel',()=>{ui.fontChoice.value=currentFontId.startsWith('custom:')?'custom':currentFontId||'lato-bold';});
+ for(const id of ['layoutMode','spacingMode','spacingCustom','lineHeight','letterSize','depth','bevelSize','bevelThickness','bevelSegments','curveSteps']){
+  const type=ui[id].type==='range'?'input':'change';ui[id].addEventListener(type,()=>{refreshOutputs();scheduleBuild();});
+ }
+ ui.materialType.addEventListener('change',applyPreset);
+ for(const id of ['frontColor','sideColor','useSideColor','rainbow','roughness','metalness'])ui[id].addEventListener('input',()=>{refreshOutputs();refreshMaterials();});
+ ui.quality.addEventListener('change',updateQuality);
+ ui.rimLight.addEventListener('change',()=>{if(rimLight)rimLight.visible=ui.rimLight.checked;dirty=true;});
+ $('selectedColor').addEventListener('input',e=>setSelectedColor(e.target.value));$('clearSelection').addEventListener('click',()=>chooseMesh(null));
+ $('frontBtn').addEventListener('click',()=>fitCamera('front'));
+ $('angleBtn').addEventListener('click',()=>fitCamera('perspective'));
+ $('fitBtn').addEventListener('click',()=>fitCamera('keep'));
+ $('camResetBtn').addEventListener('click',()=>fitCamera('perspective'));
+ $('flightPlayBtn').addEventListener('click',toggleFlight);$('flightStopBtn').addEventListener('click',stopFlight);$('flightScrub').addEventListener('input',e=>scrubFlight(Number(e.target.value)));for(const id of ['flightMode','flightPower','flightDuration','flightDirection','holeTarget'])ui[id].addEventListener(ui[id].type==='range'?'input':'change',modifyFlight);ui.gifAlpha.addEventListener('change',refreshFlightBackdrop);ui.flightGround.addEventListener('change',refreshFlightBackdrop);$('gifCancelBtn').addEventListener('click',()=>{gifAbort=true;$('gifCancelBtn').disabled=true;$('gifProgressText').textContent='Anulowanie…';});asyncClick('gifBtn',gifExport);updateFlightUI();
+ $('testBtn').addEventListener('click',()=>{runTests();setMessage('Wykonano autotesty modułów 3D i eksportu.','info');});
+ asyncClick('pngBtn',()=>pngExport(false));asyncClick('pngAlphaBtn',()=>pngExport(true));asyncClick('glbBtn',glbExport);asyncClick('jsonBtn',jsonExport);
+ $('jsonLoadBtn').addEventListener('click',()=>{$('jsonFile').click();});
+ $('jsonFile').addEventListener('change',async()=>{const file=$('jsonFile').files?.[0];if(file)try{await jsonImport(file);setMessage('Projekt JSON wczytany.'+(ui.fontChoice.value==='lato-bold'&&currentFontId==='lato-bold'&&file?' Jeśli zapisano go z fontem własnym, wczytaj font ponownie.':''),'success');}catch(e){setMessage('Nie udało się wczytać projektu: '+e.message,'error');}finally{$('jsonFile').value='';}});
+ $('resetBtn').addEventListener('click',async()=>{stopFlight();overrides={};writeControls(defaultState);updateQuality();rimLight.visible=true;chooseMesh(null);await loadBuiltin(defaultState.fontChoice);fitCamera('perspective');setMessage('Przywrócono ustawienia początkowe.','success');});
+}
+async function init(){bindUI();try{initScene();updateQuality();if(!window.opentype?.parse){throw Error('Nie załadowano opentype.js. Połącz się z Internetem i odśwież stronę.');}await loadBuiltin('lato-bold');}catch(err){console.error(err);showLoad('Nie można uruchomić sceny: '+err.message);setMessage('Start: '+err.message,'error');}}
+init();
+window.addEventListener('pagehide',()=>{gifAbort=true;if(gifObjectURL)URL.revokeObjectURL(gifObjectURL);clearTimeout(geometryTimer);clearInterval(watchdog);if(raf)cancelAnimationFrame(raf);if(resizeRaf)cancelAnimationFrame(resizeRaf);resizeObserver?.disconnect();if(wordGroup)disposeGroup();if(controls)controls.dispose();if(ground){ground.geometry.dispose();ground.material.dispose();}selectionHelper?.geometry.dispose();selectionHelper?.material.dispose();renderer?.dispose();});
+</script>
+</body></html>
