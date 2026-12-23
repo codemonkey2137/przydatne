@@ -1,0 +1,1604 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101513"><meta name="description" content="Optyczna transmisja plików z korekcją błędów i szyfrowany sejf lokalny."><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:; frame-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"><title>QR Transfer — przesyłanie plików i sejf</title>
+<style>
+:root{color-scheme:dark;--bg:#101513;--panel:#171f1b;--line:#34443a;--fg:#e4eee6;--muted:#a9b9ac;--accent:#aaf4b4;--danger:#ffb5a7;--mono:ui-monospace,Consolas,monospace;font:15px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}main{max-width:980px;margin:auto;padding:12px clamp(10px,3vw,24px) 40px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:8px 0 14px}h1{font-size:clamp(23px,5vw,36px);line-height:1;margin:0;letter-spacing:-.05em}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:10px 0}p{margin:7px 0}small,.muted{color:var(--muted);font-size:13px}a{color:var(--accent)}.tag{font:12px var(--mono);color:var(--accent);border:1px solid var(--line);padding:5px 8px;white-space:nowrap}nav,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}nav{margin:12px 0}nav button{flex:1;min-width:0}button,input,textarea,select{font:inherit;color:inherit;min-width:0}button,select,input:not([type=checkbox]),textarea{border:1px solid var(--line);border-radius:5px;background:#111713}button{padding:9px 12px;min-height:44px;cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.42;cursor:not-allowed}button.primary,nav button[aria-pressed=true]{background:var(--accent);color:#142419;border-color:var(--accent);font-weight:700}button.danger{color:var(--danger)}:focus-visible{outline:2px solid #ecfca4;outline-offset:3px}input:not([type=checkbox]),textarea,select{padding:9px;width:100%;min-height:44px}input[type=range]{padding:0}input[type=file]{font-size:13px}input[type=file]::file-selector-button{background:#26382d;color:var(--fg);border:0;padding:7px}input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}label{display:block;color:var(--muted);font-size:13px;margin:9px 0 4px}label.check{display:flex;align-items:center;gap:8px;min-height:44px;margin:0}textarea{resize:vertical;min-height:90px;overflow-wrap:anywhere}section,.panel{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:12px;margin:0 0 12px}.split{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.stats div{padding:8px;background:#101713;border-left:2px solid #657e6c;overflow-wrap:anywhere}.stats strong{display:block;font:700 clamp(16px,4vw,25px) var(--mono);color:var(--accent)}.stats span{font-size:11px;color:var(--muted)}.screen{background:#0b100d;display:grid;place-items:center;min-height:120px;padding:8px;overflow:hidden;border:1px solid var(--line)}#qr{width:min(100%,520px);height:auto;image-rendering:pixelated;background:white;aspect-ratio:1;object-fit:contain}#qr:fullscreen{width:100%;height:100%;background:white;object-fit:contain}video{display:block;width:100%;max-height:55vh;object-fit:contain;background:#090d0b}progress{width:100%;height:14px;accent-color:var(--accent)}output{display:block;overflow-wrap:anywhere;color:var(--accent);font:13px/1.5 var(--mono);min-height:22px}output[data-error=true]{color:var(--danger)}[hidden]{display:none!important}.file{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.file .row{margin-top:5px}.file .row button{font-size:13px}.statusbar{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}details{margin-top:8px}summary{cursor:pointer;min-height:44px;padding:10px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 var(--mono)}@media(min-width:730px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}section{padding:16px}}@media(max-width:350px){.two{grid-template-columns:1fr}nav button{font-size:12px;padding:8px 4px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body><main><header><div><h1>QR TRANSFER<span style="color:var(--accent)">.</span></h1><small>Przesyłanie plików kodami QR / szyfrowany sejf</small></div><span class="tag" id="env">START</span></header>
+<nav aria-label="Moduły"><button data-tab="send" aria-pressed="true">↑ Nadaj</button><button data-tab="receive" aria-pressed="false">↓ Odbierz</button><button data-tab="vault" aria-pressed="false">▣ Sejf</button></nav>
+<section id="send"><div class="split"><div><h2>01 / Przygotuj transmisję</h2><label for="text">Tekst lub JSON</label><textarea id="text" autocomplete="off" spellcheck="false" placeholder="Wpisz wiadomość albo wybierz plik poniżej"></textarea><label for="file">Plik (ma pierwszeństwo przed tekstem)</label><input id="file" type="file"><p id="vaultSource" class="muted" hidden>Wybrano zaszyfrowany rekord sejfu. Odszyfrowanie nastąpi dopiero podczas przygotowania transmisji.</p><label for="mode">Szyfrowanie transmisji</label><select id="mode"><option value="1">AES-256-GCM / PBKDF2 600 000</option><option value="2">PageCrypt / zgodny format payloadu</option><option value="0">Brak — dane jawne w QR</option></select><div id="txPassBox"><label for="txPass">Hasło transmisji</label><input id="txPass" type="password" autocomplete="new-password" placeholder="Minimum 12 znaków"><label for="txConfirm">Powtórz hasło</label><input id="txConfirm" type="password" autocomplete="new-password"></div><div class="two"><div><label for="chunk">Dane na klatkę</label><select id="chunk"><option value="120">120 B · mały QR</option><option value="240" selected>240 B · standard</option><option value="420">420 B · gęsty QR</option><option value="650">650 B · duży QR</option></select></div><div><label for="speed">Tempo: <span id="speedLabel">3</span> kl./s</label><input type="range" id="speed" min="1" max="10" value="3"></div></div><div class="row" style="margin-top:10px"><button id="prepare" class="primary">Przygotuj QR</button><button id="clearTx">Wyczyść</button><button id="packetOut" disabled>Zapisz pakiet</button><button id="htmlOut" disabled>HTML na hasło</button></div><label for="packetIn">Wczytaj gotowy pakiet .pq</label><input id="packetIn" type="file" accept=".pq,application/octet-stream"><output id="txStatus" aria-live="polite">Gotowy do pracy.</output><small>QR Q + dwa pakiety naprawcze na grupę 8 danych. Maks. pakiet 8 MiB. Duże pliki przesyłają się długo. Nie wpisuj hasła w wiadomości.</small></div><div><div class="screen"><canvas id="qr" width="360" height="360" aria-label="Kod QR transmisji" hidden></canvas><span id="qrEmpty" class="muted">OCZEKIWANIE NA PAKIET</span></div><div class="stats"><div><strong id="txFrame">—</strong><span>klatka / cykl</span></div><div><strong id="txLoops">0</strong><span>pełne cykle</span></div><div><strong id="txEta">—</strong><span>czas cyklu</span></div></div><div class="row"><button id="play" class="primary" disabled>Start</button><button id="prev" disabled>←</button><button id="next" disabled>→</button><button id="full" disabled>Pełny ekran</button><button id="frameCopy" disabled>Kopiuj klatkę</button></div><progress id="txProgress" value="0" max="1" aria-label="Postęp cyklu"></progress><small id="txInfo">Wyrównaj ekran do kamery odbiornika.</small></div></div></section>
+<section id="receive" hidden><div class="split"><div><h2>02 / Odczyt optyczny</h2><div class="screen"><video id="video" muted playsinline hidden></video><span id="cameraEmpty" class="muted">KAMERA WYŁĄCZONA</span></div><div class="row" style="margin-top:8px"><button id="camera" class="primary">Włącz kamerę</button><button id="stopCamera" disabled>Stop</button><button id="decoder">Włącz jsQR (CDN)</button></div><label for="photos">Odczytaj zdjęcia kodów QR</label><input id="photos" type="file" accept="image/*" multiple><label for="manual">Awaryjnie: wklej klatki tekstowe, po jednej na linię</label><textarea id="manual" autocomplete="off" spellcheck="false"></textarea><div class="row"><button id="ingest">Odczytaj klatki</button><button id="resetRx" class="danger">Reset odbioru</button></div><label for="rxPacket">Lub wczytaj pakiet .pq</label><input type="file" id="rxPacket" accept=".pq,application/octet-stream"><output id="rxStatus" aria-live="polite">Czekam na pierwszą klatkę.</output></div><div><div class="stats"><div><strong id="rxCount">0/0</strong><span>dane odebrane</span></div><div><strong id="rxRecovered">0</strong><span>odzyskane FEC</span></div><div><strong id="rxDup">0</strong><span>duplikaty</span></div></div><progress id="rxProgress" value="0" max="1" aria-label="Postęp odbioru"></progress><small id="rxInfo">Sesja zostanie rozpoznana automatycznie.</small><details><summary>Brakujące klatki i błędy</summary><pre id="missing">—</pre></details><div id="rxOpen" hidden><label for="rxPass">Hasło odebranego pakietu</label><input id="rxPass" type="password" autocomplete="off"><button class="primary" id="decryptRx">Odszyfruj / otwórz</button></div><div id="result" class="panel" hidden><h3 id="resultName">—</h3><small id="resultInfo"></small><textarea id="resultText" readonly hidden aria-label="Odebrana wiadomość"></textarea><div class="row"><button id="downloadRx" class="primary">Pobierz plik</button><button id="copyRx" hidden>Kopiuj tekst</button><button id="saveRx">Zapisz w sejfie</button><button id="restoreRx" hidden>Przywróć sejf</button></div></div></div></div></section>
+<section id="vault" hidden><h2>03 / Sejf lokalny</h2><p class="muted">Nazwy, typy i zawartość plików są szyfrowane oddzielnie. Hasło i klucz nie trafiają do localStorage. Sejf blokuje się po 5 min bezczynności i po ukryciu karty. Utrata hasła oznacza utratę dostępu.</p><div id="locked"><label for="vaultPass">Hasło sejfu</label><input id="vaultPass" type="password" autocomplete="off"><div id="newVaultBox"><label for="vaultConfirm">Powtórz nowe hasło</label><input id="vaultConfirm" type="password" autocomplete="new-password"></div><div class="row" style="margin-top:10px"><button class="primary" id="unlock">Utwórz sejf</button></div></div><div id="unlocked" hidden><div class="row"><button id="lock" class="primary">Zablokuj</button><button id="changePass">Zmień hasło</button></div><div id="changeBox" hidden><label for="newPass">Nowe hasło</label><input id="newPass" type="password" autocomplete="new-password"><label for="newConfirm">Powtórz nowe hasło</label><input id="newConfirm" type="password" autocomplete="new-password"><div class="row"><button id="applyPass">Zaszyfruj ponownie</button><button id="cancelPass">Anuluj</button></div></div><label for="vaultFiles">Dodaj pliki</label><input id="vaultFiles" type="file" multiple><button id="addFiles" class="primary">Zaszyfruj i zapisz</button><label for="note">Dodaj notatkę</label><textarea id="note" autocomplete="off" spellcheck="false"></textarea><button id="addNote">Zapisz notatkę</button><h3>Zawartość sejfu</h3><div id="vaultList"></div></div><div class="statusbar"><output id="vaultStatus" aria-live="polite"></output><small id="vaultSize"></small><div class="row" style="margin-top:8px"><button id="exportVault">Kopia zaszyfrowana</button><button id="sendVault">Nadaj kopię QR</button><button id="deleteVault" class="danger">Usuń sejf</button></div><label for="importVault">Import zaszyfrowanej kopii (zastępuje obecny sejf po potwierdzeniu hasła)</label><input id="importVault" type="file" accept=".pv,application/json"><div id="importBox" hidden><label for="importPass">Hasło importowanego sejfu</label><input id="importPass" type="password" autocomplete="off"><div class="row"><button id="applyImport">Sprawdź i przywróć</button><button id="cancelImport">Anuluj</button></div></div></div></section>
+<details class="panel"><summary>Diagnostyka, bezpieczeństwo i instrukcja</summary><p>Otwórz tę samą stronę na dwóch urządzeniach. Na pierwszym przygotuj QR i włącz animację, na drugim kamerę. Nie musisz zaczynać od pierwszej klatki. Odbiornik ignoruje duplikaty, uzupełnia braki i sprawdza SHA-256 całego pakietu.</p><p>Kamera wymaga HTTPS lub localhost (niektóre przeglądarki obsługują również pliki lokalne). Nadajnik i sejf nie wymagają sieci. Odbiornik korzysta z BarcodeDetector, jeśli dostępny; opcjonalny jsQR 1.4.0 uruchamia się w osobnym sandboxie. Możesz też wkleić klatki ręcznie.</p><p>PageCrypt: PBKDF2-SHA256 100 000, sól 32 B, IV 16 B, AES-256-GCM. Domyślne szyfrowanie oraz sejf używają 600 000 iteracji. Format PageCrypt dotyczy zaszyfrowanego payloadu UTF-8, nie jest to oryginalny generator stron PageCrypt. HTML na hasło to samodzielny czytnik pakietu.</p><p>Jawne dane muszą na chwilę znaleźć się w RAM przed szyfrowaniem i po odszyfrowaniu. JS nie gwarantuje bezpiecznego zerowania pamięci; złośliwe rozszerzenia, system lub skrypty z tego samego originu mogą naruszyć ochronę. Rozmiary i liczba zaszyfrowanych rekordów są widoczne. localStorage ma ograniczoną pojemność i może zostać wyczyszczony — rób kopie. Nie jest to audytowany produkt kryptograficzny.</p><p>Biblioteki: <a href="https://github.com/kazuhikoarase/qrcode-generator" target="_blank" rel="noopener noreferrer">QR Code / Kazuhiko Arase</a> (MIT), <a href="https://github.com/cozmo/jsQR" target="_blank" rel="noopener noreferrer">jsQR</a> (Apache-2.0), <a href="https://github.com/lupine-dev/PageCrypt" target="_blank" rel="noopener noreferrer">PageCrypt</a>.</p><button id="runTests">Uruchom autotesty</button><pre id="testLog" aria-live="polite">[ ] Oczekuje</pre></details></main>
+<script>
+/* QRCode for JavaScript, bundled CommonJS modules from qrcode-terminal.
+Copyright (c) 2009 Kazuhiko Arase
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+qrcode-terminal distribution license:
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+==============================================================
+This product also include the following software:
+==============================================================
+
+ QRCode for JavaScript
+
+ Copyright (c) 2009 Kazuhiko Arase
+
+ URL: http://www.d-project.com/
+
+ Licensed under the MIT license:
+   http://www.opensource.org/licenses/mit-license.php
+
+ The word "QR Code" is registered trademark of 
+ DENSO WAVE INCORPORATED
+   http://www.denso-wave.com/qrcode/faqpatent-e.html
+
+Located in ./vendor/QRCode
+- project has been modified to work in Node and some refactoring was done for code cleanup
+
+*/
+(()=>{'use strict';const m={'./QR8bitByte':function(module,exports,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},
+'./QRBitBuffer':function(module,exports,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},
+'./QRErrorCorrectLevel':function(module,exports,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},
+'./QRMaskPattern':function(module,exports,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},
+'./QRMath':function(module,exports,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},
+'./QRMode':function(module,exports,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},
+'./QRPolynomial':function(module,exports,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},
+'./QRRSBlock':function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+},
+'./QRUtil':function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+},
+'./index':function(module,exports,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+}},c={};function req(n){if(c[n])return c[n].exports;if(!m[n])throw Error('QR module '+n);const x={exports:{}};c[n]=x;m[n](x,x.exports,req);return x.exports}window.LocalQRCode=req('./index')})();
+</script><script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), E=new TextEncoder(), D=new TextDecoder(), MAX=8*1024*1024, VAULTMAX=5*1024*1024, SLOT='przesmyk.v1', ROUNDS=600000, G=8, sizes=[120,240,420,650];
+const U=x=>new Uint8Array(x), rnd=n=>crypto.getRandomValues(U(n)), utf=s=>E.encode(s), str=b=>D.decode(b), hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join(''), join=(...a)=>{const b=U(a.reduce((n,x)=>n+x.length,0));let o=0;for(const x of a){b.set(x,o);o+=x.length}return b}, eq=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function b64(b){let s='';for(let i=0;i<b.length;i+=16384)s+=String.fromCharCode(...b.subarray(i,i+16384));return btoa(s)}
+function un64(s){if(typeof s!=='string'||s.length>Math.ceil(MAX*4/3)+100||s.length%4!==0||/[^A-Za-z0-9+/=]/.test(s)||/=/.test(s.slice(0,-2))||!/^[A-Za-z0-9+/]{0,2}={0,2}$/.test(s.slice(-2)))throw Error('Niepoprawny Base64');const a=atob(s),b=U(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return b}
+const digest=async b=>hex(U(await crypto.subtle.digest('SHA-256',b))), guard=()=>{if(!globalThis.crypto?.subtle)throw Error('Web Crypto niedostępne — użyj HTTPS lub localhost.')}, fail=e=>e instanceof DOMException&&e.name==='OperationError'?'Błędne hasło albo uszkodzone dane.':(e?.message||String(e)), status=(id,t,err=false)=>{$(id).textContent=t;$(id).dataset.error=String(err)}, fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KiB':(n/1048576).toFixed(2)+' MiB', validPass=p=>{if(typeof p!=='string'||p.length<12)throw Error('Hasło musi mieć co najmniej 12 znaków.');return p}, samePass=(a,b)=>{const p=validPass($(a).value);if(p!==$(b).value)throw Error('Hasła są różne.');return p};
+function clear(...ids){ids.forEach(id=>{$(id).value=''})}function tab(id){for(const s of ['send','receive','vault'])$(s).hidden=s!==id;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===id)));if(id!=='receive')stopCam();if(id!=='send')pauseTx();if(id==='vault')updateVault()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+let busy=new Set();function bind(id,where,fn,event='click'){const el=$(id);el.addEventListener(event,async()=>{if(busy.has(id))return;busy.add(id);const disable=el.tagName==='BUTTON';if(disable)el.disabled=true;try{await fn()}catch(e){status(where,fail(e),true)}finally{busy.delete(id);if(disable)el.disabled=false;refreshButtons()}})}
+function saveFile(bytes,name,type='application/octet-stream'){const url=URL.createObjectURL(new Blob([bytes],{type})),a=document.createElement('a');a.href=url;a.download=safeName(name);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function safeName(s){return String(s||'plik.bin').replace(/[\x00-\x1f\x7f/\\:*?"<>|]/g,'_').slice(0,180)||'plik.bin'}
+async function readFile(f,limit=MAX){if(!f)throw Error('Wybierz plik.');if(f.size>limit)throw Error('Plik przekracza '+fmt(limit));return U(await f.arrayBuffer())}
+async function derive(p,salt,iterations=ROUNDS){guard();const raw=utf(p);try{const base=await crypto.subtle.importKey('raw',raw,'PBKDF2',false,['deriveKey']);return await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}finally{raw.fill(0)}}
+async function crypt(k,b,iv,aad,dec=false){return U(await crypto.subtle[dec?'decrypt':'encrypt']({name:'AES-GCM',iv,...(aad?{additionalData:utf(aad)}:{})},k,b))}
+async function seal(k,b,aad){const iv=rnd(12);return b64(join(iv,await crypt(k,b,iv,aad)))}async function unseal(k,s,aad){const b=un64(s);if(b.length<28)throw Error('Uszkodzony rekord');return crypt(k,b.subarray(12),b.subarray(0,12),aad,true)}
+function pack(name,type,data,kind='file'){if(!['file','text','vault'].includes(kind))throw Error('Nieznany typ');const h=utf(JSON.stringify({name:safeName(name),type:String(type||'application/octet-stream').slice(0,120),kind,size:data.length}));const n=U(4);new DataView(n.buffer).setUint32(0,h.length);return join(n,h,data)}
+function unpack(b){if(b.length<4)throw Error('Niepoprawny pakiet');const n=new DataView(b.buffer,b.byteOffset,b.byteLength).getUint32(0);if(n<2||n>2048||n+4>b.length)throw Error('Niepoprawny nagłówek');const h=JSON.parse(str(b.subarray(4,n+4))),data=b.slice(n+4);if(!h||typeof h.name!=='string'||typeof h.type!=='string'||!['file','text','vault'].includes(h.kind)||h.size!==data.length)throw Error('Niepoprawna zawartość pakietu');return {name:safeName(h.name),type:h.type.slice(0,120),kind:h.kind,data}}
+async function wrap(b,mode,p){if(mode===0)return join(U([0]),b);const pc=mode===2,salt=rnd(pc?32:16),iv=rnd(pc?16:12),k=await derive(p,salt,pc?100000:ROUNDS),plain=pc?utf(b64(b)):b;try{return join(U([mode]),salt,iv,await crypt(k,plain,iv,pc?null:'Przesmyk/transport/1'))}finally{if(pc)plain.fill(0)}}
+async function unwrap(b,p){if(!b.length)throw Error('Pusty pakiet');if(b[0]===0)return unpack(b.subarray(1));if(![1,2].includes(b[0]))throw Error('Nieznany format pakietu');const pc=b[0]===2,ns=pc?32:16,ni=pc?16:12,off=1+ns+ni;if(b.length<off+16)throw Error('Niekompletny pakiet');if(!p)throw Error('Podaj hasło transmisji.');const k=await derive(p,b.subarray(1,1+ns),pc?100000:ROUNDS),plain=await crypt(k,b.subarray(off),b.subarray(1+ns,off),pc?null:'Przesmyk/transport/1',true);let decoded;try{decoded=pc?un64(str(plain)):plain;return unpack(decoded)}finally{plain.fill(0);if(decoded&&decoded!==plain)decoded.fill(0)}}
+const CT=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;CT[n]=c>>>0}function crc(b){let c=0xffffffff;for(const x of b)c=CT[(c^x)&255]^(c>>>8);return ((c^0xffffffff)>>>0).toString(16).padStart(8,'0')}
+const ex=U(512),lg=U(256);for(let i=0,x=1;i<255;i++){ex[i]=x;lg[x]=i;x<<=1;if(x&256)x^=0x11d}for(let i=255;i<512;i++)ex[i]=ex[i-255];const mul=(a,b)=>a&&b?ex[lg[a]+lg[b]]:0,div=(a,b)=>{if(!b)throw Error('Dzielenie przez zero GF');return a?ex[lg[a]+255-lg[b]]:0};
+function parity(chunks,size){const p=U(size),q=U(size);for(let j=0;j<chunks.length;j++)for(let k=0;k<size;k++){p[k]^=chunks[j][k];q[k]^=mul(chunks[j][k],j+1)}return [p,q]}
+function makeFrames(bytes,size,hash){const frames=[],n=Math.ceil(bytes.length/size);for(let g=0;g<Math.ceil(n/G);g++){const chunks=[];for(let j=0;j<G&&g*G+j<n;j++){const i=g*G+j,b=U(size);b.set(bytes.subarray(i*size,(i+1)*size));chunks.push(b);frames.push({i,t:'D',b})}const [p,q]=parity(chunks,size);frames.push({i:g,t:'P',b:p},{i:g,t:'Q',b:q})}return frames.map(f=>{const h=`PQ1|${hash}|${bytes.length}|${size}|${f.t}|${f.i}`;return h+'|'+crc(join(utf(h+'|'),f.b))+'|'+b64(f.b)})}
+function parseFrame(s){if(typeof s!=='string'||s.length>1200)throw Error('Zbyt długa klatka');const a=s.trim().split('|');if(a.length!==8||a[0]!=='PQ1'||!/^[a-f0-9]{64}$/.test(a[1])||!/^\d{1,8}$/.test(a[2])||!/^\d{1,3}$/.test(a[3])||!['D','P','Q'].includes(a[4])||!/^\d{1,8}$/.test(a[5])||!/^[a-f0-9]{8}$/.test(a[6]))throw Error('Obcy lub uszkodzony QR');const len=Number(a[2]),size=Number(a[3]),i=Number(a[5]),t=a[4],n=Math.ceil(len/size);if(len<1||len>MAX||!sizes.includes(size)||i<0||i>=(t==='D'?n:Math.ceil(n/G)))throw Error('Klatka poza zakresem');const b=un64(a[7]);if(b.length!==size||crc(join(utf(a.slice(0,6).join('|')+'|'),b))!==a[6])throw Error('CRC klatki niezgodne');return {hash:a[1],len,size,i,t,n,b}}
+function newSession(f){return {hash:f.hash,len:f.len,size:f.size,n:f.n,data:new Map(),p:new Map(),q:new Map(),recovered:0,dups:0,errors:0,foreign:0,done:false}}
+function recover(s,g){const start=g*G,end=Math.min(start+G,s.n),miss=[];for(let i=start;i<end;i++)if(!s.data.has(i))miss.push(i);if(!miss.length||miss.length>2)return;const p=s.p.get(g),q=s.q.get(g);if(miss.length===2&&(!p||!q)||miss.length===1&&!p&&!q)return;const a=p?.slice(),b=q?.slice();for(let i=start;i<end;i++){const d=s.data.get(i);if(!d)continue;for(let k=0;k<s.size;k++){if(a)a[k]^=d[k];if(b)b[k]^=mul(d[k],i-start+1)}}const c1=miss[0]-start+1,x=U(s.size);if(miss.length===1){for(let k=0;k<s.size;k++)x[k]=a?a[k]:div(b[k],c1);s.data.set(miss[0],x)}else{const c2=miss[1]-start+1,y=U(s.size);for(let k=0;k<s.size;k++){x[k]=div(b[k]^mul(a[k],c2),c1^c2);y[k]=a[k]^x[k]}s.data.set(miss[0],x);s.data.set(miss[1],y)}s.recovered+=miss.length}
+function insert(s,f){if(s.hash!==f.hash||s.len!==f.len||s.size!==f.size){s.foreign++;return false}const map=f.t==='D'?s.data:f.t==='P'?s.p:s.q;if(map.has(f.i)){s.dups++;return false}map.set(f.i,f.b);recover(s,f.t==='D'?Math.floor(f.i/G):f.i);return true}
+function assemble(s){if(s.data.size!==s.n)throw Error('Brak klatek');const b=U(s.len);for(let i=0;i<s.n;i++)b.set(s.data.get(i).subarray(0,Math.min(s.size,s.len-i*s.size)),i*s.size);return b}
+let tx=null,txTimer=0,txRun=false,txEpoch=0,pendingVault=null;
+function drawQR(text,canvas=$('qr')){const q=new window.LocalQRCode(0,3);q.addData(text);q.make();const n=q.getModuleCount(),scale=Math.max(3,Math.floor(640/(n+8))),dim=(n+8)*scale;canvas.width=canvas.height=dim;const c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,dim,dim);c.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect((k+4)*scale,(r+4)*scale,scale,scale)}
+function drawTx(){if(!tx)return;drawQR(tx.frames[tx.index]);$('qr').hidden=false;$('qrEmpty').hidden=true;$('txFrame').textContent=(tx.index+1)+'/'+tx.frames.length;$('txLoops').textContent=tx.loops;$('txProgress').max=tx.frames.length;$('txProgress').value=tx.index+1;$('txEta').textContent=(tx.frames.length/Number($('speed').value)).toFixed(1)+' s';const f=parseFrame(tx.frames[tx.index]);$('txInfo').textContent=`${f.t==='D'?'Dane '+(f.i+1):'Korekcja '+f.t+' / grupa '+(f.i+1)} · ${fmt(tx.bytes.length)} · ${tx.hash.slice(0,12)}`}
+function pauseTx(){txRun=false;clearTimeout(txTimer);$('play').textContent='Start'}function stepTx(delta){if(!tx)return;let i=tx.index+delta;if(i>=tx.frames.length){i=0;tx.loops++}if(i<0)i=tx.frames.length-1;tx.index=i;drawTx()}
+function tickTx(){if(!txRun||!tx)return;const start=performance.now();try{stepTx(1);txTimer=setTimeout(tickTx,Math.max(20,1000/Number($('speed').value)-(performance.now()-start)))}catch(e){pauseTx();status('txStatus',fail(e),true)}}
+function startTx(){if(!tx)return;if(txRun){pauseTx();return}txRun=true;$('play').textContent='Pauza';txTimer=setTimeout(tickTx,1000/Number($('speed').value))}
+function clearVaultSource(){pendingVault=null;$('vaultSource').hidden=true}
+function clearTx(){pauseTx();txEpoch++;clearVaultSource();if(tx)tx.bytes.fill(0);tx=null;clear('text','file','txPass','txConfirm','packetIn');$('qr').hidden=true;$('qrEmpty').hidden=false;const c=$('qr').getContext('2d');c.clearRect(0,0,$('qr').width,$('qr').height);$('txFrame').textContent='—';$('txLoops').textContent='0';$('txEta').textContent='—';$('txProgress').value=0;$('txInfo').textContent='Wyrównaj ekran do kamery odbiornika.';status('txStatus','Wyczyszczono.');refreshButtons()}
+async function setTx(bytes,auto=true,epoch=++txEpoch){guard();if(bytes.length<1||bytes.length>MAX||![0,1,2].includes(bytes[0]))throw Error('Pakiet poza limitem lub nieznany format.');const hash=await digest(bytes);if(epoch!==txEpoch){bytes.fill(0);return}pauseTx();const size=Number($('chunk').value),frames=makeFrames(bytes,size,hash);if(tx&&tx.bytes!==bytes)tx.bytes.fill(0);tx={bytes,hash,frames,index:0,loops:0};drawTx();refreshButtons();status('txStatus',`${frames.length} klatek · ${bytes[0]===0?'JAWNE':bytes[0]===2?'PageCrypt':'AES-256-GCM'} · ${fmt(bytes.length)}`);if(auto)startTx()}
+$('file').addEventListener('change',clearVaultSource);$('text').addEventListener('input',clearVaultSource);$('mode').addEventListener('change',()=>{$('txPassBox').hidden=$('mode').value==='0';if($('txPassBox').hidden)clear('txPass','txConfirm')});$('speed').addEventListener('input',()=>{$('speedLabel').textContent=$('speed').value;if(tx)$('txEta').textContent=(tx.frames.length/Number($('speed').value)).toFixed(1)+' s'});
+bind('prepare','txStatus',async()=>{guard();const epoch=++txEpoch,mode=Number($('mode').value),p=mode?samePass('txPass','txConfirm'):'';const f=$('file').files[0],text=$('text').value,selected=pendingVault;if(!f&&!text&&!selected)throw Error('Podaj tekst lub plik.');if(selected&&!mode)throw Error('Rekord sejfu można nadać wyłącznie z szyfrowaniem.');status('txStatus','Przygotowuję pakiet…');let data,plain,r,vToken;try{if(selected){const {k,v,epoch}=getKey();vToken=epoch;const x=v.items.find(x=>x.id===selected);if(!x)throw Error('Brak rekordu sejfu.');r=await readRecord(k,x);data=r.data;ensureEpoch(vToken)}else data=f?await readFile(f):utf(text);if(data.length>MAX)throw Error('Za duże dane');plain=pack(r?.name||f?.name||'wiadomosc.txt',r?.type||f?.type||'text/plain',data,r?.kind||(f?'file':'text'));const b=await wrap(plain,mode,p);if(epoch!==txEpoch||selected&&vToken!==vepoch){b.fill(0);return}clear('text','file','txPass','txConfirm');clearVaultSource();await setTx(b,true,epoch)}finally{data?.fill(0);plain?.fill(0)}});
+bind('clearTx','txStatus',clearTx);bind('play','txStatus',startTx);bind('prev','txStatus',()=>{pauseTx();stepTx(-1)});bind('next','txStatus',()=>{pauseTx();stepTx(1)});bind('full','txStatus',async()=>{if(!document.fullscreenEnabled||!$('qr').requestFullscreen)throw Error('Pełny ekran niedostępny');if(document.fullscreenElement)await document.exitFullscreen();else await $('qr').requestFullscreen()});bind('frameCopy','txStatus',async()=>{if(!tx)throw Error('Brak klatki');await navigator.clipboard.writeText(tx.frames[tx.index]);status('txStatus','Skopiowano klatkę.')});bind('packetOut','txStatus',()=>{if(!tx)return;if(tx.bytes[0]===0&&!confirm('Pakiet jawny. Zapisać go bez hasła?'))return;saveFile(tx.bytes,'przesmyk-'+tx.hash.slice(0,12)+'.pq')});
+bind('packetIn','txStatus',async()=>{const f=$('packetIn').files[0];try{await setTx(await readFile(f))}finally{clear('packetIn')}},'change');
+function lockedHTML(bytes){const payload=b64(bytes);return `<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>QR Transfer / zamknięty pakiet</title><style>body{background:#101513;color:#e4eee6;font:16px system-ui;max-width:480px;margin:12vh auto;padding:18px}input,button{box-sizing:border-box;font:inherit;width:100%;padding:12px;margin:6px 0;background:#1a261e;color:#e4eee6;border:1px solid #718c77;border-radius:4px}button{cursor:pointer}output{display:block;overflow-wrap:anywhere}</style><h1>Zamknięty pakiet</h1><label for="p">Hasło transmisji</label><input id="p" type="password" autocomplete="off"><button id="open">Odszyfruj i pobierz</button><output id="o" aria-live="polite"></output><script>(${function standalone(payload){'use strict';const $=x=>document.getElementById(x),E=new TextEncoder(),D=new TextDecoder(),u=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));$('open').onclick=async()=>{const btn=$('open'),p=$('p').value;btn.disabled=true;$('p').value='';let raw,plain,decoded;try{if(!crypto?.subtle)throw Error('Otwórz przez HTTPS lub bezpośrednio w przeglądarce.');if(!p)throw Error('Podaj hasło.');raw=u(payload);const pc=raw[0]===2;if(!pc&&raw[0]!==1)throw Error('Nieznany format');const ns=pc?32:16,ni=pc?16:12,off=1+ns+ni,base=await crypto.subtle.importKey('raw',E.encode(p),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:raw.subarray(1,1+ns),iterations:pc?100000:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.subarray(1+ns,off),...(pc?{}:{additionalData:E.encode('Przesmyk/transport/1')})},key,raw.subarray(off)));decoded=pc?u(D.decode(plain)):plain;if(decoded.length<4)throw Error('Zły pakiet');const n=new DataView(decoded.buffer,decoded.byteOffset,decoded.byteLength).getUint32(0);if(n<2||n>2048||n+4>decoded.length)throw Error('Zły nagłówek');const h=JSON.parse(D.decode(decoded.subarray(4,n+4))),data=decoded.subarray(4+n);if(!h||typeof h.name!=='string'||h.size!==data.length)throw Error('Zły plik');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:'application/octet-stream'}));a.href=url;a.download=h.name.replace(/[\x00-\x1f\x7f/\\:*?"<>|]/g,'_').slice(0,180)||'plik.bin';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);$('o').textContent='Odszyfrowano. Plik pobrany.'}catch(e){$('o').textContent=e.name==='OperationError'?'Błędne hasło albo uszkodzone dane.':e.message}finally{plain?.fill(0);if(decoded!==plain)decoded?.fill(0);btn.disabled=false}};$('p').addEventListener('keydown',e=>{if(e.key==='Enter')$('open').click()})}.toString()})(${JSON.stringify(payload)});<\/script></html>`}
+bind('htmlOut','txStatus',()=>{if(!tx||tx.bytes[0]===0)throw Error('Wybierz szyfrowanie transmisji.');saveFile(lockedHTML(tx.bytes),'przesmyk-zamkniety.html','text/html;charset=utf-8');status('txStatus','Zapisano samodzielny HTML na hasło.')});
+let rx=null,rxBytes=null,result=null,rxEpoch=0,rxClosing=false,rxBad=0;
+function wipeResult(){if(result)result.data.fill(0);result=null;$('result').hidden=true;$('resultText').value='';$('resultName').textContent='—';$('resultInfo').textContent='';clear('rxPass')}
+function resetRx(){rxEpoch++;rxClosing=false;if(rx){for(const map of [rx.data,rx.p,rx.q])for(const x of map.values())x.fill(0)}if(rxBytes)rxBytes.fill(0);rx=null;rxBytes=null;rxBad=0;wipeResult();clear('manual','photos','rxPacket');$('rxOpen').hidden=true;renderRx();status('rxStatus','Czekam na pierwszą klatkę.');refreshButtons()}
+function renderRx(){const s=rx,n=s?.n||0,c=s?.data.size||0;$('rxCount').textContent=c+'/'+n;$('rxRecovered').textContent=s?.recovered||0;$('rxDup').textContent=s?.dups||0;$('rxProgress').max=n||1;$('rxProgress').value=c;$('rxInfo').textContent=s?`${s.hash.slice(0,16)} · ${fmt(s.len)} · ${Math.round(100*c/n)}% · obce sesje ${s.foreign}`:'Sesja zostanie rozpoznana automatycznie.';const miss=[];if(s&&c<n){let start=-1;for(let i=0;i<=n;i++){if(i<n&&!s.data.has(i)){if(start<0)start=i}else if(start>=0){miss.push(start===i-1?String(i):`${start+1}–${i}`);start=-1;if(miss.length>=100){miss.push('…');break}}}}$('missing').textContent=`Braki: ${miss.join(', ')||'—'}\nOdrzucone klatki: ${rxBad}\nKorekcja P: ${s?.p.size||0}, Q: ${s?.q.size||0}`}
+function showResult(r){wipeResult();result=r;$('result').hidden=false;$('rxOpen').hidden=true;$('resultName').textContent=r.name;$('resultInfo').textContent=`${fmt(r.data.length)} · ${r.kind==='vault'?'zaszyfrowany sejf':r.type}`;$('resultText').hidden=r.kind!=='text';$('copyRx').hidden=r.kind!=='text';$('restoreRx').hidden=r.kind!=='vault';if(r.kind==='text')$('resultText').value=str(r.data);status('rxStatus','Pakiet otwarty.');refreshButtons()}
+async function readyPacket(b,epoch){if(epoch!==rxEpoch){b.fill(0);return}if(!b.length||![0,1,2].includes(b[0])){b.fill(0);throw Error('Nieznany format pakietu')}if(rxBytes&&rxBytes!==b)rxBytes.fill(0);rxBytes=b;wipeResult();if(b[0]===0){const r=await unwrap(b,'');if(epoch!==rxEpoch){r.data.fill(0);return}showResult(r)}else{$('rxOpen').hidden=false;status('rxStatus',b[0]===2?'Pakiet PageCrypt kompletny. Podaj hasło.':'Pakiet AES-256-GCM kompletny. Podaj hasło.')}refreshButtons()}
+async function ingestFrame(line){if(rxClosing||rx?.done||rxBytes)return;let f;try{f=parseFrame(line)}catch(e){rxBad++;renderRx();status('rxStatus',fail(e),true);return}if(!rx)rx=newSession(f);const s=rx;const accepted=insert(s,f);renderRx();if(!accepted)return;status('rxStatus',`Odebrano ${s.data.size} z ${s.n} klatek danych.`);if(s.data.size!==s.n)return;rxClosing=true;const epoch=rxEpoch;let b;try{b=assemble(s);if(await digest(b)!==s.hash)throw Error('SHA-256 niezgodne — zresetuj odbiór i ponów transmisję.');if(epoch!==rxEpoch){b.fill(0);return}s.done=true;stopCam();await readyPacket(b,epoch)}catch(e){if(epoch===rxEpoch){s.done=true;status('rxStatus',fail(e),true)}if(b&&b!==rxBytes)b.fill(0)}finally{if(epoch===rxEpoch)rxClosing=false}}
+bind('ingest','rxStatus',async()=>{guard();const lines=$('manual').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length)throw Error('Wklej co najmniej jedną klatkę.');clear('manual');for(const line of lines)await ingestFrame(line)});
+bind('resetRx','rxStatus',resetRx);bind('rxPacket','rxStatus',async()=>{const f=$('rxPacket').files[0];if(!f)return;const b=await readFile(f);stopCam();resetRx();await readyPacket(b,rxEpoch)},'change');
+bind('decryptRx','rxStatus',async()=>{if(!rxBytes)throw Error('Brak pakietu');const epoch=rxEpoch,p=$('rxPass').value;clear('rxPass');const r=await unwrap(rxBytes,p);if(epoch!==rxEpoch){r.data.fill(0);return}showResult(r)});
+bind('downloadRx','rxStatus',()=>{if(!result)throw Error('Brak danych');saveFile(result.data,result.name,result.kind==='text'?'text/plain;charset=utf-8':'application/octet-stream')});bind('copyRx','rxStatus',async()=>{if(!result||result.kind!=='text')throw Error('Brak tekstu');await navigator.clipboard.writeText(str(result.data));status('rxStatus','Skopiowano tekst.')});
+let detector=null,detectorPromise=null,jsFrame=null,jsInit=null,jsPending=null,jsCounter=0,decoderChoice=false;
+async function nativeDetector(){if(detector)return detector;if(detectorPromise)return detectorPromise;detectorPromise=(async()=>{if(typeof globalThis.BarcodeDetector!=='function')return null;try{const formats=await BarcodeDetector.getSupportedFormats();if(!formats.includes('qr_code'))return null;return detector=new BarcodeDetector({formats:['qr_code']})}catch(e){return null}})();return detectorPromise}
+function destroyJS(){if(jsPending){clearTimeout(jsPending.timer);jsPending.reject(Error('Dekoder zamknięty.'));jsPending=null}if(jsFrame)jsFrame.remove();jsFrame=null;jsInit=null;decoderChoice=false}
+async function startJS(){if(jsInit)return jsInit;decoderChoice=true;jsInit=new Promise((resolve,reject)=>{let done=false;const frame=document.createElement('iframe');frame.hidden=true;frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('referrerpolicy','no-referrer');frame.title='Izolowany dekoder QR';const child=`<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js; connect-src 'none'; img-src 'none'; form-action 'none'; base-uri 'none'"><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" crossorigin="anonymous"><\/script><script>parent.postMessage({tag:'pq-ready',ok:typeof jsQR==='function'},'*');addEventListener('message',e=>{if(e.source!==parent||e.data?.tag!=='pq-scan')return;const m=e.data;try{const r=jsQR(new Uint8ClampedArray(m.p),m.w,m.h,{inversionAttempts:'dontInvert'});parent.postMessage({tag:'pq-answer',id:m.id,text:r?.data||''},'*')}catch(x){parent.postMessage({tag:'pq-answer',id:m.id,error:String(x.message)},'*')}});<\/script>`;frame.srcdoc=child;jsFrame=frame;const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',onready)};const finish=(ok)=>{if(done)return;done=true;cleanup();if(ok){$('decoder').textContent='jsQR aktywny';resolve(true)}else{destroyJS();reject(Error('Nie udało się załadować jsQR z CDN. Użyj natywnego czytnika lub wklej klatki.'))}};function onready(e){if(e.source===frame.contentWindow&&e.data?.tag==='pq-ready')finish(e.data.ok)}window.addEventListener('message',onready);const timer=setTimeout(()=>finish(false),12000);document.body.append(frame)});return jsInit}
+window.addEventListener('message',e=>{if(!jsFrame||e.source!==jsFrame.contentWindow||e.data?.tag!=='pq-answer'||!jsPending||e.data.id!==jsPending.id)return;const p=jsPending;jsPending=null;clearTimeout(p.timer);if(e.data.error)p.reject(Error(e.data.error));else p.resolve(typeof e.data.text==='string'?[e.data.text]:[])});
+async function decodeCanvas(c){if(!decoderChoice){const d=await nativeDetector();if(d){try{return (await d.detect(c)).map(x=>x.rawValue).filter(Boolean)}catch(e){if(!jsFrame)throw Error('Natywny czytnik odmówił odczytu. Włącz jsQR.')}}}if(!jsInit)throw Error('Brak natywnego dekodera. Włącz jsQR (CDN) lub wklej klatki.');await jsInit;if(jsPending)throw Error('Dekoder jest zajęty.');const {data,width,height}=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height);return new Promise((resolve,reject)=>{const id=++jsCounter,timer=setTimeout(()=>{if(jsPending?.id===id)jsPending=null;reject(Error('Przekroczono czas dekodowania.'))},6000);jsPending={id,timer,resolve,reject};try{jsFrame.contentWindow.postMessage({tag:'pq-scan',id,w:width,h:height,p:data.buffer},'*',[data.buffer])}catch(e){clearTimeout(timer);jsPending=null;reject(e)}})}
+bind('decoder','rxStatus',async()=>{if(jsFrame&&jsInit){await jsInit;status('rxStatus','jsQR aktywny.');return}if(!confirm('Pobrać jsQR 1.4.0 z CDN? Dekoder otrzyma obrazy QR w izolowanej ramce, bez dostępu do sejfu.'))return;await startJS();status('rxStatus','jsQR aktywny.')});
+const scanCanvas=document.createElement('canvas'),scanCtx=scanCanvas.getContext('2d',{willReadFrequently:true});let stream=null,camEpoch=0,camTimer=0;
+function stopCam(){camEpoch++;clearTimeout(camTimer);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').pause();$('video').srcObject=null;$('video').hidden=true;$('cameraEmpty').hidden=false;refreshButtons()}
+function toCanvas(source,w,h){const scale=Math.min(1,1280/Math.max(w,h));scanCanvas.width=Math.max(1,Math.round(w*scale));scanCanvas.height=Math.max(1,Math.round(h*scale));scanCtx.drawImage(source,0,0,scanCanvas.width,scanCanvas.height);return scanCanvas}
+async function camTick(epoch){if(epoch!==camEpoch||!stream)return;try{const v=$('video');if(v.readyState>=2&&v.videoWidth){const codes=await decodeCanvas(toCanvas(v,v.videoWidth,v.videoHeight));if(epoch!==camEpoch)return;for(const c of codes)if(c)await ingestFrame(c)}}catch(e){if(epoch===camEpoch){stopCam();status('rxStatus',fail(e),true)}return}if(epoch===camEpoch&&stream)camTimer=setTimeout(()=>camTick(epoch),90)}
+bind('camera','rxStatus',async()=>{guard();if(rxBytes||rx?.done)throw Error('Zresetuj odbiór przed kolejną transmisją.');if(!navigator.mediaDevices?.getUserMedia)throw Error('Kamera niedostępna. Użyj HTTPS lub localhost.');if(!decoderChoice&&!await nativeDetector()&&!jsInit)throw Error('Brak BarcodeDetector. Najpierw włącz jsQR (CDN).');if(jsInit)await jsInit;const epoch=++camEpoch;status('rxStatus','Oczekiwanie na zgodę na kamerę…');const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});if(epoch!==camEpoch||$('receive').hidden||document.hidden){s.getTracks().forEach(t=>t.stop());return}stream=s;$('video').srcObject=s;$('video').hidden=false;$('cameraEmpty').hidden=true;try{await $('video').play()}catch(e){stopCam();throw e}status('rxStatus','Skanuję klatki…');refreshButtons();camTick(epoch)});
+bind('stopCamera','rxStatus',()=>{stopCam();status('rxStatus','Kamera zatrzymana. Odebrane klatki zachowano w RAM.')});
+async function scanImage(f){if(f.size>20*1024*1024)throw Error('Zdjęcie przekracza 20 MiB.');let image,objectUrl;try{if(globalThis.createImageBitmap){image=await createImageBitmap(f)}else{objectUrl=URL.createObjectURL(f);image=new Image();image.src=objectUrl;await image.decode()}const w=image.width||image.naturalWidth,h=image.height||image.naturalHeight;const codes=await decodeCanvas(toCanvas(image,w,h));for(const c of codes)if(c)await ingestFrame(c);return codes.some(Boolean)}finally{image?.close?.();if(objectUrl)URL.revokeObjectURL(objectUrl)}}
+bind('photos','rxStatus',async()=>{guard();stopCam();const files=Array.from($('photos').files);clear('photos');if(!files.length)return;let read=0;for(const f of files){if(rxBytes||rx?.done)break;if(await scanImage(f))read++}if(!read&&!rxBytes)status('rxStatus','Nie wykryto kodu QR na zdjęciach.',true)},'change');
+let vault=null,vraw=null,vkey=null,vepoch=0,vbusy=false,importCandidate=null,idleTimer=0,storageProblem='';
+function validateVault(v){if(!v||v.v!==1||typeof v.salt!=='string'||un64(v.salt).length!==16||typeof v.check!=='string'||!Array.isArray(v.items)||v.items.length>2000)throw Error('Niepoprawny format sejfu');if(un64(v.check).length<28)throw Error('Uszkodzony manifest sejfu');const seen=new Set();for(const x of v.items){if(!x||! /^[a-f0-9]{32}$/.test(x.id)||seen.has(x.id)||typeof x.meta!=='string'||typeof x.body!=='string'||un64(x.meta).length<28||un64(x.body).length<28)throw Error('Niepoprawny rekord sejfu');seen.add(x.id)}return {v:1,salt:v.salt,check:v.check,items:v.items.map(x=>({id:x.id,meta:x.meta,body:x.body}))}}
+function readVault(){try{vraw=localStorage.getItem(SLOT);vault=vraw?validateVault(JSON.parse(vraw)):null;storageProblem=''}catch(e){vault=null;storageProblem='Nie można odczytać sejfu: '+fail(e)}updateVault()}
+const manifest=v=>utf(JSON.stringify({marker:'Przesmyk/Vault/1',ids:v.items.map(x=>x.id)})), metaAAD=id=>'Przesmyk/v1/meta/'+id, bodyAAD=id=>'Przesmyk/v1/body/'+id;
+async function checkVault(k,v){const b=await unseal(k,v.check,'Przesmyk/v1/manifest');try{if(!eq(b,manifest(v)))throw Error('Manifest sejfu niezgodny.')}finally{b.fill(0)}}
+async function makeVault(p){const salt=rnd(16),k=await derive(p,salt),v={v:1,salt:b64(salt),check:'',items:[]};v.check=await seal(k,manifest(v),'Przesmyk/v1/manifest');return {v,k}}
+function commitVault(v,epoch){if(epoch!==vepoch)throw Error('Sejf został zablokowany.');const serialized=JSON.stringify(v);if(serialized.length>VAULTMAX)throw Error('Limit sejfu: '+fmt(VAULTMAX)+' znaków danych zapisanych.');if(localStorage.getItem(SLOT)!==vraw)throw Error('Sejf zmieniono w innej karcie. Odśwież stronę.');try{localStorage.setItem(SLOT,serialized)}catch(e){if(e.name==='QuotaExceededError')throw Error('Brak miejsca w localStorage. Usuń pliki lub pobierz kopię.');throw e}vraw=serialized;vault=v;updateVault()}
+function updateVault(){const unlocked=!!vkey;$('locked').hidden=unlocked;$('unlocked').hidden=!unlocked;$('newVaultBox').hidden=!!vault;$('unlock').textContent=vault?'Odblokuj sejf':'Utwórz sejf';$('vaultSize').textContent=storageProblem||`${vraw?fmt(vraw.length):'0 B'} zaszyfrowanych znaków · ${vault?.items.length||0} rekordów · ${unlocked?'otwarty':'zamknięty'}`;if(!unlocked)$('vaultList').replaceChildren();refreshButtons()}
+function armIdle(){clearTimeout(idleTimer);if(vkey)idleTimer=setTimeout(()=>lockVault('Sejf zablokowany po 5 min bezczynności.'),300000)}
+function lockVault(reason='Sejf zablokowany.'){vepoch++;vkey=null;if(pendingVault){clearVaultSource();txEpoch++;clear('txPass','txConfirm');status('txStatus','Wybór rekordu anulowany: sejf zablokowany.');}clearTimeout(idleTimer);clear('vaultPass','vaultConfirm','vaultFiles','note','newPass','newConfirm');$('changeBox').hidden=true;$('vaultList').replaceChildren();updateVault();status('vaultStatus',reason)}
+function getKey(){if(!vkey||!vault)throw Error('Najpierw odblokuj sejf.');armIdle();return {k:vkey,v:vault,epoch:vepoch}}
+function ensureEpoch(epoch){if(epoch!==vepoch||!vkey)throw Error('Sejf został zablokowany.');}
+async function metadata(k,x){const b=await unseal(k,x.meta,metaAAD(x.id));try{const m=JSON.parse(str(b));if(!m||typeof m.name!=='string'||typeof m.type!=='string'||!Number.isSafeInteger(m.size)||m.size<0||m.size>MAX||!['file','text','vault'].includes(m.kind))throw Error('Niepoprawne metadane');return m}finally{b.fill(0)}}
+async function record(k,r){const id=hex(rnd(16)),m=utf(JSON.stringify({name:safeName(r.name),type:String(r.type||'application/octet-stream').slice(0,120),size:r.data.length,kind:r.kind||'file'}));try{return {id,meta:await seal(k,m,metaAAD(id)),body:await seal(k,r.data,bodyAAD(id))}}finally{m.fill(0)}}
+async function readRecord(k,x){const m=await metadata(k,x),data=await unseal(k,x.body,bodyAAD(x.id));if(data.length!==m.size){data.fill(0);throw Error('Rozmiar pliku niezgodny')}return {...m,data}}
+async function writeRecords(records){const {k,v,epoch}=getKey(),items=v.items.concat(records);if(items.length>2000)throw Error('Za dużo rekordów.');const next={...v,items};next.check=await seal(k,manifest(next),'Przesmyk/v1/manifest');ensureEpoch(epoch);commitVault(next,epoch);await renderVault();}
+async function withVault(fn){if(vbusy)throw Error('Inna operacja sejfu trwa.');vbusy=true;refreshButtons();try{return await fn()}finally{vbusy=false;refreshButtons()}}
+async function renderVault(){if(!vkey||!vault)return;const {k,v,epoch}=getKey(),frag=document.createDocumentFragment();for(const x of v.items){const m=await metadata(k,x);ensureEpoch(epoch);const row=document.createElement('div');row.className='file';const name=document.createElement('strong');name.textContent=m.name;const info=document.createElement('div');info.className='muted';info.textContent=fmt(m.size)+' · '+m.type;const controls=document.createElement('div');controls.className='row';function add(label,fn,cls=''){const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=async()=>{b.disabled=true;try{await withVault(fn)}catch(e){status('vaultStatus',fail(e),true)}finally{b.disabled=false}};controls.append(b)}add('Pobierz',async()=>{const {k,epoch}=getKey();const r=await readRecord(k,x);try{ensureEpoch(epoch);saveFile(r.data,r.name,r.kind==='text'?'text/plain;charset=utf-8':'application/octet-stream')}finally{r.data.fill(0)}});add('Nadaj QR',async()=>{getKey();tab('send');clearTx();pendingVault=x.id;$('vaultSource').hidden=false;$('mode').value='1';$('txPassBox').hidden=false;status('txStatus','Wybrano zaszyfrowany rekord. Ustal hasło transmisji i przygotuj QR.');$('txPass').focus()});add('Usuń',async()=>{if(!confirm('Usunąć ten zaszyfrowany rekord?'))return;const {k,v,epoch}=getKey(),next={...v,items:v.items.filter(y=>y.id!==x.id)};next.check=await seal(k,manifest(next),'Przesmyk/v1/manifest');ensureEpoch(epoch);commitVault(next,epoch);await renderVault();status('vaultStatus','Usunięto rekord.')},'danger');row.append(name,info,controls);frag.append(row)}ensureEpoch(epoch);$('vaultList').replaceChildren(frag);if(!v.items.length)$('vaultList').textContent='Sejf jest pusty.'}
+bind('unlock','vaultStatus',()=>withVault(async()=>{guard();if(storageProblem)throw Error(storageProblem);const epoch=++vepoch,p=vault?$('vaultPass').value:samePass('vaultPass','vaultConfirm');if(!p)throw Error('Podaj hasło sejfu.');clear('vaultPass','vaultConfirm');status('vaultStatus','Wyprowadzam klucz…');if(vault){const v=vault,k=await derive(p,un64(v.salt));await checkVault(k,v);if(epoch!==vepoch||document.hidden)throw Error('Sejf został zablokowany.');vkey=k}else{const {v,k}=await makeVault(p);if(epoch!==vepoch||document.hidden)throw Error('Sejf został zablokowany.');commitVault(v,epoch);vkey=k}updateVault();armIdle();try{await renderVault()}catch(e){lockVault();throw e}status('vaultStatus','Sejf odblokowany.')}));
+bind('lock','vaultStatus',()=>lockVault());bind('addFiles','vaultStatus',()=>withVault(async()=>{const {k,epoch}=getKey(),files=Array.from($('vaultFiles').files);clear('vaultFiles');if(!files.length)throw Error('Wybierz pliki.');if(files.reduce((a,f)=>a+f.size,0)>VAULTMAX)throw Error('Pliki przekraczają pojemność sejfu.');const recs=[];for(const f of files){ensureEpoch(epoch);const data=await readFile(f,VAULTMAX);try{recs.push(await record(k,{name:f.name,type:f.type,kind:'file',data}))}finally{data.fill(0)}}ensureEpoch(epoch);await writeRecords(recs);status('vaultStatus',`Zaszyfrowano ${recs.length} plików.`)}));
+bind('addNote','vaultStatus',()=>withVault(async()=>{const {k,epoch}=getKey(),text=$('note').value;if(!text)throw Error('Wpisz notatkę.');const data=utf(text);clear('note');try{const r=await record(k,{name:'notatka-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt',type:'text/plain',kind:'text',data});ensureEpoch(epoch);await writeRecords([r]);status('vaultStatus','Zaszyfrowano notatkę.')}finally{data.fill(0)}}));
+bind('saveRx','rxStatus',()=>withVault(async()=>{if(!result)throw Error('Brak odebranych danych.');if(!vkey){tab('vault');status('vaultStatus','Odblokuj sejf, po czym wróć do odebranego pakietu.');return}const {k,epoch}=getKey(),r=await record(k,result);ensureEpoch(epoch);await writeRecords([r]);status('rxStatus','Odebrane dane zapisano w sejfie.')}));
+bind('changePass','vaultStatus',()=>{$('changeBox').hidden=!$('changeBox').hidden;if(!$('changeBox').hidden)$('newPass').focus()});bind('cancelPass','vaultStatus',()=>{clear('newPass','newConfirm');$('changeBox').hidden=true});bind('applyPass','vaultStatus',()=>withVault(async()=>{const {k,v,epoch}=getKey(),p=samePass('newPass','newConfirm');clear('newPass','newConfirm');status('vaultStatus','Szyfruję ponownie…');const next=await makeVault(p);for(const x of v.items){ensureEpoch(epoch);const r=await readRecord(k,x);try{next.v.items.push(await record(next.k,r))}finally{r.data.fill(0)}}next.v.check=await seal(next.k,manifest(next.v),'Przesmyk/v1/manifest');ensureEpoch(epoch);commitVault(next.v,epoch);vkey=next.k;$('changeBox').hidden=true;await renderVault();status('vaultStatus','Hasło zmienione. Stare kopie nadal wymagają starego hasła.')}));
+bind('exportVault','vaultStatus',()=>{if(!vraw||!vault)throw Error('Brak sejfu.');saveFile(JSON.stringify(vault),'przesmyk-sejf.pv','application/json');status('vaultStatus','Zapisano zaszyfrowaną kopię.')});
+bind('sendVault','vaultStatus',async()=>{if(!vault||!vraw)throw Error('Brak sejfu.');const p=pack('przesmyk-sejf.pv','application/json',utf(JSON.stringify(vault)),'vault');tab('send');clearTx();try{await setTx(await wrap(p,0,''));status('txStatus','Kopia sejfu już zaszyfrowana. QR przenosi zaszyfrowane rekordy i jawny nagłówek kopii.')}finally{p.fill(0)}});
+function queueImport(data){if(data.length>VAULTMAX)throw Error('Kopia przekracza limit sejfu.');const v=validateVault(JSON.parse(str(data)));importCandidate=v;$('importBox').hidden=false;tab('vault');$('importPass').focus();status('vaultStatus','Podaj hasło importowanej kopii.')}
+bind('importVault','vaultStatus',async()=>{const f=$('importVault').files[0];clear('importVault');if(!f)return;const b=await readFile(f,VAULTMAX);try{queueImport(b)}finally{b.fill(0)}},'change');bind('restoreRx','rxStatus',()=>{if(!result||result.kind!=='vault')throw Error('Brak kopii sejfu');queueImport(result.data)});bind('cancelImport','vaultStatus',()=>{importCandidate=null;clear('importPass');$('importBox').hidden=true});
+bind('applyImport','vaultStatus',()=>withVault(async()=>{if(!importCandidate)throw Error('Brak kopii');if(storageProblem&&vraw===null)throw Error(storageProblem);const v=importCandidate,epoch=vepoch,p=$('importPass').value;clear('importPass');if(!p)throw Error('Podaj hasło kopii.');status('vaultStatus','Sprawdzam manifest i każdy rekord…');const k=await derive(p,un64(v.salt));await checkVault(k,v);for(const x of v.items){if(epoch!==vepoch||importCandidate!==v)throw Error('Import anulowany.');const r=await readRecord(k,x);r.data.fill(0)}if(epoch!==vepoch||importCandidate!==v||document.hidden)throw Error('Import anulowany.');if(vraw&&!confirm('Zastąpić aktualny sejf? Najpierw zapisz kopię, jeśli jej potrzebujesz.'))return;commitVault(v,epoch);vkey=k;importCandidate=null;$('importBox').hidden=true;updateVault();await renderVault();armIdle();status('vaultStatus','Przywrócono i odblokowano sejf.')}));
+bind('deleteVault','vaultStatus',()=>withVault(async()=>{if(!vraw)throw Error('Brak sejfu.');if(!vkey)throw Error('Odblokuj sejf przed usunięciem.');if(!confirm('Trwale usunąć wszystkie rekordy sejfu z tej przeglądarki?'))return;if(localStorage.getItem(SLOT)!==vraw)throw Error('Sejf zmieniono w innej karcie.');localStorage.removeItem(SLOT);vraw=null;vault=null;lockVault('Usunięto sejf z localStorage.')}));
+window.addEventListener('storage',e=>{if(e.key===SLOT||e.key===null){lockVault('Sejf zmieniony w innej karcie.');readVault()}});for(const name of ['pointerdown','keydown','input'])document.addEventListener(name,()=>{if(vkey)armIdle()},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopCam();pauseTx();if(vkey||vbusy)lockVault('Sejf zablokowany po ukryciu karty.');if(result){wipeResult();if(rxBytes&&rxBytes[0]!==0)$('rxOpen').hidden=false;else if(rxBytes)resetRx();}if($('file').files.length||$('text').value)clear('file','text');clear('txPass','txConfirm','rxPass','vaultPass','vaultConfirm','importPass');}});window.addEventListener('pagehide',()=>{stopCam();pauseTx();lockVault();destroyJS()});
+function refreshButtons(){if(typeof vkey==='undefined')return;for(const id of ['play','prev','next','full','frameCopy','packetOut'])$(id).disabled=!tx||busy.has(id);$('htmlOut').disabled=!tx||tx.bytes[0]===0||busy.has('htmlOut');$('camera').disabled=!!stream||!!rxBytes||!!rx?.done||busy.has('camera');$('stopCamera').disabled=!stream&&!busy.has('camera');$('exportVault').disabled=!vault||busy.has('exportVault');$('sendVault').disabled=!vault||busy.has('sendVault');$('deleteVault').disabled=!vkey||vbusy||busy.has('deleteVault');for(const id of ['addFiles','addNote','applyPass','unlock','applyImport'])$(id).disabled=vbusy||busy.has(id)||(id==='unlock'&&!!storageProblem);$('saveRx').disabled=!result||vbusy||busy.has('saveRx');$('downloadRx').disabled=!result||busy.has('downloadRx')}
+async function tests(){const out=$('testLog'),results=[];out.textContent='[~] Testowanie…';async function run(name,expected,fn){try{const measured=await fn();results.push({name,status:measured===expected?'[x]':'[!]',measured,expected,message:measured===expected?'OK':'Niezgodność'})}catch(e){results.push({name,status:'[!]',measured:fail(e),expected,message:'Wyjątek'})}out.textContent=results.map(x=>`${x.status} ${x.name} | ${x.message}\n    pomiar: ${x.measured}; cel: ${x.expected}`).join('\n')}
+await run('CRC32','cbf43926',()=>crc(utf('123456789')));await run('FEC: 2 brakujące klatki / każda grupa',true,async()=>{const b=rnd(2100),hash=await digest(b),f=makeFrames(b,120,hash).map(parseFrame),s=newSession(f[0]);for(const x of f.slice().reverse())if(x.t!=='D'||![1,4].includes(x.i%G))insert(s,x);return eq(assemble(s),b)&&s.recovered>0});await run('FEC: jedna utracona klatka, tylko Q',true,async()=>{const b=rnd(1250),f=makeFrames(b,120,await digest(b)).map(parseFrame),s=newSession(f[0]);for(const x of f)if(x.t!=='P'&&(x.t!=='D'||x.i%G!==2))insert(s,x);return eq(assemble(s),b)});await run('CRC odrzuca modyfikację',true,async()=>{const b=rnd(30),f=makeFrames(b,120,await digest(b))[0];try{parseFrame(f.slice(0,-4)+'AAAA');return false}catch(e){return true}});await run('QR render i poziom Q',true,()=>{const c=document.createElement('canvas');drawQR('PQ1|test',c);const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return c.width>0&&d[0]===255&&d.some((v,i)=>i%4===0&&v===0)});await run('AES-GCM / błędne hasło',true,async()=>{const b=pack('ą.txt','text/plain',utf('żółć'),'text'),w=await wrap(b,1,'test-haslo-123');const r=await unwrap(w,'test-haslo-123');let rejects=false;try{await unwrap(w,'zle-haslo-123')}catch(e){rejects=true}return str(r.data)==='żółć'&&rejects});await run('PageCrypt payload',true,async()=>{const b=pack('p.txt','text/plain',utf('próba'),'text'),w=await wrap(b,2,'test-haslo-123');return str((await unwrap(w,'test-haslo-123')).data)==='próba'});await run('Sejf / szyfrowane metadane i treść',true,async()=>{const {v,k}=await makeVault('test-haslo-123'),x=await record(k,{name:'sekret.txt',type:'text/plain',kind:'text',data:utf('tajna-wartosc')});v.items.push(x);v.check=await seal(k,manifest(v),'Przesmyk/v1/manifest');await checkVault(k,v);const raw=JSON.stringify(v),r=await readRecord(k,x);return !raw.includes('sekret.txt')&&!raw.includes('tajna-wartosc')&&str(r.data)==='tajna-wartosc'});await run('Kontrolki / szerokość',true,()=>['prepare','camera','unlock','decryptRx','saveRx','exportVault'].every(id=>$(id) instanceof HTMLButtonElement)&&document.documentElement.scrollWidth<=window.innerWidth+1);return results}
+bind('runTests','testLog',tests);$('env').textContent=globalThis.crypto?.subtle?'WEB CRYPTO':'BRAK CRYPTO';readVault();renderRx();refreshButtons();if(globalThis.crypto?.subtle)setTimeout(()=>{if(!busy.has('runTests'))$('runTests').click()},300);
+})();
+</script></body></html>
