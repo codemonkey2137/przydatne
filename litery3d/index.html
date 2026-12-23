@@ -63,8 +63,9 @@
 <button id="testBtn" type="button">Uruchom autotesty</button><div id="testResults" class="tests" aria-live="polite">[ ] Testy oczekują.</div>
 </div></details>
 <details class="group" open id="flightSection"><summary>05 · Szalone loty kamery i GIF</summary><div class="group-body">
-<div class="field"><label for="flightMode">Tor kamery · płynna pętla</label><select id="flightMode"><option value="orbit">Orbita 360° · pełny obrót</option><option value="figure8">Ósemka · boczne przeloty</option><option value="barrel">Beczka · obrót i przechyły</option><option value="helix">Korkociąg · podwójny oblot</option><option value="swoop">Nurkowanie · blisko i daleko</option><option value="chaos">Obłęd · dzikie spirale</option><option value="turntable">Obrót samego napisu 360°</option><option value="through">Tunel · przez otwór O, A, R…</option><option value="slalom">Slalom · przez kolejne otwory (osobny tryb)</option><option value="glide" selected>SLALOM Z BOKU · każda litera, hamowanie, finał</option></select></div>
+<div class="field"><label for="flightMode">Tor kamery · płynna pętla</label><select id="flightMode"><option value="orbit">Orbita 360° · pełny obrót</option><option value="figure8">Ósemka · boczne przeloty</option><option value="barrel">Beczka · obrót i przechyły</option><option value="helix">Korkociąg · podwójny oblot</option><option value="swoop">Nurkowanie · blisko i daleko</option><option value="chaos">Obłęd · dzikie spirale</option><option value="turntable">Obrót samego napisu 360°</option><option value="through">Tunel · przez otwór O, A, R…</option><option value="slalom">Slalom · przez kolejne otwory (osobny tryb)</option><option value="glide" selected>LOT MUCHY · F / nad L / przez O, R, A / szczeliny</option></select></div>
 <div class="field"><label for="holeTarget">Wybór dziury w literze (tryb Tunel)</label><select id="holeTarget"><option value="auto">Automatycznie · największy dostępny otwór</option></select><p id="holeStatus" class="help" aria-live="polite">Sprawdzanie rzeczywistych otworów liter…</p></div>
+<p id="flyRoute" class="help" aria-live="polite">Trasa muchy zostanie ułożona według wolnych przestrzeni w literach.</p>
 <div class="field"><div class="inline"><label for="flightPower">Intensywność lotu</label><output id="flightPowerOut">100%</output></div><input id="flightPower" type="range" min="25" max="200" step="5" value="100"></div>
 <div class="duo"><div class="field"><div class="inline"><label for="flightDuration">Długość pętli</label><output id="flightDurationOut">9 s</output></div><input id="flightDuration" type="range" min="2" max="10" step="0.5" value="9"></div><div class="field"><label for="flightDirection">Kierunek</label><select id="flightDirection"><option value="forward">Naprzód</option><option value="reverse">Wstecz</option></select></div></div>
 <div class="field"><div class="inline"><label for="flightScrub">Przebieg lotu</label><output id="flightTime" class="flight-state">0.00 s</output></div><input id="flightScrub" type="range" min="0" max="1000" step="1" value="0" aria-label="Przewiń animację lotu kamery"></div>
@@ -72,7 +73,7 @@
 <div class="duo"><div class="field"><label for="gifSize">Rozdzielczość GIF</label><select id="gifSize"><option value="320x180">320 × 180 · lekki</option><option value="480x270" selected>480 × 270 · standard</option><option value="640x360">640 × 360 · duży</option><option value="384x384">384 × 384 · kwadrat</option><option value="512x512">512 × 512 · duży kwadrat</option></select></div><div class="field"><label for="gifFPS">Klatki na sekundę</label><select id="gifFPS"><option value="8">8 · mały plik</option><option value="12" selected>12 · płynnie</option><option value="16">16 · płynniej</option><option value="20">20 · bardzo płynnie</option></select></div></div>
 <div class="checks"><input id="gifAlpha" type="checkbox" checked><label for="gifAlpha">Przezroczysty GIF · tylko litery (alfa 1-bit)</label></div>
 <div class="checks"><input id="flightGround" type="checkbox"><label for="flightGround">Pokazuj cień pod napisem podczas lotu</label></div>
-<p class="help">Domyślnie GIF jest przezroczysty, bez podłoża i bez linii horyzontu. Podczas lotu podgląd pokazuje szachownicę przez kanał alfa. W scenie statycznej pozostaje tylko cień, bez widocznej płaszczyzny podłoża. Tunel i slalom przez otwory wykorzystują prawdziwe obrysy. Nowy „Slalom z boku” mija KAŻDĄ literę naprzemiennie z przodu i tyłu, zwalnia w szczelinach i na końcu pokazuje całe słowo. W GIF alfa jest 1-bitowa. Maksymalnie 200 klatek.</p>
+<p class="help">Domyślnie GIF jest przezroczysty, bez podłoża i bez linii horyzontu. Podczas lotu podgląd pokazuje szachownicę przez kanał alfa. W scenie statycznej pozostaje tylko cień, bez widocznej płaszczyzny podłoża. Tunel i slalom przez otwory wykorzystują prawdziwe obrysy. Lot muchy zaczyna od pełnego widoku frontu. Potem płynnie skręca wokół kolejnych liter, przelatuje przez prawdziwe otwory O, R i A, nad pełnymi glifami oraz między kropką a trzonem małego „i”. Hamuje przed ciasnym przejściem, ale nie zatrzymuje się co chwilę. Kończy pełnym widokiem słowa. Tryb GIF pozostaje zapętlony. W GIF alfa jest 1-bitowa. Maksymalnie 200 klatek.</p>
 <button type="button" id="gifBtn" class="primary">↻ Wygeneruj zapętlony GIF</button>
 <div id="gifProgressWrap" class="render-progress" hidden><div class="inline"><strong style="font-size:12px">Kodowanie animacji</strong><output id="gifProgressText" class="flight-state">0%</output></div><progress id="gifProgress" max="100" value="0">0%</progress><button id="gifCancelBtn" type="button">Anuluj generowanie</button></div>
 <div id="gifResult" class="gif-result" hidden><img id="gifPreview" alt="Podgląd wygenerowanego zapętlonego GIF-a" width="480" height="270" loading="lazy"><a id="gifReDownload" href="#" download="litery.gif">Pobierz GIF ponownie</a></div>
@@ -296,93 +297,150 @@ function collectGlideLetters(){
    minX,maxX,minY,maxY,cx:(minX+maxX)*.5,cy:(minY+maxY)*.5};
  }).sort((a,b)=>a.row-b.row||a.column-b.column);
 }
-function collectGlideOpenings(letterSize,letters=collectGlideLetters()){
- const gaps=[],clearance=Math.max(.012,letterSize*.023);
- for(let i=0;i<letters.length-1;i++){
-  const a=letters[i],b=letters[i+1];
-  if(a.row!==b.row)continue;
-  const gapWidth=b.minX-a.maxX;
-  const yLow=Math.max(a.minY,b.minY),yHigh=Math.min(a.maxY,b.maxY);
-  const free=gapWidth>clearance&&yHigh-yLow>letterSize*.14;
-  const y=free?Math.max(yLow+letterSize*.07,Math.min(yHigh-letterSize*.07,(a.cy+b.cy)*.5)):
-    Math.max(a.maxY,b.maxY)+Math.max(letterSize*.24,.18);
-  gaps.push({a,b,x:free?(a.maxX+b.minX)*.5:(a.cx+b.cx)*.5,y,kind:free?'gap':'overhead',clearance:gapWidth,index:i});
+function dotStemOpening(letter,letterSize){
+ // Oddzielne kontury w glifach i/j oraz diakrytykach: rzeczywisty wolny pas między nimi.
+ const boxes=(letter.mesh.userData.localComponents||[]).map(b=>({minX:letter.mesh.position.x+b.minX,maxX:letter.mesh.position.x+b.maxX,minY:letter.mesh.position.y+b.minY,maxY:letter.mesh.position.y+b.maxY})).sort((a,b)=>a.minY-b.minY);
+ if(boxes.length<2)return null;
+ const margin=stateForApertureBevel()+Math.max(.007,letterSize*.012);
+ let result=null;
+ for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+  const low=boxes[i],top=boxes[j],gap=top.minY-low.maxY;
+  const left=Math.max(low.minX,top.minX),right=Math.min(low.maxX,top.maxX),overlap=right-left;
+  if(gap<=2*margin+letterSize*.035||overlap<=2*margin+letterSize*.035)continue;
+  const radius=Math.min(gap,overlap)*.5-margin;
+  if(radius>letterSize*.028 && (!result||radius>result.radius))result={kind:'dot',x:(left+right)*.5,y:(low.maxY+top.minY)*.5,radius,tag:letter.char+' · kropka/trzon'};
  }
- return gaps;
+ return result;
+}
+function collectGlideOpenings(letterSize,letters=collectGlideLetters()){
+ const holesByMesh=new Map();
+ for(const a of apertures){if(!holesByMesh.has(a.mesh))holesByMesh.set(a.mesh,[]);holesByMesh.get(a.mesh).push(a);}
+ return letters.map(letter=>{
+  const candidates=(holesByMesh.get(letter.mesh)||[]).filter(h=>h.radius>letterSize*.036).sort((a,b)=>b.radius-a.radius);
+  if(candidates.length){const h=candidates[0];return {kind:'hole',x:h.x,y:h.y,radius:h.radius,tag:letter.char+' · otwór',letter};}
+  const gap=dotStemOpening(letter,letterSize);if(gap)return {...gap,letter};
+  const margin=Math.max(letterSize*.16,.12)+stateForApertureBevel();
+  return {kind:'over',x:letter.cx,y:letter.maxY+margin,radius:margin,tag:letter.char+' · ponad bryłą',letter};
+ });
 }
 let glideCache=null,glideRevision=0;
 function createGlideFlightPath(aspect,power){
- // Jeden plan na cały model, bez przeliczania brył w każdej klatce animacji.
+ // Jedna gładka trajektoria przestrzenna. Cache usuwa koszt generacji przy każdej klatce.
  const key=`${glideRevision}|${Number(aspect).toFixed(4)}|${Number(power).toFixed(3)}`;
  if(glideCache?.key===key)return glideCache.path;
  const letters=collectGlideLetters();if(!letters.length)return null;
- const s=stateForScene(),box=getFocusBox(),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
- const strength=clamp(power,.25,2,1),letterSize=s.letterSize;
- const gaps=collectGlideOpenings(letterSize,letters);
- const gapFor=new Map(gaps.map(g=>[g.index,g]));
- const halfDepth=Math.max(Math.abs(box.max.z),Math.abs(box.min.z));
- const safeZ=halfDepth+Math.max(letterSize*(.22+.12*strength),.28);
- const sideOffset=Math.max(letterSize*.72,size.x*.045);
- const base=baseFlightDistance(aspect,box);
- const revealPosition=new THREE.Vector3(center.x,center.y+size.y*.055,center.z+base*1.04);
+ const box=getFocusBox(),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ const letterSize=stateForScene().letterSize,strength=clamp(power,.25,2,1),openings=collectGlideOpenings(letterSize,letters);
+ const halfDepth=Math.max(Math.abs(box.min.z),Math.abs(box.max.z));
+ const clearance=Math.max(letterSize*.17,.18)+stateForApertureBevel();
+ const safeZ=halfDepth+clearance,faceZ=halfDepth+Math.max(letterSize*.055,.09);
+ const revealDistance=baseFlightDistance(aspect,box)*1.12;
+ const revealPosition=new THREE.Vector3(center.x,center.y+size.y*.045,center.z+revealDistance);
  const revealTarget=center.clone();
- const first=letters[0],last=letters[letters.length-1];
- const stages=[];let current=revealPosition.clone(),side=1;
- const push=(p,group,kind,tag='')=>{
-  const distance=current.distanceTo(p);if(distance<1e-7)return;
-  const factors={fly:0.72,side:1.0,pass:.63,brake:1.52,cross:2.16,row:.90,escape:.69,frame:1.0};
-  const weight=Math.max(.035,distance)*(factors[kind]||1);
-  stages.push({a:current.clone(),b:p.clone(),group,kind,tag,distance,weight,t0:0,t1:0});current=p.clone();
- };
- // Od pełnego kadru na lewą stronę, z daleka przed napisem — nie przez bryły.
- push(new THREE.Vector3(first.minX-sideOffset,center.y+size.y*.06,center.z+base*.87),'entry','fly');
- push(new THREE.Vector3(first.minX-sideOffset,first.cy+letterSize*.06,safeZ*1.32),'entry','side');
+ const knots=[],anchors=[];let side=1;
+ function put(x,y,z,kind='',char='',radius=0){
+  const p=new THREE.Vector3(x,y,z),prev=knots[knots.length-1];
+  if(prev&&prev.distanceToSquared(p)<1e-10)return;
+  knots.push(p);
+  if(kind)anchors.push({index:knots.length-1,kind,char,radius,x,y,z});
+ }
+ put(revealPosition.x,revealPosition.y,revealPosition.z,'frame');
+ const first=letters[0];
+ put(first.minX-letterSize*.85,center.y+size.y*.16,center.z+revealDistance*.69,'entry');
+ put(first.minX-letterSize*.44,first.maxY+letterSize*.22,side*safeZ*1.65);
  for(let i=0;i<letters.length;i++){
-  const l=letters[i];
-  if(i && l.row!==letters[i-1].row){
-   const prev=letters[i-1],outerX=prev.maxX+sideOffset;
-   push(new THREE.Vector3(outerX,prev.cy,side*safeZ),'slalom','row');
-   push(new THREE.Vector3(outerX,Math.max(prev.maxY,l.maxY)+letterSize*.42,side*safeZ),'slalom','row');
-   push(new THREE.Vector3(l.minX-sideOffset,Math.max(prev.maxY,l.maxY)+letterSize*.42,side*safeZ),'slalom','row');
-   push(new THREE.Vector3(l.minX-sideOffset,l.cy,side*safeZ),'slalom','row');
+  const l=letters[i],o=openings[i],last=letters[i-1];
+  if(last&&l.row!==last.row){
+   // Między wierszami oblot z zewnątrz, a nie teleport przez litery.
+   const outerX=last.maxX+letterSize*.62,highY=Math.max(last.maxY,l.maxY)+letterSize*.64;
+   put(outerX,highY,side*safeZ*1.7,'row');
+   put(l.minX-letterSize*.62,highY,side*safeZ*1.7);
   }
-  // Każda litera zostaje minięta osobno. Położenie ±Z oznacza jej przód lub tył.
-  push(new THREE.Vector3(l.cx,l.cy,side*safeZ),'slalom','pass',l.char);
-  const gap=gapFor.get(i);
-  if(gap){
-   // Hamowanie, następnie zmiana strony dokładnie w wolnym prześwicie.
-   // Jeżeli obrysy się dotykają, bezpieczny przeskok następuje NAD literami.
-   push(new THREE.Vector3(gap.x,gap.y,side*safeZ),'slalom','brake',l.char+'|'+gap.b.char);
-   push(new THREE.Vector3(gap.x,gap.y,-side*safeZ),'slalom','cross',gap.kind);
+  if(i && last?.row===l.row){
+   const gap=l.minX-last.maxX;
+   if(gap>letterSize*.085){
+    const gx=(l.minX+last.maxX)*.5;
+    put(gx,Math.max(Math.min(o.y,last.maxY+letterSize*.14),l.minY-letterSize*.06),side*safeZ*1.31,'between');
+   }
+  }
+  if(o.kind==='hole'||o.kind==='dot'){
+   // Strefa otworu ma kilka współliniowych punktów: kamera przecina Z=0 dokładnie w wolnym świetle.
+   const nudge=Math.min(letterSize*.16,(l.maxX-l.minX)*.21);
+   put(o.x-nudge,o.y,side*safeZ*1.42,'approach');
+   put(o.x,o.y,side*safeZ);
+   put(o.x,o.y,side*faceZ);
+   put(o.x,o.y,0,o.kind,l.char,o.radius);
+   put(o.x,o.y,-side*faceZ);
+   put(o.x,o.y,-side*safeZ);
+   put(o.x+nudge,o.y,-side*safeZ*1.43,'depart');
+   side=-side;
+  }else{
+   // Pełna litera (np. F, L, N): ślizg NAD obrysem, potem miękki przechył na drugi bok.
+   const h=o.y,above=Math.max(letterSize*.10,stateForApertureBevel()+.06);
+   put(l.minX-letterSize*.14,h+above*.14,side*safeZ*1.22,'approach');
+   put(l.cx,h+above*.14,side*safeZ*.87,'over',l.char);
+   put(l.cx+Math.min(letterSize*.28,(l.maxX-l.cx)*.66),h+above*.13,-side*safeZ*.82);
+   put(l.maxX+letterSize*.13,h+above*.18,-side*safeZ*1.26,'depart');
    side=-side;
   }
  }
- // Ostatnia litera: odejście prawym bokiem, cofnięcie, całościowy widok słowa.
- const outerX=last.maxX+sideOffset;
- push(new THREE.Vector3(outerX,last.cy+letterSize*.04,side*safeZ*1.23),'exit','escape');
- push(new THREE.Vector3(outerX,center.y+size.y*.07,center.z+base*.88),'exit','fly');
- push(revealPosition.clone(),'exit','frame');
- const windows={entry:[.015,.145],slalom:[.145,.815],exit:[.815,.975]};
- for(const [group,[begin,finish]] of Object.entries(windows)){
-  const members=stages.filter(seg=>seg.group===group),total=members.reduce((v,seg)=>v+seg.weight,0);
-  let elapsed=0;
-  for(const seg of members){seg.t0=begin+(finish-begin)*(elapsed/total);elapsed+=seg.weight;seg.t1=begin+(finish-begin)*(elapsed/total);}
+ const last=letters[letters.length-1];
+ put(last.maxX+letterSize*.7,last.maxY+letterSize*.25,side*safeZ*1.55,'escape');
+ put(center.x+size.x*.24,center.y+size.y*.2,center.z+revealDistance*.75,'outro');
+ put(revealPosition.x,revealPosition.y,revealPosition.z,'frame');
+ const curve=new THREE.CatmullRomCurve3(knots,false,'centripetal');
+ const step=Math.max(5,Math.min(24,Math.floor(2600/Math.max(1,knots.length-1))));
+ const count=(knots.length-1)*step;
+ const pts=new Array(count+1),dist=new Float64Array(count+1),when=new Float64Array(count+1);
+ for(let i=0;i<=count;i++){
+  const p=curve.getPoint(i/count);pts[i]=p;
+  if(i)dist[i]=dist[i-1]+p.distanceTo(pts[i-1]);
  }
- const path={stages,letters,gaps,revealPosition,revealTarget,safeZ,sideOffset,window:windows,box,center};
+ const focuses=anchors.filter(a=>['hole','dot','over'].includes(a.kind)).map(a=>({at:dist[a.index*step],kind:a.kind,radius:a.radius,char:a.char,index:a.index}));
+ // Integracja czasu: im węższy prześwit i ostrzejszy skręt, tym wolniej. Brak hamowania do zera co segment.
+ for(let i=1;i<=count;i++){
+  const p=pts[i],ds=Math.max(1e-8,dist[i]-dist[i-1]);
+  const im=Math.max(0,i-2),ip=Math.min(count,i+2),v1=pts[i].clone().sub(pts[im]),v2=pts[ip].clone().sub(pts[i]);
+  const denom=v1.length()*v2.length(),bend=denom>1e-9?Math.max(0,1-v1.dot(v2)/denom):0;
+  let speed=1/(1+2.6*bend);
+  for(const a of focuses){const width=Math.max(letterSize*.31,a.radius*2.8),d=(dist[i]-a.at)/width;
+   if(Math.abs(d)<3.2){const slowdown=a.kind==='hole'?.57:a.kind==='dot'?.69:.20;
+    speed*=1-slowdown*Math.exp(-d*d*1.7);
+   }
+  }
+  speed*=1+.045*Math.sin(dist[i]/Math.max(letterSize,.1)*1.37)+.025*Math.sin(dist[i]/Math.max(letterSize,.1)*.49);
+  speed=clamp(speed,.19,1.35,1);
+  when[i]=when[i-1]+ds/speed;
+ }
+ const elapsed=Math.max(1e-8,when[count]);for(let i=1;i<=count;i++)when[i]/=elapsed;
+ const path={knots,anchors,letters,openings,curve,pts,dist,when,count,step,revealPosition,revealTarget,center,safeZ,faceZ,focuses,letterSize};
  glideCache={key,path};return path;
 }
+function describeGlideRoute(){
+ const el=$('flyRoute');if(!el)return;
+ const path=createGlideFlightPath(camera?.aspect||1.7,Number(ui.flightPower.value)/100);
+ if(!path){el.textContent='Brak glifów do lotu. Wpisz choć jedną literę.';return;}
+ const label=o=>o.letter.char+(o.kind==='hole'?' → przez otwór':o.kind==='dot'?' → między kropką a trzonem':' → ponad bryłą');
+ const steps=path.openings.slice(0,24).map(label).join(' · ');
+ el.textContent='Lot muchy: najpierw cały wyraz od frontu, potem '+steps+(path.openings.length>24?' · kolejne '+(path.openings.length-24)+' liter':'')+'; na końcu odlot do pełnego kadru.';
+}
+function glideEase(t){
+ // Płynny start/koniec przy powrocie do pełnego kadru, bez zatrzymań na punktach trasy.
+ const edge=.065;
+ if(t<edge){const k=t/edge;return edge*(2*k*k-k*k*k);}
+ if(t>1-edge){const k=(1-t)/edge;return 1-edge*(2*k*k-k*k*k);}
+ return t;
+}
 function sampleGlidePath(path,u){
- const t=Math.max(0,Math.min(1,u));
- if(t<=path.window.entry[0])return {position:path.revealPosition.clone(),stage:null};
- if(t>=path.window.exit[1])return {position:path.revealPosition.clone(),stage:null};
- for(const seg of path.stages){
-  if(t>seg.t1+1e-9)continue;
-  if(t<seg.t0)return {position:seg.a.clone(),stage:seg};
-  const v=clamp((t-seg.t0)/(seg.t1-seg.t0),0,1,0);
-  const smooth=v*v*v*(v*(v*6-15)+10);
-  return {position:seg.a.clone().lerp(seg.b,smooth),stage:seg};
- }
- return {position:path.revealPosition.clone(),stage:null};
+ const x=clamp(u,0,1,0);
+ if(x<=.078)return {position:path.revealPosition.clone(),stage:'front'};
+ if(x>=.925)return {position:path.revealPosition.clone(),stage:'front'};
+ const t=glideEase((x-.078)/(.925-.078));
+ const timeline=path.when;
+ let lo=0,hi=path.count;
+ while(lo+1<hi){const mid=(lo+hi)>>1;if(timeline[mid]<t)lo=mid;else hi=mid;}
+ const dt=timeline[hi]-timeline[lo];const k=dt>1e-12?clamp((t-timeline[lo])/dt,0,1,0):0;
+ return {position:path.pts[lo].clone().lerp(path.pts[hi],k),stage:'fly'};
 }
 function buildModel(){if(exportBusy){deferredBuild=true;return;}if(!currentFont||!renderer||!webglReady)return;stopFlight();const s=stateForScene();const list=graphemes(s.word);const count=list.length;if(count>MAX_CHARS){ui.word.value=list.slice(0,MAX_CHARS).join('');setMessage('Ograniczono napis do '+MAX_CHARS+' znaków.','warn');return buildModel();}
  disposeGroup();lastWord=s.word;const font=currentFont;const upm=font.unitsPerEm||1000;const scale=s.letterSize/upm;
@@ -418,7 +476,8 @@ function buildModel(){if(exportBusy){deferredBuild=true;return;}if(!currentFont|
        prevRight=mesh.position.x+bb.max.x;
        mesh.castShadow=true;mesh.receiveShadow=false;
        mesh.name='Litera '+nameFor(char)+' · wiersz '+(lineNo+1)+' · znak '+(idx+1);
-       mesh.userData={char,row:lineNo+1,column:idx+1,colorIndex,holes:built.holes,localHoles:built.shapes.flatMap(shape=>shape.holes.map(h=>apertureCircle(h,s.curveSteps)).filter(Boolean))};
+       mesh.userData={char,row:lineNo+1,column:idx+1,colorIndex,holes:built.holes,localHoles:built.shapes.flatMap(shape=>shape.holes.map(h=>apertureCircle(h,s.curveSteps)).filter(Boolean)),
+        localComponents:built.shapes.map(shape=>{const points=shape.getPoints(Math.max(8,s.curveSteps*2));const bounds=new THREE.Box2().setFromPoints(points);return {minX:bounds.min.x,maxX:bounds.max.x,minY:bounds.min.y,maxY:bounds.max.y};})};
        wordGroup.add(mesh);meshes.push(mesh);lineMeshes.push(mesh);
        colorIndex++;glyphCount++;holes+=built.holes;
       }
@@ -440,7 +499,7 @@ function buildModel(){if(exportBusy){deferredBuild=true;return;}if(!currentFont|
    for(const mesh of meshes)mesh.position.y-=shift;
    wordGroup.updateMatrixWorld(true);lastBounds.setFromObject(wordGroup);
  }
- chooseMesh(null);refreshMaterials();hasBuilt=true;updateApertures();updateShadow();
+ chooseMesh(null);refreshMaterials();hasBuilt=true;updateApertures();describeGlideRoute();updateShadow();
  if(ui.autoFit.checked||!camera.userData.manuallySet)fitCamera('perspective');else dirty=true;
  $('sceneStats').textContent=glyphCount+' brył · '+lines.length+' wiersz(e) · '+holes+' otwór/otworów';
  let note=glyphCount?'Utworzono '+glyphCount+' oddzielnych brył. Kliknij literę, aby ją pokolorować.':'Brak widocznych znaków — wpisz tekst zawierający litery.';
@@ -515,7 +574,7 @@ function setSelectedColor(value){if(!selected||!normHex(value))return;overrides[
 const downloadable=(blob,name)=>{if(!(blob instanceof Blob)||!blob.size)throw Error('Powstał pusty plik.');const link=document.createElement('a');const url=URL.createObjectURL(blob);link.href=url;link.download=name;link.style.display='none';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);};
 const safeName=()=>((ui.word.value.trim().replace(/\s+/g,'-').replace(/[^a-z0-9ąęćłńóśźż_-]/gi,'').slice(0,34))||'napis').toLowerCase();
 function setExportBusy(busy){exportBusy=busy;if(busy){temporarilyDisabled=[];for(const el of document.querySelectorAll('.sidebar input,.sidebar textarea,.sidebar select,.sidebar button,.stage-tools button,.stage-info button')){if(el.id==='gifCancelBtn')continue;temporarilyDisabled.push([el,el.disabled]);el.disabled=true;}}else{for(const [el,wasDisabled] of temporarilyDisabled)el.disabled=wasDisabled;temporarilyDisabled=[];}}
-// Lot kamery: ściśle okresowe funkcje trygonometryczne dają bezszwową pętlę.
+// Loty orbitalne pozostają okresowe; lot muchy ma jedną gładką spline i płynny profil prędkości.
 function cameraSnapshot(){return {position:camera.position.clone(),quaternion:camera.quaternion.clone(),up:camera.up.clone(),target:controls.target.clone(),near:camera.near,far:camera.far,aspect:camera.aspect,enabled:controls.enabled,groupQuaternion:wordGroup.quaternion.clone()};}
 function restoreCamera(state){if(!state)return;camera.position.copy(state.position);camera.quaternion.copy(state.quaternion);camera.up.copy(state.up);camera.near=state.near;camera.far=state.far;camera.aspect=state.aspect;camera.updateProjectionMatrix();controls.target.copy(state.target);controls.enabled=state.enabled;if(state.groupQuaternion)wordGroup.quaternion.copy(state.groupQuaternion);wordGroup.updateMatrixWorld(true);dirty=true;}
 function baseFlightDistance(aspect,box){const dims=box.getSize(flightExtent);const hfov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov)*.5)*Math.max(.2,aspect));const dh=Math.max(.8,dims.y+dims.z*.5)*.5/Math.tan(THREE.MathUtils.degToRad(camera.fov)*.5);const dw=Math.max(.8,dims.x+dims.z*.6)*.5/Math.tan(hfov*.5);return Math.max(1.5,dh,dw)*1.48+Math.max(.2,dims.z);}
@@ -554,17 +613,22 @@ function applyFlight(phase,aspect,mode=ui.flightMode.value,power=Number(ui.fligh
  if(mode==='glide'){
   const path=createGlideFlightPath(aspect,power/100);
   if(path){
-   const gu=reverse?1-u:u,sample=sampleGlidePath(path,gu),pos=sample.position;
-   const lead=sampleGlidePath(path,clamp(gu+(reverse?-.024:.024),0,1,gu)).position;
-   const sideDir=new THREE.Vector3(reverse?-1:1,clamp((lead.y-pos.y)*.48,-.32,.32,0),clamp((lead.z-pos.z)*.26,-.46,.46,0)).normalize();
-   const sideBlend=THREE.MathUtils.smoothstep(gu,.035,.15)*(1-THREE.MathUtils.smoothstep(gu,.815,.973));
+   const gu=reverse?1-u:u,pos=sampleGlidePath(path,gu).position;
+   const ahead=sampleGlidePath(path,clamp(gu+(reverse?-.013:.013),0,1,gu)).position;
+   const behind=sampleGlidePath(path,clamp(gu+(reverse?.013:-.013),0,1,gu)).position;
+   const forward=ahead.clone().sub(behind);
+   if(forward.lengthSq()<1e-12)forward.set(0,0,-1);else forward.normalize();
+   const steer=THREE.MathUtils.smoothstep(u,.09,.19)*(1-THREE.MathUtils.smoothstep(u,.81,.93));
    camera.position.copy(pos);camera.up.set(0,1,0);
    camera.lookAt(path.revealTarget);
-   const frontQuaternion=camera.quaternion.clone();
-   camera.lookAt(pos.clone().addScaledVector(sideDir,Math.max(.7,size.y)));
-   const sideQuaternion=camera.quaternion.clone();
-   camera.quaternion.copy(frontQuaternion).slerp(sideQuaternion,sideBlend);
-   camera.rotateZ(.055*(power/100)*Math.sin(gu*TAU*2.7)*sideBlend);
+   const faceAll=camera.quaternion.clone();
+   camera.lookAt(pos.clone().addScaledVector(forward,Math.max(.6,path.letterSize)));
+   const inFlight=camera.quaternion.clone();
+   camera.quaternion.copy(faceAll).slerp(inFlight,steer);
+   const farther=sampleGlidePath(path,clamp(gu+(reverse?-.037:.037),0,1,gu)).position;
+   const curveDir=farther.sub(pos).normalize();
+   const bank=clamp(forward.x*curveDir.z-forward.z*curveDir.x,-.9,.9,0);
+   camera.rotateZ((bank*.19+.016*Math.sin(u*TAU*2.2))*(power/100)*steer);
    camera.near=.006;camera.far=Math.max(250,base*34);camera.updateProjectionMatrix();dirty=true;return;
   }
  }
@@ -587,11 +651,11 @@ function refreshFlightBackdrop(){
 function updateFlightUI(){const t=flightPhase*Number(ui.flightDuration.value);$('flightScrub').value=Math.round(flightPhase*1000);$('flightTime').textContent=t.toFixed(2)+' s';$('flightPlayBtn').textContent=flightPlaying?'Ⅱ Pauza':'▶ Odtwórz';$('flightPlayBtn').setAttribute('aria-pressed',String(flightPlaying));$('flightStopBtn').disabled=!flightSaved||exportBusy;}
 function beginFlight(){if(!webglReady||!meshes.length){setMessage('Najpierw zbuduj napis, by kamera miała co oblatywać.','warn');return false;}if((ui.flightMode.value==='through'||ui.flightMode.value==='slalom')&&!apertures.length){setMessage('Brak otworów do przelotu: wpisz O, A, P, R, B, D lub 8.','warn');return false;}if(!flightSaved){flightSaved=cameraSnapshot();controls.enabled=false;refreshFlightBackdrop();}return true;}
 function toggleFlight(){if(exportBusy)return;if(flightPlaying){flightPlaying=false;updateFlightUI();setMessage('Lot wstrzymany. Przeciągnij suwak albo wznow odtwarzanie.','info');return;}
- if(!beginFlight())return;flightClock=performance.now()-flightPhase*Number(ui.flightDuration.value)*1000;flightPlaying=true;updateFlightUI();dirty=true;startLoop();setMessage(ui.flightMode.value==='glide'?'Kamera leci z boku, zwalnia między KAŻDĄ literą, zmienia stronę napisu, przyspiesza i na końcu pokazuje całe słowo.':'Kamera leci po zamkniętym torze: '+ui.flightMode.selectedOptions[0].textContent+'.','success');}
+ if(!beginFlight())return;flightClock=performance.now()-flightPhase*Number(ui.flightDuration.value)*1000;flightPlaying=true;updateFlightUI();dirty=true;startLoop();setMessage(ui.flightMode.value==='glide'?'Kamera podlatuje od przodu jak mucha: nad pełnymi literami, przez światła O, R i A, przez szczeliny nad trzonem „i”, a na koniec oddala się na cały wyraz.':'Kamera leci po zamkniętym torze: '+ui.flightMode.selectedOptions[0].textContent+'.','success');}
 function stopFlight(){if(!flightSaved){flightPlaying=false;flightPhase=0;wordGroup?.rotation.set(0,0,0);updateFlightUI();return;}
  const state=flightSaved;flightSaved=null;flightPlaying=false;flightPhase=0;restoreCamera(state);refreshFlightBackdrop();updateFlightUI();}
 function scrubFlight(value){if(exportBusy||!beginFlight())return;flightPhase=clamp(value,0,1000,0)/1000;if(flightPlaying)flightClock=performance.now()-flightPhase*Number(ui.flightDuration.value)*1000;applyFlight(flightPhase,camera.aspect);updateFlightUI();}
-function modifyFlight(){if(exportBusy)return;refreshOutputs();if(flightSaved){if((ui.flightMode.value==='through'||ui.flightMode.value==='slalom')&&!apertures.length){stopFlight();setMessage('Brak otworów; wprowadź O, A lub R, by wykonać przelot.','warn');return;}if(flightPlaying)flightClock=performance.now()-flightPhase*Number(ui.flightDuration.value)*1000;applyFlight(flightPhase,camera.aspect);dirty=true;}updateFlightUI();}
+function modifyFlight(){if(exportBusy)return;refreshOutputs();if(ui.flightMode.value==='glide')describeGlideRoute();if(flightSaved){if((ui.flightMode.value==='through'||ui.flightMode.value==='slalom')&&!apertures.length){stopFlight();setMessage('Brak otworów; wprowadź O, A lub R, by wykonać przelot.','warn');return;}if(flightPlaying)flightClock=performance.now()-flightPhase*Number(ui.flightDuration.value)*1000;applyFlight(flightPhase,camera.aspect);dirty=true;}updateFlightUI();}
 function updateGifProgress(done,total,phase='Renderowanie'){const pct=total?Math.round(done/total*100):0;$('gifProgress').value=pct;$('gifProgressText').textContent=phase+' · '+pct+'% ('+done+'/'+total+')';}
 async function gifExport(){
  if(exportBusy)throw Error('Trwa inny eksport.');if(!webglReady||!meshes.length)throw Error('Nie ma brył do animowania.');if(['through','slalom'].includes(ui.flightMode.value)&&!apertures.length)throw Error('Nie ma otworów do lotu: dodaj O, A, P, R lub 8.');
@@ -688,27 +752,28 @@ function runTests(){const results=[];const test=(name,check,measured,expected,me
   const at=cross.a.clone().lerp(cross.b,.5),h=path.start;
   return Math.hypot(at.x-h.x,at.y-h.y,at.z)<1e-7&&h.radius>0;
  },()=>apertures.length?'środek rzeczywistego otworu':'bez otworów','XYZ środka rzeczywistej dziury');
- test('Slalom: każda litera i hamowanie',()=>{
+ test('Mucha: każda litera i ruch bez mechanicznego stop-start',()=>{
   if(!meshes.length)return true;
   const path=createGlideFlightPath(camera.aspect,1);if(!path)return false;
-  const passes=path.stages.filter(s=>s.kind==='pass');
-  const crosses=path.stages.filter(s=>s.kind==='cross');
-  return passes.length===meshes.length&&crosses.length===path.gaps.length&&
-   crosses.every(s=>Math.abs(s.a.x-s.b.x)<1e-8 && s.a.z*s.b.z<0)&&
-   path.stages.every(s=>s.t1>s.t0 && s.a.distanceTo(s.b)>0);
- },()=>{const p=meshes.length?createGlideFlightPath(camera.aspect,1):null;return p?p.letters.length+' liter · '+p.gaps.length+' zwolnień i zmian strony':'brak liter';},'1 mijana litera na bryłę, hamowanie i zmiana Z w każdej szczelinie');
- test('Slalom: bezpieczne szczeliny',()=>{
+  return path.openings.length===path.letters.length && path.count>50 && path.anchors.filter(a=>['hole','dot','over'].includes(a.kind)).length===path.letters.length &&
+   path.pts.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isFinite(p.z)) &&
+   path.when.every((t,i)=>i===0||t>=path.when[i-1]);
+ },()=>{const p=meshes.length?createGlideFlightPath(camera.aspect,1):null;return p?p.letters.length+' liter · '+p.focuses.length+' punktów manewru':'brak liter';},'1 manewr na literę, stała dodatnia prędkość w środku lotu');
+ test('Mucha: otwory i kropka nad trzonem',()=>{
   if(!meshes.length)return true;
   const path=createGlideFlightPath(camera.aspect,1);if(!path)return false;
-  return path.gaps.every(g=>g.kind==='overhead'?g.y>Math.max(g.a.maxY,g.b.maxY):g.x>g.a.maxX&&g.x<g.b.minX);
- },()=>meshes.length?(createGlideFlightPath(camera.aspect,1)?.gaps.filter(g=>g.kind==='overhead').length||0)+' obejść górą':'brak liter','środki prześwitów, a przy braku światła przejazd górą');
- test('Slalom: pełny kadr na początku i końcu',()=>{
+  return path.openings.filter(o=>o.kind!=='over').every(o=>{
+   const a=path.anchors.find(a=>a.char===o.letter.char && a.kind===o.kind && Math.hypot(a.x-o.x,a.y-o.y)<1e-6);
+   return !!a && Math.abs(a.z)<1e-9 && o.radius>0;
+  }) && path.openings.filter(o=>o.kind==='over').every(o=>o.y>o.letter.maxY);
+ },()=>{const p=meshes.length?createGlideFlightPath(camera.aspect,1):null;return p?p.openings.map(o=>o.letter.char+':'+o.kind).join(' '):'brak liter';},'środki rzeczywistych prześwitów; pełne litery mijane górą');
+ test('Mucha: identyczny kadr na krańcach pętli',()=>{
   if(!meshes.length)return true;
-  const path=createGlideFlightPath(camera.aspect,1);if(!path)return false;
-  const p0=sampleGlidePath(path,0).position,p1=sampleGlidePath(path,1).position;
-  return p0.distanceTo(p1)<1e-9 && p0.distanceTo(path.revealPosition)<1e-9 &&
-   path.revealTarget.distanceTo(path.center)<1e-9;
- },()=>meshes.length?'0% i 100%: cały wyraz':'brak liter','identyczna pozycja kamery i pełny napis w pętli GIF');
+  const p=createGlideFlightPath(camera.aspect,1);if(!p)return false;
+  return sampleGlidePath(p,0).position.distanceTo(sampleGlidePath(p,1).position)<1e-9 &&
+   sampleGlidePath(p,0).position.distanceTo(p.revealPosition)<1e-9 &&
+   Math.abs(p.when[p.count]-1)<1e-8;
+ },()=>meshes.length?'0% i 100%: cały wyraz':'brak liter','jednakowe ujęcie i gotowa pętla GIF');
  test('Bez horyzontu i alfa',()=>{
   const gl=renderer.getContext(),attrs=gl?.getContextAttributes();return attrs?.alpha===true&&(!flightSaved||ground.visible===Boolean(ui.flightGround.checked&&!ui.gifAlpha.checked));
  },()=>flightSaved?(ground.visible?'podłoże widoczne':'podłoże ukryte'):'renderowanie z alfa','WebGL z kanałem alfa i podłoże ukryte przy lotach alfa');
