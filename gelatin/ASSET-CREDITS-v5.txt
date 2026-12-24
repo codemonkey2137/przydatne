@@ -1,0 +1,2 @@
+Reference GLB: BodyParts3D © DBCLS CC BY 4.0; Human Reference Atlas/HuBMAP CC BY 4.0; MakeHuman CC0. Modified by open-anatomy-3d https://github.com/MervinR07/open-anatomy-3d CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ . In GELATIN: filtered to breast structures and rescaled for display.
+Normal map: CharacterCreator, https://github.com/kblood/CharacterCreator/blob/master/LICENSE-NOTES.md . Extracted skin_normal JPEG from output/base_body.glb; derived from CC0 MakeHuman textures; in GELATIN a low-variation patch is selected and repeated, not mapped to original UVs.
