@@ -9,7 +9,7 @@ function makeTissue(P,side,old){
  const n=P.quality==="high"?5:P.quality==="low"?3:4,N=(n+1)**3,S=side<0?"L":"R",age=(P.age-18)/57;
  const target=(P["volume"+S]*(1+.35*P.lactation)+(P.implant==="none"?0:P.implantMl)) * 1e-6;
  const pt=P["ptosis"+S],baseR=Math.cbrt(target/(2*Math.PI/3)),rx=baseR*P.baseWidth/Math.sqrt(P.projection),ry=baseR*P.baseHeight/Math.sqrt(P.projection),rz=baseR*P.projection;
- const center=side*(rx+P.spacing/2),mount=P.mountY,z0=P.chestDepth/2;
+ const center=side*(rx+P.spacing/2),mount=P.mountY+(P.height-1.68)*.08,z0=P.chestDepth/2;
  const r=new Float64Array(N*3),p=new Float64Array(N*3),v=new Float64Array(N*3),prev=new Float64Array(N*3),mass=new Float64Array(N),inv=new Float64Array(N),fat=new Float32Array(N),fixed=new Uint8Array(N);
  const idx=(x,y,z)=>x+(n+1)*(y+(n+1)*z);
  // Map a cube to a hemisphere; a smooth depth-dependent ptoza changes reference geometry.
@@ -21,7 +21,7 @@ function makeTissue(P,side,old){
   Y+=ry*(P.upper-.5)*.8*t-.22*pt*ry*t*t;
   const yy=Y*Math.cos(P.kyphosis*Math.PI/180)-Z*Math.sin(P.kyphosis*Math.PI/180);
   r[j]=center+X*ca+Z*sa;r[j+1]=mount+yy;r[j+2]=z0-X*sa+Z*ca;
-  fixed[i]=z===0?1:0;fat[i]=clamp(P.fat+age*.12-P.lactation*.1+(t-.5)*P.gradient*.45,0.05,.95);
+  fixed[i]=z===0?1:0;fat[i]=clamp(P.fat/Math.max(.05,P.fat+P.gland)+age*.12-P.lactation*.1+(t-.5)*P.gradient*.45,0.05,.95);
  }
  const tets=[],faces=new Map(),edges=new Map();
  function face(a,b,c){const key=[a,b,c].sort((a,b)=>a-b).join(",");if(faces.has(key))faces.delete(key);else faces.set(key,[a,b,c]);}
@@ -36,14 +36,15 @@ function makeTissue(P,side,old){
  for(let k=0;k<vols.length;k++){const a=ts[k*4],b=ts[k*4+1],c=ts[k*4+2],d=ts[k*4+3],vol=V(r,a,b,c,d);vols[k]=vol;restVol+=vol;const density=1050-130*(fat[a]+fat[b]+fat[c]+fat[d])/4;for(const i of [a,b,c,d])mass[i]+=density*vol/4;for(const [u,w] of [[a,b],[a,c],[a,d],[b,c],[b,d],[c,d]]){const l=Math.min(u,w),h=Math.max(u,w),key=l*N+h;if(!edges.has(key))edges.set(key,{a:l,b:h,vol:0,skin:skinEdges.has(key)});edges.get(key).vol+=vol/6;}}
  const el=[...edges.values()];for(let i=0;i<N;i++){mass[i]+=areas[i]*P.skinMm*.001*1100;inv[i]=fixed[i]?0:1/Math.max(1e-8,mass[i]);}
  const skinAge=1-.65*age,coop=1+5*age,stiff=P["stiff"+S]*P.young;let eMean=0;
- for(const e of el){const a=e.a*3,b=e.b*3,x=r[a]-r[b],y=r[a+1]-r[b+1],z=r[a+2]-r[b+2];e.L=Math.hypot(x,y,z);const f=(fat[e.a]+fat[e.b])/2,mat=(.5*f+10*(1-f)*(1+.5*P.lactation))*1000*stiff;const centerDepth=(r[a+2]+r[b+2])/2-z0;const implant=P.implant!=="none"&&centerDepth>rz*.20&&centerDepth<rz*.85;const E=implant&&P.implant==="gel"?P.implantE*1000:mat;const area=e.vol/Math.max(e.L,1e-8);const fiber=1+(P.fiber-1)*(x/e.L)**2;
+ for(const e of el){const a=e.a*3,b=e.b*3,x=r[a]-r[b],y=r[a+1]-r[b+1],z=r[a+2]-r[b+2];e.L=Math.hypot(x,y,z);const f=(fat[e.a]+fat[e.b])/2,mat=(.5*f+10*(1-f)*(1+.5*P.lactation))*1000*stiff;const centerDepth=(r[a+2]+r[b+2])/2-z0;const implant=P.implant!=="none"&&centerDepth>rz*(P.implantPosition==='muscle'?.08:.20)&&centerDepth<rz*(P.implantPosition==='muscle'?.65:.85);const E=implant?(P.implant==='gel'?P.implantE*1000:1000):mat;const area=e.vol/Math.max(e.L,1e-8);const fiber=1+(P.fiber-1)*(x/e.L)**2;
  e.k=Math.max(.02,E*area/e.L+(e.skin?P.skinE*1000*skinAge*P.skinMm*.001*Math.sqrt(area)/e.L*fiber:0));eMean+=e.k;e.lambda=0;e.q1=0;e.q2=0;}
  p.set(r);
  if(old){for(let i=0;i<N;i++){const x=i%(n+1),y=Math.floor(i/(n+1))%(n+1),z=Math.floor(i/(n+1)**2);const u=Math.round(x/n*old.n),w=Math.round(y/n*old.n),t=Math.round(z/n*old.n),oi=(u+(old.n+1)*(w+(old.n+1)*t))*3;for(let d=0;d<3;d++){p[i*3+d]+=clamp(old.p[oi+d]-old.r[oi+d],-.07,.07);v[i*3+d]=clamp(old.v[oi+d],-2,2);}}}
+ let invalid=false;for(let k=0;k<vols.length;k++){const j=k*4;if(V(p,ts[j],ts[j+1],ts[j+2],ts[j+3])<vols[k]*.10){invalid=true;break;}}if(invalid){p.set(r);v.fill(0);}
  let apex=0;for(let i=1;i<N;i++)if(r[i*3+2]>r[apex*3+2])apex=i;
- return {side,n,N,p,r,v,prev,mass,inv,fixed,ts,vols,faces:faceArr,surface:[...surface],edges:el,restVol,target,center,mount,z0,apex,coop,age,lamV:new Float64Array(vols.length),grad:new Float64Array(N*3),tmp:new Float64Array(12),strain:new Float32Array(N),eMean:eMean/el.length,anchorForce:0,dissipated:0};
+ return {side,n,N,p,r,v,prev,mass,inv,fixed,ts,vols,faces:faceArr,surface:[...surface],edges:el,restVol,target,center,mount,z0,apex,coop,age,lamV:new Float64Array(vols.length),grad:new Float64Array(N*3),tmp:new Float64Array(12),strain:new Float32Array(N),eMean:eMean/el.length,anchorForce:0,dissipated:0,inversionCorrections:0,backtracks:0};
 }
-function buildBody(P,old=[]){return {torso:{width:P.chestWidth,depth:P.chestDepth,height:P.torso,shoulder:P.shoulder},tissues:[makeTissue(P,-1,old[0]),makeTissue(P,1,old[1])]}}
+function buildBody(P,old=[]){return {torso:{width:P.chestWidth,depth:P.chestDepth,height:P.torso,shoulder:P.shoulder,heightM:P.height,massKg:P.mass,under:P.under},tissues:[makeTissue(P,-1,old[0]),makeTissue(P,1,old[1])]}}
 function gradient(p,a,b,c,d,g){a*=3;b*=3;c*=3;d*=3;let ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2],wx=p[d]-p[a],wy=p[d+1]-p[a+1],wz=p[d+2]-p[a+2];cross(vx,vy,vz,wx,wy,wz,g,3);cross(wx,wy,wz,ux,uy,uz,g,6);cross(ux,uy,uz,vx,vy,vz,g,9);for(let i=3;i<12;i++)g[i]/=6;for(let i=0;i<3;i++)g[i]=-g[i+3]-g[i+6]-g[i+9];}
 function measure(B){let vol=0,min=Infinity;for(let k=0;k<B.vols.length;k++){const i=k*4,v=V(B.p,B.ts[i],B.ts[i+1],B.ts[i+2],B.ts[i+3]);vol+=v;min=Math.min(min,v/B.vols[k]);}let ek=0,es=0,strain=0;B.strain.fill(0);for(let i=0;i<B.N;i++)ek+=.5*B.mass[i]*(B.v[i*3]**2+B.v[i*3+1]**2+B.v[i*3+2]**2);for(const e of B.edges){const i=e.a*3,j=e.b*3,l=Math.hypot(B.p[i]-B.p[j],B.p[i+1]-B.p[j+1],B.p[i+2]-B.p[j+2]),q=Math.abs(l/e.L-1);strain=Math.max(strain,q);B.strain[e.a]=Math.max(B.strain[e.a],q);B.strain[e.b]=Math.max(B.strain[e.b],q);es+=.5*e.k*(l-e.L)**2;}return {vol,min,ek,es,strain,ed:B.dissipated,force:B.anchorForce}}
 function step(B,P,h,g,base,grabs){
@@ -70,6 +71,11 @@ function step(B,P,h,g,base,grabs){
   }
   for(const grab of grabs){if(grab.B!==B)continue;for(let i=0;i<B.N;i++){if(!inv[i])continue;const j=i*3,dx=r[j]-r[grab.i*3],dy=r[j+1]-r[grab.i*3+1],dz=r[j+2]-r[grab.i*3+2],w=Math.exp(-(dx*dx+dy*dy+dz*dz)/.0012)*.24;for(let k=0;k<3;k++)p[j+k]+=clamp((grab.target[k]+r[j+k]-r[grab.i*3+k]-p[j+k])*w,-.007,.007);}}
  }
+ // A unilateral signed-volume barrier. After the ordinary solver, repair severely compressed elements.
+ for(let it=0;it<4;it++){let count=0;for(let k=0;k<vols.length;k++){const j=k*4,a=ts[j],b=ts[j+1],c=ts[j+2],d=ts[j+3],limit=vols[k]*.12,vol=V(p,a,b,c,d);if(vol>=limit)continue;count++;gradient(p,a,b,c,d,tmp);const ids=[a,b,c,d];let den=0;for(let q=0;q<4;q++){const z=q*3;den+=inv[ids[q]]*(tmp[z]**2+tmp[z+1]**2+tmp[z+2]**2);}if(den<1e-22)continue;const dl=(limit-vol)/den;for(let q=0;q<4;q++){const z=q*3,u=ids[q]*3;for(let axis=0;axis<3;axis++)p[u+axis]+=clamp(inv[ids[q]]*dl*tmp[z+axis],-.004,.004);}}B.inversionCorrections+=count;if(!count)break;}
+ // If the local barrier cannot restore orientation, line-search toward the last valid configuration.
+ function valid(){for(let k=0;k<vols.length;k++){const j=k*4;if(!(V(p,ts[j],ts[j+1],ts[j+2],ts[j+3])>=vols[k]*.015))return false;}return true;}
+ if(!valid()){B.backtracks++;for(let trial=0;trial<8&&!valid();trial++){for(let i=0;i<p.length;i++)p[i]=(p[i]+prev[i])*.5;}if(!valid())p.set(prev);}
  for(let i=0;i<B.N;i++)for(let k=0;k<3;k++){const j=i*3+k;if(!Number.isFinite(p[j])||Math.abs(p[j]-r[j])>.45){p[j]=r[j]+base[k];v[j]=0;}else v[j]=inv[i]?clamp((p[j]-prev[j])/h,-4,4):0;}
 }
 return {defaults,mulberry32,buildBody,step,measure,V,clamp};
