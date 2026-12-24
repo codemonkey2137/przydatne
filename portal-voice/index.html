@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>PORTAL VOICE LAB v16 — GŁOS ŁAGODNY / CYCKI.NEOCITIES.ORG</title>
+<title>PORTAL VOICE LAB v17 — GŁOS ŁAGODNY / CYCKI.NEOCITIES.ORG</title>
 <meta content="Syntezator tekstu i głosu inspirowany Portal: 54 presety brzmienia, reżyseria nut i pauz, proste opisy suwaków, formanty, autotune i zapis WAV." name="description"/>
 <style>
         @font-face {
@@ -325,7 +325,7 @@ WCIĄŻ ŻYJĘ.
 
 Wciąż żyję.</textarea>
 <div class="portal-tts-meter" id="portal-textcount">0 / 12000</div>
-<div class="portal-model-inline" role="group" aria-label="Pobieranie domyślnego głosu Gosia"><div class="portal-model-inline-header"><strong>GOSIA PL — DOMYŚLNY GŁOS</strong><span id="portal-gosia-ready">Sprawdzam pamięć modelu…</span></div><progress id="portal-gosia-bar" max="100" value="0" aria-label="Postęp pobierania polskiego głosu Gosia"></progress><div class="portal-model-inline-footer"><span aria-live="polite" id="portal-gosia-detail">Pobieranie rozpocznie się automatycznie, model pozostanie w pamięci przeglądarki.</span><button class="portal-btn portal-outline" type="button" id="portal-gosia-retry">↻ PONÓW POBIERANIE</button></div></div><div class="portal-tts-row">
+<div class="portal-model-inline" role="group" aria-label="Pobieranie domyślnego głosu Gosia"><div class="portal-model-inline-header"><strong>GOSIA PL — DOMYŚLNY GŁOS</strong><span id="portal-gosia-ready">Sprawdzam pamięć modelu…</span></div><progress id="portal-gosia-bar" max="100" value="0" aria-label="Postęp pobierania polskiego głosu Gosia"></progress><div class="portal-model-inline-header" style="font-size:11px;margin-top:8px"><span>SILNIK WASM / WYMOWA</span><span id="portal-gosia-runtime-state" aria-live="polite">Oczekuje na model</span></div><progress id="portal-gosia-runtime-bar" max="5" value="0" aria-label="Etapy uruchamiania silnika Piper"></progress><div class="portal-model-inline-footer"><span aria-live="polite" id="portal-gosia-detail">Pobieranie rozpocznie się automatycznie, model pozostanie w pamięci przeglądarki.</span><button class="portal-btn portal-outline" type="button" id="portal-gosia-retry">↻ PONÓW POBIERANIE</button></div></div><div class="portal-tts-row">
 <div><label class="portal-label" for="portal-tts-engine">SILNIK MOWY</label><select class="portal-tts-input" id="portal-tts-engine"><option value="robot">ROBOT KOBIETA / meSpeak (lekki)</option><option selected="" value="piper">PIPER NEURAL / Gosia lub Darkman (cache)</option><option value="archive">ARCHIVE SYNTH / wbudowany, zawsze działa</option></select></div>
 <div><label class="portal-label" for="portal-tts-voice">GŁOS BAZOWY</label><select class="portal-tts-input" id="portal-tts-voice"><option value="f2">F2 / syntetyczna kobieta</option><option value="f1">F1 / chłodniejsza</option><option value="f3">F3 / wysoka</option><option value="f4">F4 / metaliczna</option><option value="f5">F5 / jaskrawa</option><option value="m1">M1 / niski głos</option></select></div>
 </div>
@@ -713,9 +713,9 @@ window.PortalModelStore=(()=>{'use strict';
  async function remove(voice){validVoice(voice);await transact('readwrite',s=>s.delete(ident(voice)))}
  async function clear(){await transact('readwrite',s=>s.clear())}
  async function list(){const all=await transact('readonly',s=>s.getAll());return all.map(({voice,bytes,saved,source})=>({voice,bytes,saved,source})).filter(x=>known.includes(x.voice))}
- function state(message,isError=false,ready=false){const label=byId('portal-gosia-ready'),detail=byId('portal-gosia-detail'),bar=byId('portal-gosia-bar');if(label){label.textContent=ready?'MODEL POBRANY':isError?'BŁĄD — SPRAWDŹ OPIS':'ŁADOWANIE / POBIERANIE';label.style.color=isError?'#ff9d91':ready?'#74e2c7':'#d9d59e'}if(detail)detail.textContent=message;if(bar){if(ready)bar.value=100;else if(!isError&&bar.value===0)bar.removeAttribute('value')} }
+ function state(message,isError=false,ready=false){const label=byId('portal-gosia-ready'),detail=byId('portal-gosia-detail'),bar=byId('portal-gosia-bar');if(label){label.textContent=ready?'MODEL 100% · SILNIK JESZCZE NIEGOTOWY':isError?'BŁĄD — SPRAWDŹ OPIS':'ŁADOWANIE / POBIERANIE';label.style.color=isError?'#ff9d91':ready?'#74e2c7':'#d9d59e'}if(detail)detail.textContent=message;if(bar){if(ready)bar.value=100;else if(!isError&&bar.value===0)bar.removeAttribute('value')} }
  function setProgress(voice,received,total){if(voice!=='gosia')return;const bar=byId('portal-gosia-bar');if(bar){if(Number.isFinite(total)&&total>0)bar.value=Math.max(0,Math.min(99,received/total*100));else bar.removeAttribute('value')}const msg='GOSIA: '+bytes(received)+(total?' / '+bytes(total)+' ('+Math.round(received/total*100)+'%)':' — nieznany rozmiar końcowy');status(msg);state(msg)}
- function stage(message,error=false){state(message,error);if(!error&&/Piper działa/.test(message)){const label=byId('portal-gosia-ready');if(label){label.textContent='GŁOS GOTOWY';label.style.color='#74e2c7'}}}
+ function stage(message,error=false){state(message,error);if(error)window.portalRuntimeStep?.(-1,message);if(!error&&/Piper działa/.test(message)){const label=byId('portal-gosia-ready');if(label){label.textContent='GŁOS GOTOWY';label.style.color='#74e2c7'}window.portalRuntimeStep?.(5,'WASM gotowy — można czytać')}}
  function status(message,isError=false){lastStatus=message;const el=byId('portal-model-progress');if(el){el.textContent=message;el.style.color=isError?'#ff9d91':'#9fc2b7'}}
  async function fetchContent(url,asJson,onProgress){const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),180000);
   try{const r=await fetch(url,{redirect:'follow',signal:controller.signal,cache:'default'});
@@ -746,7 +746,7 @@ window.PortalModelStore=(()=>{'use strict';
     const bin=await fetchContent(model,false,(received,total)=>setProgress(voice,received,total));
     validate(bin,cfg);let rec;
     try{rec=await put(voice,bin,cfg,model)}catch(e){throw Error('Pobrano ONNX, lecz IndexedDB odmówiło zapisu: '+(e?.name==='QuotaExceededError'?'brak miejsca (QuotaExceededError)':(e.message||e)))}
-    status('Model '+voice.toUpperCase()+' zapisany na tym urządzeniu: '+bytes(rec.bytes)+'.');if(voice==='gosia')state('Model zapisany: '+bytes(rec.bytes)+'. Możesz nacisnąć CZYTAJ.',false,true);return rec;
+    status('Model '+voice.toUpperCase()+' zapisany na tym urządzeniu: '+bytes(rec.bytes)+'.');if(voice==='gosia')state('Model zapisany: '+bytes(rec.bytes)+'. Teraz uruchamiam biblioteki głosu.',false,true);return rec;
    }catch(e){errors.push((e.message||String(e)).slice(0,180))}
   }
   const err='Nie udało się pobrać '+voice+': '+errors.slice(-2).join(' | ');if(voice==='gosia')state(err,true);throw Error(err);
@@ -794,7 +794,7 @@ window.PiperLocal={_downloads:new Map(),async open(modelUrl,configUrl,root,voice
  }
  if(model.byteLength<1024*1024||new TextDecoder().decode(new Uint8Array(model,0,Math.min(model.byteLength,30))).match(/^\s*</))throw Error('Niepoprawny plik ONNX');
  if(!cfg?.audio?.sample_rate||!cfg?.espeak?.voice)throw Error('Niepoprawna konfiguracja głosu.');
- ort.env.wasm.wasmPaths=typeof root==='string'?root+'ort/':root.ort;ort.env.wasm.numThreads=1;
+ ort.env.wasm.numThreads=1;ort.env.wasm.simd=true;const ortPath=typeof root==='string'?root+'ort/':root.ort;ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':ortPath+'ort-wasm-simd.wasm','ort-wasm.wasm':ortPath+'ort-wasm.wasm'};
  const session=await ort.InferenceSession.create(model,{executionProviders:['wasm']});const sampleRate=cfg.audio?.sample_rate||22050;
  const phonemizer=await createPiperPhonemize({print(line){if(line)window.__piperCollected.push(JSON.parse(line))},printErr(){},locateFile:file=>typeof root==='string'?root+'phonemize/'+file:root.phonemize+file});
  return {sampleRate,async speak(text,opts={}){window.__piperCollected=[];
@@ -1373,6 +1373,14 @@ window.portalPiperForget=(voice)=>{if(!voice||archivePiperVoice===voice){
   if(archivePiper){try{archivePiper.dispose()}catch(e){}archivePiper=null}archivePiperVoice='';
  }window.PiperLocal?._downloads?.clear();};
 const localAssets='./portal-assets/';
+window.portalRuntimeStep=(step,message)=>{const bar=document.getElementById('portal-gosia-runtime-bar'),lbl=document.getElementById('portal-gosia-runtime-state');if(bar){bar.value=Math.max(0,Math.min(5,Number(step)||0));if(step<0)bar.removeAttribute('value')}if(lbl){lbl.textContent=message||'Przygotowuję...';lbl.style.color=step<0?'#ff9d91':step===5?'#74e2c7':'#d9d59e'}};
+async function probeRuntime(url,label){const rejectHtml=r=>{if(!r.ok)throw Error('HTTP '+r.status);const ct=r.headers.get('content-type')||'';if(/text\/html/i.test(ct))throw Error('zamiast '+label+' otrzymano stronę HTML');const len=Number(r.headers.get('content-length'));if(r.status!==206&&Number.isFinite(len)&&len>0&&len<256)throw Error(label+' jest zbyt mały');};
+ let headErr='';const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),12000);
+ try{const r=await fetch(url,{method:'HEAD',redirect:'follow',signal:ac.signal,cache:'no-store'});rejectHtml(r);if(!url.endsWith('.wasm'))return url}catch(e){headErr=e.message||String(e)}finally{clearTimeout(timer)}
+ const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),12000);
+ try{const r=await fetch(url,{method:'GET',headers:{Range:'bytes=0-63'},redirect:'follow',signal:ctrl.signal,cache:'no-store'});rejectHtml(r);if(r.body?.getReader){const reader=r.body.getReader(),part=await reader.read();const a=part.value;if(!a?.length||a[0]===60||(url.endsWith('.wasm')&&(a.length<4||a[0]!==0||a[1]!==97||a[2]!==115||a[3]!==109)))throw Error('niepoprawny nagłówek '+label);await reader.cancel()}else{const b=new Uint8Array(await r.arrayBuffer());if(!b.length||b[0]===60||(url.endsWith('.wasm')&&(b.length<4||b[0]!==0||b[1]!==97||b[2]!==115||b[3]!==109)))throw Error('niepoprawny nagłówek '+label)}return url}catch(e){throw Error(label+': '+(e.message||e)+' (HEAD: '+headErr+')')}finally{clearTimeout(t)}
+}
+async function firstAvailableRoots(roots,files,label){const failures=[];for(const root of [...new Set(roots)]){try{for(const filename of files)await probeRuntime(root+filename,label+' / '+filename);return root}catch(e){failures.push(new URL(root).hostname+': '+(e.message||e));}}throw Error('Nie mogę znaleźć plików '+label+'. '+failures.slice(-3).join(' | '));}
 function loadLocalLib(url,globalName){return new Promise((resolve,reject)=>{
  if(window[globalName])return resolve();
  const sc=document.createElement('script');sc.src=url;sc.async=true;
@@ -1397,35 +1405,36 @@ async function loadPiperImpl(){
  PortalModelStore.stage('Model gotowy. Ładuję biblioteki syntezy ONNX/WASM…');
  const ortRoot='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/';
  const phoneRoot='https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/';
+ window.portalRuntimeStep?.(1,'Ładuję ONNX Runtime');
  await firstScript('ort','portal-assets/vendor/ort/ort.wasm.min.js',ortRoot+'ort.wasm.min.js');
  PortalModelStore.stage('Model gotowy. Ładuję wymowę polską (WASM)…');
  await firstScript('createPiperPhonemize','portal-assets/vendor/phonemize/piper_phonemize.js',phoneRoot+'piper_phonemize.js');
+ window.portalRuntimeStep?.(2,'Sprawdzam wymagane pliki WASM i słownik wymowy');
  const modelRoot='https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/'+voice+'/medium/pl_PL-'+voice+'-medium.onnx';
  const models=PortalAssets.options('portal-assets/voices/pl_PL-'+voice+'-medium.onnx',modelRoot);
  const configs=PortalAssets.options('portal-assets/voices/pl_PL-'+voice+'-medium.onnx.json',modelRoot+'.json');
- // ORT/phonemizer require the corresponding WASM and language data, not just their .js file.
  const rootsOrt=PortalAssets.roots('portal-assets/vendor/ort/',ortRoot);
  const rootsPhone=PortalAssets.roots('portal-assets/vendor/phonemize/',phoneRoot);
- let errors=[];
- if(archivePiper){archivePiper.dispose();archivePiper=null}
- for(let i=0;i<models.length;i++){
-  const model=models[i],cfg=configs[Math.min(i,configs.length-1)];
-  const mode=PortalAssets.archive&&model.includes('/web/')?'archiwum':model.includes('portal-assets')?'lokalny':'zewnętrzny';
-  for(let rt=0;rt<rootsOrt.length;rt++){
-   const runtimes={ort:rootsOrt[rt],phonemize:rootsPhone[Math.min(rt,rootsPhone.length-1)]};
-   try{
-    PortalAssets.report('Piper: '+mode+' — model '+voice.toUpperCase()+' '+(i+1)+'/'+models.length+', bibliotek '+(rt+1)+'/'+rootsOrt.length);
-    archivePiper=await window.PiperLocal.open(model,cfg,runtimes,voice);
-    archivePiperVoice=voice;
-    PortalModelStore.stage('Piper działa. Naciśnij CZYTAJ, aby odtworzyć głos.');
-    PortalAssets.report('Piper gotowy: '+mode+'. Model '+Math.round(archivePiper.sampleRate)+' Hz.');
-    return archivePiper;
-   }catch(e){errors.push(String(e.message||e));if(errors.length>24)errors.shift()}
-  }
+ if(PortalAssets.liveAllowed()){
+  rootsOrt.push('https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.17.3/');
+  rootsPhone.push('https://unpkg.com/@diffusionstudio/piper-wasm@1.0.0/build/');
  }
- PortalModelStore.stage('Model jest zapisany, ale uruchomienie bibliotek ONNX/WASM nie powiodło się: '+(errors.at(-1)||''),true);
- PortalAssets.report('Piper: nie ma kompletnego zestawu modeli i WASM. '+(errors.at(-1)||''),true);
- throw Error('Piper nie załadował modelu i bibliotek. Sprawdź pliki lokalne lub pozwól na żywy CDN. '+(errors.at(-1)||''));
+ let runtimes;
+ try{
+  const ortRootOK=await firstAvailableRoots(rootsOrt,['ort-wasm-simd.wasm'],'ONNX Runtime 1.17.3');
+  window.portalRuntimeStep?.(3,'ONNX WASM dostępny; sprawdzam wymowę polską');
+  const phoneRootOK=await firstAvailableRoots(rootsPhone,['piper_phonemize.wasm','piper_phonemize.data'],'Piper fonemizator 1.0.0');
+  runtimes={ort:ortRootOK,phonemize:phoneRootOK};
+ }catch(e){const msg='Model Gosia jest pobrany, lecz biblioteki WASM są niedostępne: '+(e.message||e)+'. Nie trzeba ponownie pobierać modelu.';PortalModelStore.stage(msg,true);throw Error(msg)}
+ if(archivePiper){try{archivePiper.dispose()}catch(e){}archivePiper=null}
+ window.portalRuntimeStep?.(4,'Uruchamiam ONNX i polską wymowę');
+ try{
+  archivePiper=await window.PiperLocal.open(models[0],configs[0],runtimes,voice);
+  archivePiperVoice=voice;
+  PortalModelStore.stage('Piper działa. Naciśnij CZYTAJ, aby odtworzyć głos.');
+  PortalAssets.report('Piper gotowy: '+voice+' / '+runtimes.ort+' / '+runtimes.phonemize);
+  return archivePiper;
+ }catch(e){const msg='Nie udało się uruchomić ONNX/WASM: '+(e.message||e)+'. Model pozostaje zapisany; przy ponownej próbie najpierw sprawdź dostępność bibliotek i odśwież stronę.';PortalModelStore.stage(msg,true);throw Error(msg)}
 }
 window.portalWarmPiper=()=>loadPiper();
 // Small, intentionally synthetic vowel/consonant renderer. Stable offline fall-back; not a neural TTS.
