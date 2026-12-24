@@ -44,11 +44,39 @@ function makeTissue(P,side,old){
  if(old){for(let i=0;i<N;i++){const x=i%(n+1),y=Math.floor(i/(n+1))%(n+1),z=Math.floor(i/(n+1)**2);const u=Math.round(x/n*old.n),w=Math.round(y/n*old.n),t=Math.round(z/n*old.n),oi=(u+(old.n+1)*(w+(old.n+1)*t))*3;for(let d=0;d<3;d++){p[i*3+d]+=clamp(old.p[oi+d]-old.r[oi+d],-.07,.07);v[i*3+d]=clamp(old.v[oi+d],-2,2);}}}
  let invalid=false;for(let k=0;k<vols.length;k++){const j=k*4;if(V(p,ts[j],ts[j+1],ts[j+2],ts[j+3])<vols[k]*.10){invalid=true;break;}}if(invalid){p.set(r);v.fill(0);}
  let apex=0;for(let i=1;i<N;i++)if(r[i*3+2]>r[apex*3+2])apex=i;
- return {side,n,N,p,r,v,prev,mass,inv,fixed,ts,vols,faces:faceArr,surface:[...surface],edges:el,restVol,target,center,mount,z0,apex,coop,age,lamV:new Float64Array(vols.length),grad:new Float64Array(N*3),tmp:new Float64Array(12),strain:new Float32Array(N),eMean:eMean/el.length,anchorForce:0,dissipated:0,inversionCorrections:0,backtracks:0};
+ return {side,n,N,p,r,v,prev,mass,inv,fixed,ts,vols,faces:faceArr,surface:[...surface],edges:el,restVol,target,center,mount,z0,apex,coop,age,lamV:new Float64Array(vols.length),grad:new Float64Array(N*3),tmp:new Float64Array(12),strain:new Float32Array(N),eMean:eMean/el.length,anchorForce:0,dissipated:0,inversionCorrections:0,backtracks:0,foldHits:0,foldClock:0};
 }
 function buildBody(P,old=[]){return {torso:{width:P.chestWidth,depth:P.chestDepth,height:P.torso,shoulder:P.shoulder,heightM:P.height,massKg:P.mass,under:P.under},tissues:[makeTissue(P,-1,old[0]),makeTissue(P,1,old[1])]}}
 function gradient(p,a,b,c,d,g){a*=3;b*=3;c*=3;d*=3;let ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2],wx=p[d]-p[a],wy=p[d+1]-p[a+1],wz=p[d+2]-p[a+2];cross(vx,vy,vz,wx,wy,wz,g,3);cross(wx,wy,wz,ux,uy,uz,g,6);cross(ux,uy,uz,vx,vy,vz,g,9);for(let i=3;i<12;i++)g[i]/=6;for(let i=0;i<3;i++)g[i]=-g[i+3]-g[i+6]-g[i+9];}
 function measure(B){let vol=0,min=Infinity;for(let k=0;k<B.vols.length;k++){const i=k*4,v=V(B.p,B.ts[i],B.ts[i+1],B.ts[i+2],B.ts[i+3]);vol+=v;min=Math.min(min,v/B.vols[k]);}let ek=0,es=0,strain=0;B.strain.fill(0);for(let i=0;i<B.N;i++)ek+=.5*B.mass[i]*(B.v[i*3]**2+B.v[i*3+1]**2+B.v[i*3+2]**2);for(const e of B.edges){const i=e.a*3,j=e.b*3,l=Math.hypot(B.p[i]-B.p[j],B.p[i+1]-B.p[j+1],B.p[i+2]-B.p[j+2]),q=Math.abs(l/e.L-1);strain=Math.max(strain,q);B.strain[e.a]=Math.max(B.strain[e.a],q);B.strain[e.b]=Math.max(B.strain[e.b],q);es+=.5*e.k*(l-e.L)**2;}return {vol,min,ek,es,strain,ed:B.dissipated,force:B.anchorForce}}
+
+function closest(p,a,b,c,x,y,z,out){
+ const ax=p[a*3],ay=p[a*3+1],az=p[a*3+2],ux=p[b*3]-ax,uy=p[b*3+1]-ay,uz=p[b*3+2]-az,vx=p[c*3]-ax,vy=p[c*3+1]-ay,vz=p[c*3+2]-az,wx=x-ax,wy=y-ay,wz=z-az;
+ const d00=ux*ux+uy*uy+uz*uz,d01=ux*vx+uy*vy+uz*vz,d11=vx*vx+vy*vy+vz*vz,d20=wx*ux+wy*uy+wz*uz,d21=wx*vx+wy*vy+wz*vz,den=d00*d11-d01*d01;
+ let best=Infinity,bu=0,bv=0;
+ function trial(u,v){const dx=ax+u*ux+v*vx-x,dy=ay+u*uy+v*vy-y,dz=az+u*uz+v*vz-z,d=dx*dx+dy*dy+dz*dz;if(d<best){best=d;bu=u;bv=v;}}
+ if(den>1e-20){const u=(d11*d20-d01*d21)/den,v=(d00*d21-d01*d20)/den;if(u>=0&&v>=0&&u+v<=1)trial(u,v);}
+ trial(clamp(d20/Math.max(1e-20,d00),0,1),0);trial(0,clamp(d21/Math.max(1e-20,d11),0,1));const t=clamp((d21-d20+d00-d01)/Math.max(1e-20,d00+d11-2*d01),0,1);trial(1-t,t);
+ out[0]=ax+bu*ux+bv*vx;out[1]=ay+bu*uy+bv*vy;out[2]=az+bu*uz+bv*vz;out[3]=1-bu-bv;out[4]=bu;out[5]=bv;return best;
+}
+function foldContact(B,P){
+ if(!P.foldCollision||P.quality==='low')return;
+ const side=B.side<0?'L':'R';if(P['ptosis'+side]<1&&P['volume'+side]<750)return;
+ const {p,r,faces,inv,fixed}=B,cell=.012,thick=.0025,hash=new Map(),tmp=new Float64Array(6),ref=new Float64Array(6);let work=0,hits=0;
+ const key=(x,y,z)=>x+','+y+','+z;
+ for(let j=0;j<faces.length;j+=3){const a=faces[j],b=faces[j+1],c=faces[j+2];if(fixed[a]&&fixed[b]&&fixed[c])continue;if((r[a*3+1]+r[b*3+1]+r[c*3+1])/3>B.mount+.012)continue;
+ const x0=Math.floor((Math.min(p[a*3],p[b*3],p[c*3])-thick)/cell),x1=Math.floor((Math.max(p[a*3],p[b*3],p[c*3])+thick)/cell),y0=Math.floor((Math.min(p[a*3+1],p[b*3+1],p[c*3+1])-thick)/cell),y1=Math.floor((Math.max(p[a*3+1],p[b*3+1],p[c*3+1])+thick)/cell),z0=Math.floor((Math.min(p[a*3+2],p[b*3+2],p[c*3+2])-thick)/cell),z1=Math.floor((Math.max(p[a*3+2],p[b*3+2],p[c*3+2])+thick)/cell);
+ if((x1-x0+1)*(y1-y0+1)*(z1-z0+1)>512)continue;for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(let z=z0;z<=z1;z++){const k=key(x,y,z);let arr=hash.get(k);if(!arr)hash.set(k,arr=[]);arr.push(j);}
+ }
+ for(const i of B.surface){if(!inv[i]||r[i*3+1]>B.mount+.015)continue;const j=i*3,arr=hash.get(key(Math.floor(p[j]/cell),Math.floor(p[j+1]/cell),Math.floor(p[j+2]/cell)));if(!arr)continue;
+ for(const fi of arr){if(++work>12000){B.foldHits+=hits;return;}const a=faces[fi],b=faces[fi+1],c=faces[fi+2];if(i===a||i===b||i===c)continue;const d=closest(p,a,b,c,p[j],p[j+1],p[j+2],tmp);if(d>=thick*thick)continue;
+ if(closest(r,a,b,c,r[j],r[j+1],r[j+2],ref)<.009**2)continue;
+ const len=Math.sqrt(d);if(len<1e-8)continue;const ids=[a,b,c],nx=(p[j]-tmp[0])/len,ny=(p[j+1]-tmp[1])/len,nz=(p[j+2]-tmp[2])/len;
+ let den=inv[i];for(let q=0;q<3;q++)den+=inv[ids[q]]*tmp[q+3]**2;if(den<=0)continue;const dl=(thick-len)*.85/den;p[j]+=nx*dl*inv[i];p[j+1]+=ny*dl*inv[i];p[j+2]+=nz*dl*inv[i];for(let q=0;q<3;q++){const k=ids[q]*3,w=inv[ids[q]]*tmp[q+3]*dl;p[k]-=nx*w;p[k+1]-=ny*w;p[k+2]-=nz*w;}hits++;
+ }
+ }B.foldHits+=hits;
+}
+
 function step(B,P,h,g,base,grabs){
  const {p,r,v,prev,inv,ts,vols,tmp}=B;prev.set(p);B.anchorForce=0;
  const damping=(P.gravity==="water"?15:1)*(1.2+B.age*1.5+P.g1+P.g2),decay=Math.exp(-damping*h);
@@ -73,6 +101,7 @@ function step(B,P,h,g,base,grabs){
   }
   for(const grab of grabs){if(grab.B!==B)continue;for(let i=0;i<B.N;i++){if(!inv[i])continue;const j=i*3,dx=r[j]-r[grab.i*3],dy=r[j+1]-r[grab.i*3+1],dz=r[j+2]-r[grab.i*3+2],w=Math.exp(-(dx*dx+dy*dy+dz*dz)/.0012)*.24;for(let k=0;k<3;k++)p[j+k]+=clamp((grab.target[k]+r[j+k]-r[grab.i*3+k]-p[j+k])*w,-.007,.007);}}
  }
+ if((B.foldClock++%3)===0)foldContact(B,P);
  // A unilateral signed-volume barrier. After the ordinary solver, repair severely compressed elements.
  for(let it=0;it<4;it++){let count=0;for(let k=0;k<vols.length;k++){const j=k*4,a=ts[j],b=ts[j+1],c=ts[j+2],d=ts[j+3],limit=vols[k]*.12,vol=V(p,a,b,c,d);if(vol>=limit)continue;count++;gradient(p,a,b,c,d,tmp);const ids=[a,b,c,d];let den=0;for(let q=0;q<4;q++){const z=q*3;den+=inv[ids[q]]*(tmp[z]**2+tmp[z+1]**2+tmp[z+2]**2);}if(den<1e-22)continue;const dl=(limit-vol)/den;for(let q=0;q<4;q++){const z=q*3,u=ids[q]*3;for(let axis=0;axis<3;axis++)p[u+axis]+=clamp(inv[ids[q]]*dl*tmp[z+axis],-.004,.004);}}B.inversionCorrections+=count;if(!count)break;}
  // If the local barrier cannot restore orientation, line-search toward the last valid configuration.
