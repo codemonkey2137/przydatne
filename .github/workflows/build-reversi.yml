@@ -1,0 +1,30 @@
+name: Build REVERSI-4
+on:
+  push:
+    branches: [main]
+    paths:
+      - reversi/build_reversi.py
+      - .github/workflows/build-reversi.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate and verify complete graph
+        run: python3 reversi/build_reversi.py reversi/index.html
+      - name: Commit only the generated game
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reversi/index.html
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Build REVERSI/4 1.1"
+          git push origin main
+      - name: Request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/pages/builds
