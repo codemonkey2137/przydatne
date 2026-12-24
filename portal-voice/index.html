@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>PORTAL VOICE LAB v14.2 — GLaDOS CLOSE STABLE / CYCKI.NEOCITIES.ORG</title>
+<title>PORTAL VOICE LAB v15 — GŁOS ŁAGODNY / CYCKI.NEOCITIES.ORG</title>
 <meta content="Syntezator tekstu i głosu inspirowany Portal: 54 presety brzmienia, reżyseria nut i pauz, proste opisy suwaków, formanty, autotune i zapis WAV." name="description"/>
 <style>
         @font-face {
@@ -333,14 +333,14 @@ Wciąż żyję.</textarea>
 <div><label class="portal-label" for="portal-tts-speed">TEMPO CZYTANIA <output id="portal-tts-speed-val">155 sł./min</output></label><input id="portal-tts-speed" max="280" min="80" step="5" type="range" value="155"/><small class="portal-help"><strong>Tempo lektora:</strong> w lewo mówi wolniej i wyraźniej, w prawo szybciej. To ustawienie głosu źródłowego, zanim trafi do efektów.</small></div>
 <div><label class="portal-label" for="portal-tts-pitch">TON SYNTEZATORA <output id="portal-tts-pitch-val">58 / 100</output></label><input id="portal-tts-pitch" max="99" min="1" type="range" value="58"/><small class="portal-help"><strong>Ton źródłowego głosu:</strong> w lewo syntetyczny lektor mówi niżej, w prawo wyżej. Działa PRZED korekcją nut i formantami; to inny suwak niż „PRZESUNIĘCIE GŁOSU”.</small></div>
 </div>
-<div class="portal-guide">Najprościej: uruchom ROBOT KOBIETA. Chcesz naturalniejszy głos? W Bibliotece modeli pobierz GOSIĘ lub DARKMANA, a następnie wybierz PIPER NEURAL. Bez pobranego modelu strona nie próbuje uruchamiać go sama przy otwarciu.</div>
+<div class="portal-guide">Najbliżej naturalnej mowy będzie PIPER / GOSIA (po pobraniu modelu). ROBOT KOBIETA to starszy, szorstki syntezator — nie potrafi brzmieć jak żywa aktorka. Na początek użyj łagodnego presetu i niskiej głośności.</div><div class="portal-quality" role="group" aria-label="Jakość i komfort głosu"><label class="portal-switch"><input checked id="portal-tts-quality" type="checkbox"><span>ŁAGODNY TOR GŁOSU / WYSOKA CZYTELNOŚĆ — ZALECANE</span></label><p class="portal-help">Włączony: nie rozrywa każdego zdania dodatkowymi efektami wysokości, łagodniej traktuje spółgłoski S i CZ, redukuje ostre pasmo, ogranicza przester. Wyłączony: dawna eksperymentalna obróbka z mocniejszymi nutami i formantami.</p><label class="portal-switch"><input checked id="portal-tts-no-harsh" type="checkbox"><span>NIE ZAMIENIAJ NIEUDANEGO GŁOSU NA SKRAJNIE SZTUCZNY SYNTEZATOR</span></label><p class="portal-help">Jeśli wybrany silnik nie ruszy, pokaże błąd zamiast po cichu podmienić go na skrzeczący tryb awaryjny. Możesz ten wybór wyłączyć.</p><div id="portal-quality-message" class="portal-tts-info" aria-live="polite">Odsłuch zaczyna od bezpieczniejszej głośności 30%. Najlepszy głos: Piper / Gosia, gdy model jest dostępny.</div></div>
 <p style="margin:9px 0;font-size:12px"><a href="#portal-model-library" style="color:#74e2c7">↳ POBIERZ GOSIĘ / DARKMANA · ZARZĄDZAJ CACHE MODELI</a></p>
 <label class="portal-switch" style="margin-top:13px"><input checked="" id="portal-tts-autowav" type="checkbox"/><span>AUTOMATYCZNIE NAGRAJ GOTOWY GŁOS DO WAV (WSZYSTKIE SILNIKI)</span></label>
 <div class="portal-actions portal-tts-actions">
 <button class="portal-btn" id="portal-tts-speak" type="button">▶ CZYTAJ Z EFEKTAMI</button>
 <button class="portal-btn portal-outline" id="portal-tts-stop" type="button">■ PRZERWIJ MOWĘ</button><button class="portal-btn portal-outline" id="portal-tts-preview" type="button">♫ PRÓBA: DWA WERSY (BEZ ZMIANY EDYCJI)</button>
 </div>
-<div aria-live="polite" class="portal-tts-info" id="portal-tts-info" role="status">Startuje lekki ROBOT KOBIETA (bez pobierania 63 MB). Jeżeli Gosia jest zapisana, wybiorę ją z pamięci. Piper można pobrać i uruchomić jawnie w Bibliotece modeli.</div>
+<div aria-live="polite" class="portal-tts-info" id="portal-tts-info" role="status">Na start dostępny jest lekki robot z łagodną korekcją. Dla bardziej naturalnej barwy wybierz Piper / Gosia po pobraniu modelu. Żaden silnik nie będzie podmieniony po cichu.</div>
 </section>
 <section aria-label="Reżyseria melodii i pauz" class="portal-director" id="portal-director">
 <h2>03 / REŻYSERIA GŁOSU — NUTY I PAUZY</h2>
@@ -397,7 +397,7 @@ Wciąż żyję.</textarea>
 <div class="portal-two">
 <div class="portal-section"><h2>01 / MODUŁ SYNTEZY</h2>
 <label class="portal-label" for="portal-preset">GŁOS MASZYNY</label>
-<select id="portal-preset"><optgroup label="NOWOŚĆ v14 / GLaDOS — BLISKI GŁOS"><option selected="" value="gladosCloseV14">GLaDOS / WIERNA BARWA — sucho, wyraźnie, bez przesteru</option><option value="gladosSongV14">GLaDOS / WCIĄŻ ŻYJĘ — spokojny śpiew maszyny</option></optgroup>
+<select id="portal-preset"><optgroup label="GLaDOS — ŁAGODNE I PRECYZYJNE"><option selected="" value="gladosVelvetV15">GLaDOS / AKSAMITNA — miękka, bez ostrego syntetycznego nalotu</option><option value="gladosCloseV14">GLaDOS / WIERNA BARWA — sucho, wyraźnie, bez przesteru</option><option value="gladosSongV14">GLaDOS / WCIĄŻ ŻYJĘ — spokojny śpiew maszyny</option></optgroup>
 <option value="glados1">GLaDOS / PORTAL 1 — chłodna, mocny autotune</option>
 <option value="glados2">GLaDOS / PORTAL 2 — jasna, płynniejsza</option>
 <option value="turret">WIEŻYCZKA / wysoki głos</option>
@@ -487,7 +487,7 @@ Wciąż żyję.</textarea>
 <label class="portal-switch"><input id="portal-monitor" type="checkbox"/><span>ODSŁUCH PRZETWORZONEGO GŁOSU</span></label>
 <label class="portal-switch" style="margin-top:12px"><input id="portal-raw" type="checkbox"/><span>PORÓWNANIE A/B: GŁOS ORYGINALNY</span></label>
 <p class="portal-small">Przy mikrofonie użyj słuchawek. Odsłuch przez głośniki może powodować głośne sprzężenie.</p>
-<div class="portal-control"><label for="portal-volume">GŁOŚNOŚĆ ODSŁUCHU <output id="portal-volume-val">45%</output></label><input id="portal-volume" max="100" min="0" type="range" value="45"/><small class="portal-help"><strong>Po ludzku:</strong> jak głośno słychać odsłuch w przeglądarce. Nie zmienia tonu ani charakteru głosu. Przy mikrofonie użyj słuchawek.</small></div>
+<div class="portal-control"><label for="portal-volume">GŁOŚNOŚĆ ODSŁUCHU <output id="portal-volume-val">30%</output></label><input id="portal-volume" max="100" min="0" type="range" value="30"/><small class="portal-help"><strong>Po ludzku:</strong> jak głośno słychać odsłuch w przeglądarce. Nie zmienia tonu ani charakteru głosu. Przy mikrofonie użyj słuchawek.</small></div>
 <div class="portal-line"></div>
 <p class="portal-small">Na słabszych telefonach analiza widma może powodować trzaski. Dla mniej wydajnego sprzętu ustaw „SIŁA PRZESUNIĘCIA FORMANTÓW” na 0%. Nagranie WAV działa niezależnie od włączonego odsłuchu.</p>
 <div class="portal-actions portal-record-actions"><button class="portal-btn portal-rec" disabled="" id="portal-rec" type="button">● NAGRYWAJ</button><button class="portal-btn portal-outline" disabled="" id="portal-endrec" type="button">■ ZAKOŃCZ</button></div>
@@ -808,6 +808,7 @@ const $=id=>document.getElementById(id);
 const dom={mic:$('portal-mic'),stop:$('portal-stop'),file:$('portal-file'),player:$('portal-player'),state:$('portal-state'),led:$('portal-led'),message:$('portal-message'),scope:$('portal-scope'),preset:$('portal-preset'),monitor:$('portal-monitor'),vol:$('portal-volume'),rec:$('portal-rec'),endrec:$('portal-endrec'),timer:$('portal-timer'),download:$('portal-download'),result:$('portal-result'),raw:$('portal-raw'),notes:$('portal-notes'),pitchinfo:$('portal-pitchinfo'),tuneinfo:$('portal-tuneinfo')};
 const KEYS=['pitch','tune','formant','preserve','robot','metal','crush','echo','glitch','stability'];
 const PRESETS={
+  gladosVelvetV15:{pitch:0,tune:30,formant:0.6,preserve:18,robot:0,metal:0,crush:0,echo:0,glitch:0,stability:82,notes:'chromatic'},
   gladosCloseV14:{pitch:0,tune:86,formant:2.25,preserve:94,robot:0,metal:7,crush:0,echo:2,glitch:0,stability:96,notes:'chromatic'},
   gladosSongV14:{pitch:0.5,tune:97,formant:2.7,preserve:97,robot:0,metal:10,crush:0,echo:9,glitch:0,stability:97,notes:'three'},
   gladosDialogue:{pitch:0,tune:82,formant:2.1,preserve:98,robot:0,metal:8,crush:0,echo:2,glitch:0,stability:94,notes:'chromatic'},
@@ -873,9 +874,10 @@ const PRESET_EXPLAIN={"glados1":"Najbardziej wyrazisty stary profil. Trzy nuty, 
 Object.assign(PRESET_EXPLAIN,{gladosVerse:'Sucha, bliska zwrotka z równym tonem. Niewiele echa, żeby słowa pozostały zrozumiałe.',gladosChorus:'Podnosi melodię i mocniej usztywnia nuty. Lepszy do refrenu niż do rozmowy.',gladosFinale:'Wyższy, dumnie mechaniczny finał: mocno trzyma nuty, a pogłos daje przestrzeń.',gladosWhisper:'Bardzo bliski, suchy głos. Mniej metaliczności, więcej chłodnej intymności.',gladosFrost:'Maksymalnie stabilny ton, bardzo mało echa i ziarnistości. Precyzyjny komunikat.',gladosGentle:'Niemal ludzka, ale nienaturalnie równa. Dobra do melancholijnych kwestii.',gladosPoison:'Szyderczo podbarwiony głos. Mocne rezonanse i wyraźnie sztuczna melodia.',gladosErrorSoft:'Niewielkie awarie i drżenia, nie tak niszczące jak pełny uszkodzony rdzeń.',gladosBass:'Niższy aparat mowy; komora wydaje się większa, ale część samogłosek może brzmieć ciemno.',gladosBright:'Jaśniejsza mowa bez hałasu: sylaby bardziej świetliste i delikatnie metaliczne.',gladosMelody:'Sztywna, schodkowa melodia, mało pobocznych efektów. Najczytelniejszy autotune.',gladosDistant:'Jak gdyby słuchać GLaDOS z dalszego końca laboratorium. Wiele odbić, gorsza czytelność.',gladosTape:'Głos przepuszczony przez zużyty magnetofon. Chropowaty, nierówny, analogowo brudny.',gladosBroadcast:'Uroczysty megafon laboratoryjny. Dłuższe zdania, wielka pusta sala.',robotVelvet:'Łagodny elektroniczny głos, najmniej męczący do dłuższych tekstów.',robotGlass:'Cienki, krystaliczny ton. Dobrze eksponuje wysokie samogłoski.',robotTin:'Dużo metalicznego brzęczenia. Specjalnie groteskowy i nienaturalny.',robotSiren:'Wysoki, przenikliwy głos alarmowy. Lepiej do krótkich okrzyków.',coreLament:'Powolniejszy, melancholijny rdzeń, bez ciężkiego uszkodzenia.',coreStatic:'Skrajny efekt rozbitego sygnału: celowo bardzo mała czytelność.',coreSleep:'Ciemny i senny, ze znacznym pogłosem. Do narracji o pustych salach.',coreSpark:'Ostre trzaski, szybkie skoki i szorstka elektronika. Efekt demonstracyjny.',labMinimal:'Zupełnie sucho i czytelnie. Dobrze sprawdzić, czy problemy powodują efekty.',labGrand:'Wielka komora pełna odbić. Dobre do komunikatów, kiepskie do szybkiej mowy.',labPhone:'Stary telefon laboratoryjny z ograniczoną barwą. Brzmi ciasno i sucho.',labEmergency:'Syrena, metal i usterki. Pilny komunikat z wieżyczki.'});
 PRESET_EXPLAIN.gladosDialogue='Mowa możliwie bliska GLaDOS: kobiecy głos, nieco wyższe formanty, melodyka bez wibrata, bardzo mało metalu i pogłosu. Najlepiej z PIPER / Gosia.';PRESET_EXPLAIN.gladosVocalStudio='Wersja do tekstu WCIĄŻ ŻYJĘ: nuty i wydłużane końcówki, bez metalicznych trzasków. Dla melodii wybierz w reżyserii GLaDOS / WOKAL.';PRESET_EXPLAIN.gladosStudio='Najbliższy studyjnej obróbce GLaDOS: dźwięk płynny, kontrolowane trzy nuty, podniesione formanty, bez brudu, przesteru ani dużego echa.';PRESET_EXPLAIN.gladosStudioSong='GLaDOS w wersji śpiewnej: wyższe formanty, wolniejsze wybrzmiewanie i ostrzejsze nuty. Rytm układa edytor fraz.';
 Object.assign(PRESET_EXPLAIN,{gladosCloseV14:'Najbliższy suchy, kobiecy charakter GLaDOS w granicach głosu bazowego: bardzo mało metalu, prawie brak echa, podniesiona barwa i spokojne nuty. Najlepiej z PIPER / GOSIA.',gladosSongV14:'Do polskiego tekstu WCIĄŻ ŻYJĘ. Wyraźniejsze nuty, umiarkowane formanty, bez trzasków. W reżyserii dobierz GLaDOS / PRECYZYJNY DIALOG.'});
+PRESET_EXPLAIN.gladosVelvetV15='Najłagodniejsza wersja: kobiecy głos w pierwszym planie, bez dodatkowego szeleszczenia i rozrywania samogłosek; szczególnie zalecana z Piper / Gosia. Stary agresywny tor możesz włączyć, odznaczając ŁAGODNY TOR GŁOSU.';
 function presetDescription(){const key=dom.preset.value;const node=$('portal-preset-description');if(node)node.textContent=PRESET_EXPLAIN[key]||'Wybierz brzmienie, by przeczytać jego opis.';}
 const params={...PRESETS.gladosCloseV14};
-let ctx,stream,micSrc,fileSrc,fileURL,sourceBus,scriptNode,recNode,hp,eqs=[],deesser,lp,shaper,ring,lfo,lfoGain,compressor,delay,delayGain,feedback,reverb,revGain,doubler,doublerGain,processedGain,bypassGain,output,limiter,analyser,monitorGain;
+let ctx,stream,micSrc,fileSrc,fileURL,sourceBus,scriptNode,recNode,hp,eqs=[],deesser,lp,shaper,ring,lfo,lfoGain,compressor,delay,delayGain,feedback,reverb,revGain,doubler,doublerGain,processedGain,bypassGain,output,comfortMid,comfortHigh,limiter,analyser,monitorGain;const smoothCurve=new Float32Array(512);for(let i=0;i<smoothCurve.length;i++)smoothCurve[i]=2*i/(smoothCurve.length-1)-1;const qualityOn=()=>$('portal-tts-quality').checked;
 const studioIds=['rigidity','glide','clarity'];const studioVal=k=>Number($('portal-studio-'+k).value);const studioEnabled=()=>!!$('portal-studio-enabled').checked;function studioLabels(){for(const k of studioIds)$('portal-studio-'+k+'-val').textContent=studioVal(k)+'%';}studioLabels();
 let ttsSrc=null,ttsTicket=0,ttsSpeech=null,ttsLibraryPromise=null,ttsSystemVoices=[],ttsLastMode='';
 let active='',recording=false,recordPending=false,recordChunks=[],recordCount=0,recordStarted=0,recordTimer,downloadURL;
@@ -986,6 +988,7 @@ function createDSP(){
    const bits=Math.max(5,Math.round(16-crush*.095)),quant=Math.pow(2,bits-1),hold=1+Math.floor(crush/11);
    for(let i=0;i<out.length;i++){
      const x=input[i]||0;st.buffer[st.write]=x;
+     if(st.directed&&qualityOn()){out[i]=readLag(512);st.write=(st.write+1)&MASK;st.totalSamples++;continue;}
      const sm=studioEnabled()?(0.0015+(1-studioVal("glide")/100)*.009):.0008;st.ratio+=sm*(st.goal-st.ratio);
      const ratio=st.ratio;
      const a=st.phase,b=(a+.5)%1,w=Math.sin(Math.PI*a)**2;
@@ -1015,7 +1018,7 @@ function createDSP(){
    }else{st.frequency=0;st.confidence=0;st.goal=Math.pow(2,params.pitch/12)}
    if(st.processedFrames-st.meterTick>ctx.sampleRate*.11){st.meterTick=st.processedFrames;
      dom.pitchinfo.textContent=st.frequency>0?noteName(Math.round(69+12*Math.log2(st.frequency/440)))+' · '+Math.round(st.frequency)+' Hz':'—';
-     dom.tuneinfo.textContent=st.frequency>0&&params.tune>0?noteName(st.note)+' / korekcja '+Math.round(params.tune)+'%':'—';
+     dom.tuneinfo.textContent=st.directed&&qualityOn()?'ŁAGODNY TOR · BEZ POWTÓRNEGO STROJENIA':st.frequency>0&&params.tune>0?noteName(st.note)+' / korekcja '+Math.round(params.tune)+'%':'—';
    }
  };
  return node;
@@ -1048,7 +1051,7 @@ async function setup(){
  compressor.connect(delay);delay.connect(delayGain);delayGain.connect(output);delay.connect(feedback);feedback.connect(delay);
  compressor.connect(reverb);reverb.connect(revGain);revGain.connect(output);
  compressor.connect(doubler);doubler.connect(doublerGain);doublerGain.connect(output);
- output.connect(limiter);limiter.connect(analyser);
+ comfortMid=ctx.createBiquadFilter();comfortMid.type='peaking';comfortMid.frequency.value=3100;comfortMid.Q.value=.75;comfortHigh=ctx.createBiquadFilter();comfortHigh.type='highshelf';comfortHigh.frequency.value=5700;output.connect(comfortMid);comfortMid.connect(comfortHigh);comfortHigh.connect(limiter);limiter.connect(analyser);
  if(ctx.createScriptProcessor){recNode=ctx.createScriptProcessor(4096,1,1);analyser.connect(recNode);recNode.connect(monitorGain);
    recNode.onaudioprocess=e=>{const input=e.inputBuffer.getChannelData(0),out=e.outputBuffer.getChannelData(0);out.set(input);if(recording)acceptChunk(new Float32Array(input))};
  }else{analyser.connect(monitorGain);info('Tryb uproszczony: brak automatycznej korekcji nut i WAV.',true)}
@@ -1059,17 +1062,17 @@ function applyFx(){getParams();labelValues();if(!ctx)return;
  const freq=[540,1050,2350,3700],gain=[3.1,4.8,4.6,2.7];
  eqs.forEach((q,i)=>{q.frequency.setTargetAtTime(studio?[510,1130,2350,3950][i]:freq[i],t,.06);q.gain.setTargetAtTime(m*gain[i]*(studio?.72:1)+(studio?[.3,.6,1.7,1.4][i]*clarity:0),t,.06)});deesser.gain.setTargetAtTime(studio?(-1.3-clarity*3.3):0,t,.07);
  lp.frequency.setTargetAtTime(studio?Math.max(5200,9200-1100*m):9000-4100*m,t,.06);
- shaper.curve=curve(studio?1.7+params.crush*.1:4+params.crush*.23+m*19);
+ shaper.curve=qualityOn()?smoothCurve:curve(studio?1.7+params.crush*.1:4+params.crush*.23+m*19);
  ring.gain.setTargetAtTime(1-r*.2,t,.04);lfoGain.gain.setTargetAtTime(r*(studio?.045:.3),t,.04);lfo.frequency.setTargetAtTime(21+r*47,t,.05);
  delayGain.gain.setTargetAtTime(params.echo*(studio?.0017:.003),t,.06);feedback.gain.setTargetAtTime(.05+params.echo*.002,t,.06);
  revGain.gain.setTargetAtTime(params.echo*(studio?.0024:.0035),t,.06);
- doublerGain.gain.setTargetAtTime(studio?.004:.08+m*.06,t,.06);compressor.ratio.setTargetAtTime(studio?3.1:4.5,t,.07);
+ doublerGain.gain.setTargetAtTime(qualityOn()?0:studio?.004:.08+m*.06,t,.06);compressor.ratio.setTargetAtTime(qualityOn()?2.5:studio?3.1:4.5,t,.07);compressor.threshold.setTargetAtTime(qualityOn()?-19:-27,t,.07);comfortMid.gain.setTargetAtTime(qualityOn()?-3.2:0,t,.08);comfortHigh.gain.setTargetAtTime(qualityOn()?-5.0:0,t,.08);
  hp.frequency.setTargetAtTime(['gladosCloseV14','gladosSongV14'].includes(dom.preset.value)?105:140,t,.07);
  const raw=dom.raw.checked;
- processedGain.gain.setTargetAtTime(raw?0:.83,t,.04);bypassGain.gain.setTargetAtTime(raw?1:0,t,.04);
+ processedGain.gain.setTargetAtTime(raw?0:qualityOn()?.73:.83,t,.04);bypassGain.gain.setTargetAtTime(raw?1:0,t,.04);
  updateMonitor();
 }
-function updateMonitor(){labelValues();if(monitorGain&&ctx)monitorGain.gain.setTargetAtTime(dom.monitor.checked?Number(dom.vol.value)*.008:0,ctx.currentTime,.02)}
+function updateMonitor(){labelValues();if(monitorGain&&ctx)monitorGain.gain.setTargetAtTime(dom.monitor.checked?Number(dom.vol.value)*(qualityOn()?.006:.008):0,ctx.currentTime,.02)}
 function detach(){if(ttsSrc){try{ttsSrc.onended=null;ttsSrc.stop();ttsSrc.disconnect()}catch{}ttsSrc=null} if(micSrc){try{micSrc.disconnect()}catch{}micSrc=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  if(fileSrc){try{fileSrc.disconnect()}catch{}}dom.player.pause();active='';buttons();status('APERTURE VOICE INTERFACE / STANDBY');st.note=-1;st.candidate=-1;st.candidateCount=0;st.ratio=1;st.goal=1;st.phase=0;st.buffer.fill(0);st.shifted.fill(0);st.ola.fill(0);st.totalSamples=0;transfer.fill(0);st.frequency=0;st.directed=false;dom.pitchinfo.textContent='—';dom.tuneinfo.textContent='—'}
 async function microphone(){if(active==='mic'){stopAll();return}try{stopAll();
@@ -1457,25 +1460,24 @@ async function pdSynthesize(overrideParts=null,engineOverride=null){
  const result=[],sr=ctx.sampleRate;if(!Number.isSafeInteger(sr)||sr<8000||sr>192000)throw Error('Nieprawidłowa częstotliwość dźwięku');
  for(let i=0;i<serial.length;i++){
   if(pdBuild!==ttsTicket)throw Error('Anulowano syntezę.');
-  const part=serial[i],eng=engineOverride||pd('tts-engine').value,voice=eng==='piper'?pd('tts-voice').value:eng==='robot'?'f2':'f2',key=JSON.stringify([eng,part.text,voice,pd('tts-speed').value,pd('tts-pitch').value]);
+  const part=serial[i],eng=engineOverride||pd('tts-engine').value,hq=qualityOn(),voice=eng==='piper'?pd('tts-voice').value:eng==='robot'?pd('tts-voice').value:'f2',sourceSpeed=Number(pd('tts-speed').value),hqSpeed=Math.max(80,Math.min(280,Math.round(sourceSpeed*100/part.length))),key=JSON.stringify([eng,part.text,voice,hq?hqSpeed:sourceSpeed,pd('tts-pitch').value,hq?'HQ':'EXPERIMENTAL']);
   let unmodified=pdCache.get(key);
   if(!unmodified){
    if(eng==='robot'){
-    const raw=meSpeak.speak(part.text,{voice:'pl',variant:voice,speed:Number(pd('tts-speed').value),pitch:Number(pd('tts-pitch').value),amplitude:100,nostop:true,rawdata:true});
+    const raw=meSpeak.speak(part.text,{voice:'pl',variant:voice,speed:hq?hqSpeed:sourceSpeed,pitch:Number(pd('tts-pitch').value),amplitude:hq?82:100,nostop:true,rawdata:true});
     if(!raw)throw Error('meSpeak nie wygenerował fragmentu '+(i+1));
     const decoded=await ctx.decodeAudioData(pdSafeBuffer(raw));unmodified=pdTrim(pdSamples(decoded,sr),sr);
    }else if(eng==='piper'){
-    const piper=await loadPiper();let res=await piper.speak(part.text,{lengthScale:Math.max(.6,155/Number(pd('tts-speed').value))});
+    const piper=await loadPiper();let res=await piper.speak(part.text,{lengthScale:Math.max(.6,Math.min(2.4,155/sourceSpeed*(hq?part.length/100:1)))});
     if(!res||!Number.isSafeInteger(res.length)||res.length<8||res.length>piper.sampleRate*50)throw Error('Piper zwrócił niepoprawną długość dźwięku');const a=ctx.createBuffer(1,res.length,piper.sampleRate);a.copyToChannel(res,0);unmodified=pdTrim(pdSamples(a,sr),sr);
    }else{
     const res=archiveSpeakChunk(part.text,sr);unmodified=pdTrim(res.samples,sr);
    }
    if(pdCache.size>90)pdCache.clear();pdCache.set(key,unmodified);
   }
-  try{if(!unmodified?.length||unmodified.length>sr*45)throw Error('Pusta lub zbyt długa próbka');const ratio=Math.pow(2,part.tone/12),pitched=pdResamplePitch(unmodified,ratio);
-  const stretched=pdStretch(pitched,unmodified.length*part.length/100);
-  result.push({samples:pdCondition(stretched,sr,part.energy),gap:part.gap});}catch(e){throw Error('Fragment '+(i+1)+' „'+part.text.slice(0,45)+'”: '+(e.message||e))}
-  if(i%3===0){pdSetMessage('Składam frazy: '+(i+1)+'/'+serial.length+'. Stroję nuty i rozciągam czas bez zmiany wysokości.');await new Promise(r=>setTimeout(r,0))}
+  try{if(!unmodified?.length||unmodified.length>sr*45)throw Error('Pusta lub zbyt długa próbka');let rendered;if(hq){const semitone=pdClamp(part.tone*.11,eng==='piper'?-.4:-.8,eng==='piper'?.4:.8);rendered=Math.abs(semitone)<.06?new Float32Array(unmodified):pdResamplePitch(unmodified,Math.pow(2,semitone/12));}else{const ratio=Math.pow(2,part.tone/12),pitched=pdResamplePitch(unmodified,ratio);rendered=pdStretch(pitched,unmodified.length*part.length/100)}
+  result.push({samples:pdCondition(rendered,sr,hq?Math.min(100,part.energy)*.91:part.energy),gap:part.gap});}catch(e){throw Error('Fragment '+(i+1)+' „'+part.text.slice(0,45)+'”: '+(e.message||e))}
+  if(i%3===0){pdSetMessage('Składam frazy: '+(i+1)+'/'+serial.length+(hq?'. Łagodne tempo i subtelne akcenty bez niszczącego rozciągania.':'. Stroję nuty i rozciągam czas bez zmiany wysokości.'));await new Promise(r=>setTimeout(r,0))}
  }
  const mixed=pdJoin(result,sr),buffer=ctx.createBuffer(1,mixed.length,sr);buffer.copyToChannel(mixed,0);
  return buffer;
@@ -1484,7 +1486,7 @@ async function speakDirected(mode='full'){
  const text=pd('text').value.trim();if(!text){pdSetMessage('Wpisz tekst do przeczytania.',true);return}
  stopAll();const ticket=ttsTicket;pdBuild=ticket;const preview=mode==='preview';const firstLines=preview?pd('text').value.split(/\r?\n/).map(pdText).filter(Boolean).slice(0,2):[];const previewParts=preview?firstLines.map((s,i)=>pdDefault(s,i,pd('part-style').value)):null;
  try{
-  await setup();pdSetMessage('Przygotowuję wybrany głos…');const wanted=pd('tts-engine').value,chain=wanted==='piper'?['piper','robot','archive']:wanted==='robot'?['robot','archive']:['archive'];
+  await setup();pdSetMessage('Przygotowuję wybrany głos…');const wanted=pd('tts-engine').value,stay=$('portal-tts-no-harsh').checked,chain=wanted==='piper'?(stay?['piper']:['piper','robot','archive']):wanted==='robot'?(stay?['robot']:['robot','archive']):['archive'];
   let buffer=null,realEngine='',failureLog=[];
   for(const engine of chain){
    if(ticket!==ttsTicket)return;
@@ -1502,7 +1504,7 @@ async function speakDirected(mode='full'){
   if(pd('tts-autowav').checked&&recNode)startRecording();
   ttsSrc.onended=()=>endTtsAudio(ticket);
   ttsSrc.start();pdSetMessage('Odtwarzam '+(preview?previewParts.length:pdParts.length)+' fragmentów · '+buffer.duration.toFixed(1)+' s. '+(preview?'Próba bez zmiany tekstu i edycji.':'Gotowy WAV z filtrami zostanie zapisany przez rejestrator.')+(fallbackUsed?' '+fallbackUsed:''));
-  ttsMessage('REŻYSERIA: wybrane nuty, długości i pauzy płyną przez formanty oraz efekty GLaDOS.');
+  ttsMessage(qualityOn()?'ŁAGODNY ODSŁUCH: spokojne tempo, bez ponownego rozciągania samogłosek i bez ostrego cyfrowego przesteru.':'TRYB EKSPERYMENTALNY: pełna korekcja nut, formantów i mocniejsze efekty.');
  }catch(e){if(ticket!==ttsTicket)return;pdSetMessage('Błąd: '+(e.message||e),true);ttsMessage('Reżyseria: '+(e.message||e)+'. Spróbuj przycisku PRÓBA z głosem ARCHIVE SYNTH, aby sprawdzić silnik.',true);info('Reżyseria TTS: '+(e.message||e),true)}
 }
 function pdSaveProject(){const data={format:'portal-prosody-v1',text:pd('text').value,mode:pd('part-mode').value,style:pd('part-style').value,parts:pdParts};
@@ -1526,7 +1528,7 @@ pd('part-reference').addEventListener('change',e=>{const file=e.target.files?.[0
  pdReferenceURL=URL.createObjectURL(file);const player=pd('part-reference-player');player.src=pdReferenceURL;player.hidden=false;pdSetMessage('Próbka referencyjna: '+file.name+'. Porównuj ręcznie z wygenerowanym głosem.');});
 pdMake();
 
-$('portal-text').addEventListener('input',ttsLabels);
+$('portal-tts-quality').addEventListener('change',()=>{applyFx();$('portal-quality-message').textContent=qualityOn()?'Łagodny tor włączony: mniejsze zniekształcenia, łagodniejsze S i CZ, mniej trzasków.':'Tryb eksperymentalny włączony: poprzednia agresywna obróbka.';});$('portal-text').addEventListener('input',ttsLabels);
 $('portal-tts-speed').addEventListener('input',ttsLabels);
 $('portal-tts-pitch').addEventListener('input',ttsLabels);
 let portalEngineManuallyChosen=false;$('portal-tts-engine').addEventListener('change',()=>{portalEngineManuallyChosen=true;stopAll();ttsChangeEngine()});if(window.PortalModelStore?.get){PortalModelStore.get('gosia').then(saved=>{if(!saved||portalEngineManuallyChosen||active)return;ttsMessage('Gosia jest zapisana w cache. Możesz wybrać PIPER / GOSIA; domyślny lekki robot pozostaje aktywny, dopóki sam nie wybierzesz innego silnika.');}).catch(()=>{});}
@@ -1566,7 +1568,7 @@ document.querySelectorAll('[data-play-demo]').forEach(button=>button.addEventLis
 
 dom.mic.addEventListener('click',microphone);dom.stop.addEventListener('click',stopAll);dom.file.addEventListener('change',e=>useFile(e.target.files?.[0]));
 dom.monitor.addEventListener('change',updateMonitor);dom.vol.addEventListener('input',updateMonitor);dom.raw.addEventListener('change',applyFx);
-dom.preset.addEventListener('change',()=>{const p=PRESETS[dom.preset.value];if(p){for(const k of KEYS)$("portal-"+k).value=p[k];dom.notes.value=p.notes;dom.raw.checked=dom.preset.value==='natural';if(['gladosStudio','gladosStudioSong','gladosDialogue','gladosVocalStudio','gladosCloseV14','gladosSongV14'].includes(dom.preset.value))$('portal-studio-enabled').checked=true;else $('portal-studio-enabled').checked=false;applyFx()}presetDescription()});
+dom.preset.addEventListener('change',()=>{const p=PRESETS[dom.preset.value];if(p){for(const k of KEYS)$("portal-"+k).value=p[k];dom.notes.value=p.notes;dom.raw.checked=dom.preset.value==='natural';if(['gladosVelvetV15','gladosStudio','gladosStudioSong','gladosDialogue','gladosVocalStudio','gladosCloseV14','gladosSongV14'].includes(dom.preset.value))$('portal-studio-enabled').checked=true;else $('portal-studio-enabled').checked=false;applyFx()}presetDescription()});
 for(const k of KEYS)$("portal-"+k).addEventListener('input',()=>{dom.preset.value='custom';dom.raw.checked=false;applyFx();presetDescription()});dom.notes.addEventListener('change',()=>{dom.preset.value='custom';dom.raw.checked=false;applyFx();presetDescription()});
 for(const k of studioIds)$('portal-studio-'+k).addEventListener('input',()=>{studioLabels();applyFx()});$('portal-studio-enabled').addEventListener('change',()=>{applyFx();$('portal-studio-message').textContent=studioEnabled()?'Studyjne wygładzanie włączone. Nuty, formanty i spółgłoski pod większą kontrolą.':'Tryb studyjny wyłączony: stare presety działają jak dotychczas.'});$('portal-v14-apply').addEventListener('click',()=>{$('portal-part-style').value='gladosCloseV14';pdMake();$('portal-studio-message').textContent='Ułożono spokojną melodię, ważne akcenty i wyraźniejsze pauzy. Możesz edytować każdy klocek.';});$('portal-studio-prosody').addEventListener('click',()=>{$('portal-part-style').value='studio';pdMake();$('portal-studio-message').textContent='Ułożono nuty i pauzy w stylu GLaDOS Studio. Ręczne ustawienia fraz zastąpiono nowym scenariuszem.';});
 dom.rec.addEventListener('click',startRecording);dom.endrec.addEventListener('click',endRecording);
