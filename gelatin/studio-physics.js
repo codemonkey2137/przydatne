@@ -201,3 +201,5 @@ function lean(bone, travel, gain, toLocal, restQ) {
 
 export function configure(c){FREQ_HZ=c.freq;DAMPING=c.damping;MAX_TRAVEL=c.travel/1000;OVERTRAVEL=c.over;DEPTH_GAIN=c.depth;PRESS_IN=c.press/1000;FREQ_SPREAD=c.spread;DAMPING_SPREAD=c.dampSpread;CONTACT_GAP=c.gap/1000;CONTACT_STIFFNESS=c.contact;CONTACT_SOFT=c.contactSoft/1000;CONTACT_DRAG=c.drag;CONTACT_MAX=c.contactMax/1000;SQUASH=c.squash;SWING=c.swing;SLIDE=c.slide;SUBSTEP_HZ=c.hz;TIP_FREQ_HZ=c.tipFreq;TIP_DAMPING=c.tipDamp;TIP_GAIN=c.tipGain;TIP_TRAVEL=c.tipTravel/1000;TIP_SWING=c.tipSwing;TIP_W=2*Math.PI*TIP_FREQ_HZ;for(let i=0;i<springs.length;i++){springs[i].w=2*Math.PI*FREQ_HZ*(1+FREQ_SPREAD*i);springs[i].zeta=DAMPING*(1+DAMPING_SPREAD*i);}}
 export function reset(){for(const s of springs){s.x.set(0,0,0);s.v.set(0,0,0);s.y.set(0,0,0);s.u.set(0,0,0);s.heading.set(0,0,0);s.slow=0;}press=0;parted=true;pushed=false;drive.set(0,0,0);if(springs.length===2)pose();}
+
+export function poseExternal(){if(springs.length===2)pose();}
