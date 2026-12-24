@@ -4,13 +4,13 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const defaults={nacEnabled:true,nacHeight:6,nacDiameter:12,areolaDiameter:38,ductCount:17,montgomery:12,circ:.18,rad:.15,elongation:.45,tauOn:8,tauOff:50,threshold:.4,sigmoidGain:8,ks:1,tonus:.05,stress:0,afferent:1,autonomic:1,inversion:0,nerve:4,thermalCase:'A',perfusion:.004,ambient:25,humidity:50,airflow:0,convection:6,wet:false,clothing:'none',no:0,thermalMap:false,sensationMap:false,anatomy:false,section:false,sectionPos:0,thermalSpeed:1,ita:35,melanin:.35,hemoglobin:.35,undertone:0,carotene:.12,tan:0,pigment:-.12,pores:.3,freckles:.1,stretchMarks:.1,weightCycles:0,births:0,cycleDay:14,cooper:1,skinFactor:1,plasticity:0,typicality:.75,profileName:'Profil 1'};
 function state(B,P){const a=B.apex*3,rad=P.areolaDiameter*.0005,T=new Float64Array(B.N),C=new Float64Array(B.N),area=new Float64Array(B.N),w=new Float64Array(B.N),surf=new Set(B.surface);
  for(let i=0;i<B.N;i++){const j=i*3,d=Math.hypot(B.r[j]-B.r[a],B.r[j+1]-B.r[a+1],B.r[j+2]-B.r[a+2]);w[i]=Math.exp(-d*d/(rad*rad));T[i]=surf.has(i)?34+.6*w[i]:36;C[i]=Math.max(.00001,B.mass[i]*3600);}
- T[B.apex]=34.6+(P.thermalCase==='B'?.4:-1);
+ const surfaceT=34.6+(P.thermalCase==='B'?.4:-1);T[B.apex]=34.6;
  for(let j=0;j<B.faces.length;j+=3){const a=B.faces[j],b=B.faces[j+1],c=B.faces[j+2];if(B.fixed[a]&&B.fixed[b]&&B.fixed[c])continue;const p=B.r,x=a*3,y=b*3,z=c*3,ux=p[y]-p[x],uy=p[y+1]-p[x+1],uz=p[y+2]-p[x+2],vx=p[z]-p[x],vy=p[z+1]-p[x+1],vz=p[z+2]-p[x+2],ar=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/6;area[a]+=ar;area[b]+=ar;area[c]+=ar;}
  const edges=B.edges.map(e=>({a:e.a,b:e.b,G:.29*e.vol/(e.L*e.L),L:e.L,k:e.k,w:(w[e.a]+w[e.b])*.5}));
- return {T,C,area,w,edges,e:0,S:0,O:0,perf:P.perfusion,cold:0,touch:0,nac:T[B.apex],breast:34,heatTime:0};}
+ return {T,C,area,w,edges,e:0,S:0,O:0,perf:P.perfusion,cold:0,touch:0,nac:surfaceT,surfaceT,surfaceArea:Math.PI*rad*rad,surfaceCap:Math.PI*rad*rad*.0015*1000*3600,breast:34,heatTime:0};}
 function update(B,q,P,dt,touch=0,pump=0){
  const {T,C,area,edges,w}=q; q.touch=clamp(touch,0,1)*P.afferent;
- q.cold=clamp((31-T[B.apex])/6,0,1);q.S=clamp(P.tonus+P.stress*.65+q.cold*.85*P.autonomic+q.touch*.6,0,1);
+ q.cold=clamp((31-q.surfaceT)/6,0,1);q.S=clamp(P.tonus+P.stress*.65+q.cold*.85*P.autonomic+q.touch*.6,0,1);
  const thr=clamp(P.threshold+(P.age-30)*.0015+((B.side||1)*.012),.1,.9);
  const target=1/(1+Math.exp(-P.sigmoidGain*(q.S-thr))),tau=target>q.e?P.tauOn:P.tauOff;
  q.e=target+(q.e-target)*Math.exp(-dt/tau);
@@ -22,7 +22,12 @@ function update(B,q,P,dt,touch=0,pump=0){
  let sum=0,n=0;
  for(let i=0;i<B.N;i++){const k=q.perf*(.35+.65*w[i]),loss=h*area[i]/C[i],evap=P.wet?area[i]*(1-P.humidity/100)*40/C[i]:0;
  const rate=k+loss,eq=rate?(37*k+Tamb*loss-evap)/rate:T[i];T[i]=clamp(eq+(T[i]-eq)*Math.exp(-rate*dt),-5,45);if(area[i]>0){sum+=T[i];n++}}
- q.nac=T[B.apex];q.breast=sum/Math.max(1,n);q.heatTime+=dt;
+ // Separate thin surface control volume for NAC; paired exchange with underlying apex node.
+ const i=B.apex,ca=q.surfaceCap,cb=C[i],G=.2*q.surfaceArea/.005,exchange=(T[i]-q.surfaceT)*(1-Math.exp(-G*(1/ca+1/cb)*dt))/(1/ca+1/cb);
+ q.surfaceT+=exchange/ca;T[i]-=exchange/cb;
+ const loss=h*q.surfaceArea/ca,k=q.perf,evap=P.wet?q.surfaceArea*(1-P.humidity/100)*40/ca:0,rate=k+loss,eq=(37*k+Tamb*loss-evap)/rate;
+ q.surfaceT=clamp(eq+(q.surfaceT-eq)*Math.exp(-rate*dt),-5,45);
+ q.nac=q.surfaceT;q.breast=sum/Math.max(1,n);q.heatTime+=dt;
  // Local active-rest-length proxy. NOT a full multiplicative active deformation gradient.
  for(let i=0;i<B.edges.length;i++){const e=B.edges[i],ref=edges[i],active=P.nacEnabled?q.e*ref.w:0;e.L=ref.L*(1-(P.circ+P.rad)*.5*active);e.k=ref.k*(1+P.ks*active);}
  return q;
