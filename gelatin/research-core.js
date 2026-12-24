@@ -9,7 +9,7 @@ function makeTissue(P,side,old){
  const n=P.quality==="high"?5:P.quality==="low"?3:4,N=(n+1)**3,S=side<0?"L":"R",age=(P.age-18)/57;
  const target=(P["volume"+S]*(1+.35*P.lactation)+(P.implant==="none"?0:P.implantMl)) * 1e-6;
  const pt=P["ptosis"+S],baseR=Math.cbrt(target/(2*Math.PI/3)),rx=baseR*P.baseWidth/Math.sqrt(P.projection),ry=baseR*P.baseHeight/Math.sqrt(P.projection),rz=baseR*P.projection;
- const center=side*(rx+P.spacing/2),mount=P.mountY+(P.height-1.68)*.08,z0=P.chestDepth/2;
+ let center=side*(rx+P.spacing/2);const mount=P.mountY+(P.height-1.68)*.08,z0=P.chestDepth/2;
  const r=new Float64Array(N*3),p=new Float64Array(N*3),v=new Float64Array(N*3),prev=new Float64Array(N*3),mass=new Float64Array(N),inv=new Float64Array(N),fat=new Float32Array(N),fixed=new Uint8Array(N);
  const idx=(x,y,z)=>x+(n+1)*(y+(n+1)*z);
  // Map a cube to a hemisphere; a smooth depth-dependent ptoza changes reference geometry.
@@ -30,6 +30,8 @@ function makeTissue(P,side,old){
  let total=0;for(let i=0;i<tets.length;i+=4)total+=V(r,...tets.slice(i,i+4));
  const sc=Math.cbrt(target/total);
  for(let i=0;i<N;i++){const j=i*3;r[j]=center+(r[j]-center)*sc;r[j+1]=mount+(r[j+1]-mount)*sc;r[j+2]=z0+(r[j+2]-z0)*sc;}
+ // Recenter after volume normalization so the reference mesh never overlaps the medial collision plane.
+ let medial=Infinity;for(let i=0;i<N;i++)medial=Math.min(medial,side*r[i*3]);const shift=side*(P.spacing/2-medial);center+=shift;for(let i=0;i<N;i++)r[i*3]+=shift;
  const ts=new Uint32Array(tets),vols=new Float64Array(ts.length/4),faceArr=new Uint32Array([...faces.values()].flat()),surface=new Set(faceArr),skinEdges=new Set(),areas=new Float64Array(N);
  for(let i=0;i<faceArr.length;i+=3){const a=faceArr[i],b=faceArr[i+1],c=faceArr[i+2];if(fixed[a]&&fixed[b]&&fixed[c])continue;const A=a*3,B=b*3,C=c*3,ux=r[B]-r[A],uy=r[B+1]-r[A+1],uz=r[B+2]-r[A+2],vx=r[C]-r[A],vy=r[C+1]-r[A+1],vz=r[C+2]-r[A+2],area=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/2;areas[a]+=area/3;areas[b]+=area/3;areas[c]+=area/3;for(const [u,w] of [[a,b],[b,c],[c,a]])skinEdges.add(Math.min(u,w)*N+Math.max(u,w));}
  let restVol=0;
