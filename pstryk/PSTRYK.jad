@@ -1,0 +1,8 @@
+MIDlet-Name: PSTRYK
+MIDlet-Version: 0.2.0
+MIDlet-Vendor: PSTRYK
+MIDlet-1: PSTRYK,,Krzem
+MicroEdition-Profile: MIDP-2.0
+MicroEdition-Configuration: CLDC-1.1
+MIDlet-Jar-URL: PSTRYK.jar
+MIDlet-Jar-Size: 41344
