@@ -58,6 +58,8 @@ ul{list-style:none;padding:0;margin:0}
 li{border-bottom:1px solid var(--line)}
 li a{display:flex;align-items:center;min-height:52px;padding:10px 0;gap:12px;color:#fff}
 .name{font-family:var(--face);font-weight:400;font-variant-caps:normal;font-size:clamp(19px,4.5vw,29px);line-height:1.3;letter-spacing:.015em;overflow-wrap:anywhere;min-width:0;flex:1;transition:letter-spacing .32s ease,transform .32s ease}
+.project-copy{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.project-description{display:block;color:#e5e0e8;font:400 14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere;letter-spacing:normal}
 .arrow{width:9px;height:9px;border-top:2px solid white;border-right:2px solid white;transform:rotate(45deg);margin-right:5px;flex:none;transition:transform .32s ease}
 li a:focus-visible .name,li a:active .name{letter-spacing:.13em;transform:translateX(3px)}
 li a:focus-visible .arrow,li a:active .arrow{transform:translateX(4px) rotate(45deg)}
@@ -93,8 +95,65 @@ footer p{opacity:.82}
   {% assign name = project | remove: "/index.html" %}
   {% assign href = href | remove: "index.html" %}
 {% endif %}
+{% case project %}
+{% when "aether/index.html" %}{% assign description = "Proceduralna scena UFO w 3D z zapętlonym lotem kamery i eksportem filmu." %}
+{% when "atomled/index.html" %}{% assign description = "Zegar LED, imieniny, strefy czasowe, statystyki czasu i zjawiska astronomiczne." %}
+{% when "autotune/index.html" %}{% assign description = "Korekcja wysokości głosu na żywo z mikrofonu lub nagrania." %}
+{% when "bitsampler/index.html" %}{% assign description = "Sampler MIDI do przypisywania próbek dźwiękowych i eksportu audio." %}
+{% when "bookmark-vault/index.html" %}{% assign description = "Szyfrowanie i archiwizacja plików w zakładkach przeglądarki Chromium." %}
+{% when "ceglany-kosmos/index.html" %}{% assign description = "Proceduralny labirynt 3D inspirowany czwartym wymiarem, z nagrywaniem animacji." %}
+{% when "fonty/index.html" %}{% assign description = "Katalog psychodelicznych, hipisowskich i punkowych fontów z polskimi znakami." %}
+{% when "galaznik/index.html" %}{% assign description = "Generator tekstowych drzew Unicode i drabinek turniejowych." %}
+{% when "gelatin/hybrid-legacy.html" %}{% assign description = "Archiwalny wariant hybrydowy GELATIN. Dostęp chroniony." %}
+{% when "gelatin/index.html" %}{% assign description = "GELATIN — interaktywne laboratorium symulacji. Dostęp chroniony." %}
+{% when "gelatin/legacy-2.8.html" %}{% assign description = "Archiwalna wersja GELATIN 2.8. Dostęp chroniony." %}
+{% when "gelatin/legacy-3.0.html" %}{% assign description = "Archiwalna wersja GELATIN 3.0. Dostęp chroniony." %}
+{% when "gelatin/research.html" %}{% assign description = "Wariant badawczy GELATIN. Dostęp chroniony." %}
+{% when "glifoteka/index.html" %}{% assign description = "Lokalny konwerter fontów WOFF i WOFF2 oraz generator reguł CSS." %}
+{% when "glos/index.html" %}{% assign description = "Animowany przekrój głowy pokazujący artykulację polskich głosek, z eksportem filmu." %}
+{% when "how-os-installation-should-work/index.html" %}{% assign description = "Symulator tekstowego instalatora systemu operacyjnego z konfiguracją i opcjami dostępności." %}
+{% when "jumbostack/index.html" %}{% assign description = "Galeria wielkoformatowych kart Pokémon TCG Jumbo." %}
+{% when "kafel-fraktalny/index.html" %}{% assign description = "Generator bezszwowych, obłych wzorów zmieniających kształt; eksport PNG i GIF." %}
+{% when "kafelnik/index.html" %}{% assign description = "Przerabianie obrazów na bezszwowe kafelki z podglądem powtarzającego się tła." %}
+{% when "kantofpv/index.html" %}{% assign description = "Patcher BPS i emulator Game Boy Advance do projektu Kanto FPV." %}
+{% when "kartka-z-kalendarza/index.html" %}{% assign description = "Kalendarz offline dla Krakowa: czas, Słońce, Księżyc, święta i liczniki." %}
+{% when "koleda/index.html" %}{% assign description = "Przeglądarkowa konwersja programu Kolęda+ firmy Norbsoft." %}
+{% when "koziol/index.html" %}{% assign description = "Świąteczna platformówka w stylu pixel art, z trzema krainami i laboratorium." %}
+{% when "kuznia/index.html" %}{% assign description = "Generator zakładek kopiujących tekst lub wyprowadzających hasła." %}
+{% when "litery3d/index.html" %}{% assign description = "Trójwymiarowe napisy, loty kamery między literami oraz eksport GIF, GLB i PNG." %}
+{% when "minowisko/index.html" %}{% assign description = "Saper z samouczkiem, poziomem dziecięcym i sterowaniem dotykowym." %}
+{% when "moro/camo-forge-1.13.html" %}{% assign description = "Generator organicznych wzorów kamuflażu i bezszwowych tekstur, wersja 1.13." %}
+{% when "moro/camo-forge-1.14.html" %}{% assign description = "Generator organicznych wzorów kamuflażu i bezszwowych tekstur, wersja 1.14." %}
+{% when "moro/digital-forge-1.2.html" %}{% assign description = "Generator pikselowych wzorów kamuflażu do druku, wersja 1.2." %}
+{% when "moro/digital/index.html" %}{% assign description = "Generator bezszwowych, pikselowych tekstur kamuflażu z myślą o druku." %}
+{% when "moro/index.html" %}{% assign description = "Pracownia organicznych wzorów kamuflażu i bezszwowych tekstur z podglądem kafelków." %}
+{% when "nebulapik/index.html" %}{% assign description = "Generator krótkich sygnałów dźwiękowych z efektami, odsłuchem i eksportem WAV lub MP3." %}
+{% when "obrotnica/index.html" %}{% assign description = "Obracanie modeli 3D i tworzenie płynnych animowanych GIF-ów." %}
+{% when "olearium/index.html" %}{% assign description = "Zegar z symulacją cienkiej warstwy niemieszalnych cieczy." %}
+{% when "opowiesci/index.html" %}{% assign description = "Generator kompletnych stron z opowiadaniami, skórkami i eksportem ZIP." %}
+{% when "paintbrush/index.html" %}{% assign description = "Edytor bitmap inspirowany klasycznym Paintbrushem z Windows 3.11." %}
+{% when "pocket-decks/index.html" %}{% assign description = "Katalog talii Pokémon TCG Pocket z kodami QR." %}
+{% when "pocket-kolekcja/index.html" %}{% assign description = "Przeglądanie kolekcji kart Pokémon TCG Pocket." %}
+{% when "pokegif/index.html" %}{% assign description = "Studio animacji modeli Pokémon 3D z eksportem GIF, PNG, WebM i OBJ." %}
+{% when "pokeviewer/index.html" %}{% assign description = "Pokédex dla dzieci z modelami 3D, sprite’ami, wyszukiwarką i ulubionymi." %}
+{% when "portal-voice/index.html" %}{% assign description = "Syntezator głosu inspirowany Portalem, z efektami, reżyserią wypowiedzi i zapisem WAV." %}
+{% when "przemianownik/index.html" %}{% assign description = "Seryjna zmiana nazw plików z podglądem zdjęć i eksportem ZIP." %}
+{% when "przesmyk/index.html" %}{% assign description = "Dawny adres aplikacji QR Transfer; przekierowuje do aktualnej wersji." %}
+{% when "pstryk/index.html" %}{% assign description = "Projekt Java ME z dziennikiem rozruchu emulatora." %}
+{% when "qr_transfer/index.html" %}{% assign description = "Przesyłanie plików przez kody QR z korekcją błędów oraz szyfrowany sejf lokalny." %}
+{% when "reversi/index.html" %}{% assign description = "Gra Reversi na planszy 4 × 4 dla dwóch graczy, bez JavaScriptu." %}
+{% when "schowek_na_pliki/index.html" %}{% assign description = "Szyfrowany lokalny menedżer plików i skarbiec offline." %}
+{% when "startpage/index.html" %}{% assign description = "Strona startowa w stylu NES z odnośnikami do poczty, narzędzi, gier i AI." %}
+{% when "textstegano/index.html" %}{% assign description = "Kodowanie i odczytywanie wiadomości ukrytych w pozornie zwyczajnym tekście." %}
+{% when "tron3d/index.html" %}{% assign description = "Gra TRON w 3D, z treningiem przeciw botowi i trybem bez końca." %}
+{% when "widmofox/index.html" %}{% assign description = "Wielowarstwowe wizualizacje muzyki z eksportem filmów MP4." %}
+{% when "woodland-forge-2008.html" %}{% assign description = "Generator klasycznych wzorów kamuflażu Woodland przeznaczonych na tekstylia." %}
+{% when "wordart/index.html" %}{% assign description = "Generator napisów w stylu WordArt 2003 z deformacją liter i eksportem SVG, PNG oraz HTML." %}
+{% when "zegar/index.html" %}{% assign description = "Zegar LCD, alarmy, odliczanie, strefy czasowe i nauka o czasie." %}
+{% else %}{% assign description = "Aplikacja HTML — otwórz, aby poznać jej funkcje." %}
+{% endcase %}
 <li data-project="{{ name | escape }}">
-<a href="./{{ href | escape }}"><span class="name">{{ name | replace: "-", " " | replace: "_", " " | replace: "/", " · " | capitalize | escape }}</span><span class="arrow" aria-hidden="true"></span></a>
+<a href="./{{ href | escape }}"><span class="project-copy"><span class="name">{{ name | replace: "-", " " | replace: "_", " " | replace: "/", " · " | capitalize | escape }}</span><span class="project-description">{{ description | escape }}</span></span><span class="arrow" aria-hidden="true"></span></a>
 </li>
 {% endfor %}
 </ul>
@@ -106,7 +165,7 @@ footer p{opacity:.82}
 </main>
 <script>
 'use strict';
-(()=>{const q=document.getElementById('q'),filter=document.getElementById('filter'),count=document.getElementById('count'),empty=document.getElementById('empty'),items=Array.from(document.querySelectorAll('#projects li'));if(!q||!filter||!count||!empty||!items.length)return;filter.hidden=false;const normalize=s=>s.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');const names=items.map(x=>normalize(x.dataset.project||''));q.addEventListener('input',()=>{const term=normalize(q.value.trim());let visible=0;items.forEach((item,i)=>{const match=names[i].includes(term);item.hidden=!match;if(match)visible++;});count.textContent='Projekty: '+visible+' / '+items.length;empty.hidden=visible!==0;});})();
+(()=>{const q=document.getElementById('q'),filter=document.getElementById('filter'),count=document.getElementById('count'),empty=document.getElementById('empty'),items=Array.from(document.querySelectorAll('#projects li'));if(!q||!filter||!count||!empty||!items.length)return;filter.hidden=false;const normalize=s=>s.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');const names=items.map(x=>normalize((x.dataset.project||'')+' '+(x.querySelector('.project-description')?.textContent||'')));q.addEventListener('input',()=>{const term=normalize(q.value.trim());let visible=0;items.forEach((item,i)=>{const match=names[i].includes(term);item.hidden=!match;if(match)visible++;});count.textContent='Projekty: '+visible+' / '+items.length;empty.hidden=visible!==0;});})();
 </script>
 <script src="./chronolej-background.js?v=4" defer></script>
 </body>
