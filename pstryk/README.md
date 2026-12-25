@@ -1,5 +1,7 @@
-# PSTRYK 0.2.0
+# PSTRYK 0.3.0
 
-Organizer MIDP 2.0 / CLDC 1.1. JAR 41344 B. Uruchomienie web: index.html, CheerpJ CDN, host zgodności MIDP uruchamia oryginalny JAR. Desktopowy host przetestowany; przeglądarka i telefon fizyczny niezweryfikowane. 83 zaliczone testy. JAR experimentalny, bez oficjalnego preverifiera. Sejf tekstowy ChaCha20/HMAC/PBKDF2 (12000 iteracji), bez audytu, ograniczona losowość CLDC. Blokada UI nie szyfruje całej pamięci. Steganografia tekstowa odstępami, nie szyfrowanie. Brak JSR-75. Font Misc Fixed 4x6, public domain, zmodyfikowane polskie glify.
+MIDP 2.0 / CLDC 1.1. JAR 47 474 B. Prawdziwy ekran rozruchowy BootLCD w MIDlecie, przed odczytem RMS i pulpitem. Natywne fonty bitmapowe Misc Fixed 4×6, 6×10, 8×13 (public domain) z polskimi znakami i automatycznym doborem rozmiaru. Zachowane 15 modułów i dotychczasowe magazyny RMS.
 
-Desktop: `java -cp PSTRYK-emulator.jar:PSTRYK.jar WebHost` (Windows: separator `;`).
+`PSTRYK.jar` / `PSTRYK.jad`: instalacja. `PSTRYK-emulator.jar`: host AWT z BootHost. `index.html`: podgląd CheerpJ; wymaga CDN. Stary PSTRYK-boot.jar nie jest już używany przez stronę.
+
+99 zaliczonych testów (98 asercji testowych i test rzeczywistego JAR w desktopowym hoście AWT). Brak testu na fizycznym telefonie, oficjalnym preverifierze CLDC i w docelowej przeglądarce. Nie można zagwarantować fizycznego odświeżenia LCD w 1 ms. Sejf nieaudytowany; nie przechowywać danych krytycznych.
