@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+MIDlet-Name: Lucid ME
+MIDlet-Version: 1.0.0
+MIDlet-Vendor: Lucid ME
+MIDlet-1: Lucid ME,,Main
+MicroEdition-Configuration: CLDC-1.1
+MicroEdition-Profile: MIDP-2.0
+

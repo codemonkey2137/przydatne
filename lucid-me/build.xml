@@ -1,0 +1,5 @@
+<project name="LucidME" default="jar">
+  <target name="jar">
+    <exec executable="bash" failonerror="true"><arg value="build.sh"/></exec>
+  </target>
+</project>
