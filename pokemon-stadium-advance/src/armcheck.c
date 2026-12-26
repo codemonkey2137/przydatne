@@ -1,0 +1,27 @@
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <assert.h>
+typedef uint32_t U;typedef uint64_t Q;
+static U r[16],N,Z,C,V;static unsigned char rom[1<<20],ew[0x40000],iw[0x8000],vr[0x18000],io[0x400];static int vc,keys,draws,stop;static Q insn;
+static unsigned char *ptr(U a){if((a>>24)==8&&a-0x08000000<sizeof rom)return rom+a-0x08000000;if((a>>24)==2)return ew+(a&0x3ffff);if((a>>24)==3)return iw+(a&0x7fff);if((a>>24)==4&&a-0x04000000<sizeof io)return io+(a&0x3ff);if((a>>24)==6&&a-0x06000000<sizeof vr)return vr+a-0x06000000;fprintf(stderr,"bad address %08x pc=%08x\n",a,r[15]);exit(2);}
+static void snap(int k){char p[64];sprintf(p,"arm_%02d.ppm",k);FILE*f=fopen(p,"wb");fprintf(f,"P6\n240 160\n255\n");for(int i=0;i<38400;i++){U v=vr[i*2]|(vr[i*2+1]<<8);unsigned char a[]={ (v&31)*255/31,((v>>5)&31)*255/31,((v>>10)&31)*255/31};fwrite(a,1,3,f);}fclose(f);}
+static U readm(U a,int n){if(a==0x04000006&&n==2){vc^=1;return vc?160:0;}if(a==0x04000130&&n==2){static int seq[]={1,0,1,0,16,0,1,0,16,0,1,0,8,0,1,0,1,0};int k=keys<(int)(sizeof seq/sizeof *seq)?seq[keys]:0;keys++;if(keys>50)stop=1;return (~k)&1023;}unsigned char*p=ptr(a);U v=0;for(int i=0;i<n;i++)v|=(U)p[i]<<(8*i);return v;}
+static void writem(U a,U v,int n){unsigned char*p=ptr(a);for(int i=0;i<n;i++)p[i]=v>>(8*i);if(a==0x040000dc&&n==4&&(v>>31)){U s=readm(0x040000d4,4),d=readm(0x040000d8,4),len=v&65535;int width=v&(1<<26)?4:2;memcpy(ptr(d),ptr(s),len*width);draws++;if(draws<=24)snap(draws);}}
+static U rr(int i,U pc){return i==15?pc+8:r[i];}
+static U rot(U x,int n){return n?(x>>n)|(x<<(32-n)):x;}
+static U shift(U v,int t,int n,int imm,U *carry){if(!n){if(t==0||!imm)return v;if(t==3){U z=(C<<31)|(v>>1);*carry=v&1;return z;}n=32;}switch(t){case 0:*carry=n<=32?(v>>(32-n))&1:0;return n>=32?0:v<<n;case 1:*carry=n<=32?(v>>(n-1))&1:0;return n>=32?0:v>>n;case 2:*carry=n>=32?v>>31:(v>>(n-1))&1;return n>=32?((int32_t)v<0?~0u:0):(U)((int32_t)v>>n);default: n&=31;*carry=n?(v>>(n-1))&1:v>>31;return rot(v,n);}}
+static int cond(U c){switch(c){case 0:return Z;case 1:return !Z;case 2:return C;case 3:return !C;case 4:return N;case 5:return !N;case 6:return V;case 7:return !V;case 8:return C&&!Z;case 9:return !C||Z;case 10:return N==V;case 11:return N!=V;case 12:return !Z&&N==V;case 13:return Z||N!=V;case 14:return 1;default:return 0;}}
+static void step(void){U pc=r[15],i=readm(pc,4);r[15]=pc+4;if(!cond(i>>28))return;
+ if((i&0x0ffffff0)==0x012fff10){r[15]=rr(i&15,pc)&~3u;return;}
+ if((i&0x0fb0f000)==0x0320f000||(i&0x0fb0fff0)==0x0120f000)return;
+ if((i&0x0e000000)==0x0a000000){if(i&(1<<24))r[14]=pc+4;r[15]=pc+8+((int32_t)(i<<8)>>6);return;}
+ if((i&0x0f8000f0)==0x00800090){U a=rr(i&15,pc),b=rr((i>>8)&15,pc);Q z=i&(1<<22)?(Q)((int64_t)(int32_t)a*(int32_t)b):(Q)a*b;int hi=(i>>16)&15,lo=(i>>12)&15;if(i&(1<<21))z+=((Q)r[hi]<<32)|r[lo];r[hi]=z>>32;r[lo]=(U)z;if(i&(1<<20)){N=r[hi]>>31;Z=z==0;}return;}
+ if((i&0x0fc000f0)==0x00000090){U z=rr(i&15,pc)*rr((i>>8)&15,pc);if(i&(1<<21))z+=rr((i>>12)&15,pc);r[(i>>16)&15]=z;if(i&(1<<20)){N=z>>31;Z=!z;}return;}
+ if((i&0x0e000090)==0x00000090){int rn=(i>>16)&15,rd=(i>>12)&15,t=(i>>5)&3;U b=rr(rn,pc),off=i&(1<<22)?((i>>4)&0xf0)|(i&15):rr(i&15,pc),a=i&(1<<23)?b+off:b-off;U ad=i&(1<<24)?a:b;if(i&(1<<20)){U v=readm(ad,t==2?1:2);if(t==2)v=(U)(int32_t)(int8_t)v;if(t==3)v=(U)(int32_t)(int16_t)v;r[rd]=v;}else{if(t!=1){fprintf(stderr,"bad halfword\n");exit(3);}writem(ad,rr(rd,pc),2);}if(!(i&(1<<24))||(i&(1<<21)))r[rn]=a;return;}
+ if((i&0x0c000000)==0x04000000){int rn=(i>>16)&15,rd=(i>>12)&15;U b=rr(rn,pc),cy=C,off=i&(1<<25)?shift(rr(i&15,pc),(i>>5)&3,(i>>7)&31,1,&cy):i&4095,a=i&(1<<23)?b+off:b-off,ad=i&(1<<24)?a:b;int n=i&(1<<22)?1:4;if(i&(1<<20)){U v=readm(n==4?ad&~3u:ad,n);if(n==4)v=rot(v,(ad&3)*8);r[rd]=v;}else writem(n==4?ad&~3u:ad,rr(rd,pc),n);if(!(i&(1<<24))||(i&(1<<21)))r[rn]=a;return;}
+ if((i&0x0e000000)==0x08000000){int rn=(i>>16)&15;U list=i&65535;int n=__builtin_popcount(list),up=(i>>23)&1,pre=(i>>24)&1;U b=rr(rn,pc),a=up?b+4*pre:b-4*n+4*!pre;for(int k=0;k<16;k++)if(list&(1<<k)){if(i&(1<<20))r[k]=readm(a,4);else writem(a,rr(k,pc),4);a+=4;}if(i&(1<<21))r[rn]=up?b+4*n:b-4*n;return;}
+ if((i&0x0c000000)==0){int op=(i>>21)&15,rd=(i>>12)&15,rn=(i>>16)&15,s=(i>>20)&1;U a=rr(rn,pc),b,sc=C,z=0,cc=C,vv=V;Q q;int ar=0; if(i&(1<<25)){int n=((i>>8)&15)*2;b=rot(i&255,n);if(n)sc=b>>31;}else{int reg=(i>>4)&1;int n=reg?rr((i>>8)&15,pc)&255:(i>>7)&31;b=shift(rr(i&15,pc),(i>>5)&3,n,!reg,&sc);}switch(op){case 0:z=a&b;break;case 1:z=a^b;break;case 2:case 10:ar=1;z=a-b;cc=a>=b;vv=((a^b)&(a^z))>>31;break;case 3:ar=1;z=b-a;cc=b>=a;vv=((a^b)&(b^z))>>31;break;case 4:case 11:ar=1;q=(Q)a+b;z=q;cc=q>>32;vv=(~(a^b)&(a^z))>>31;break;case 5:ar=1;q=(Q)a+b+C;z=q;cc=q>>32;vv=(~(a^b)&(a^z))>>31;break;case 6:ar=1;q=(Q)b+!C;z=a-q;cc=(Q)a>=q;vv=((a^b)&(a^z))>>31;break;case 7:ar=1;q=(Q)a+!C;z=b-q;cc=(Q)b>=q;vv=((a^b)&(b^z))>>31;break;case 8:z=a&b;break;case 9:z=a^b;break;case 12:z=a|b;break;case 13:z=b;break;case 14:z=a&~b;break;case 15:z=~b;break;}if(s||(op>=8&&op<=11)){N=z>>31;Z=!z;C=ar?cc:sc;if(ar)V=vv;}if(op<8||op>11)r[rd]=z;return;}
+ fprintf(stderr,"unhandled %08x at %08x\n",i,pc);exit(3);}
+int main(int argc,char**argv){FILE*f=fopen(argv[1],"rb");assert(f);fread(rom,1,sizeof rom,f);fclose(f);r[15]=0x08000000;while(!stop&&insn++<100000000)step();printf("ARM executed %llu instructions; DMA frames=%d; key polls=%d; DISPCNT=%04x\n",(unsigned long long)insn,draws,keys,readm(0x04000000,2));assert(draws>=8&&keys>=25);return 0;}
