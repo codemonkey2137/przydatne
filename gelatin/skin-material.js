@@ -26,16 +26,16 @@ float gSkinBand(vec3 p){
  float footprint=max(length(dFdx(p)),length(dFdy(p)));
  return 1.0-smoothstep(0.35,1.15,footprint);
 }
-float gSkinHeight(vec3 p){
+vec2 gSkinGradient(vec3 p){
  vec3 a=p*(1400.0*gSkinScale), b=p*(430.0*gSkinScale);
  float pore=pow(clamp(gSkinNoise(a),0.0,1.0),5.0);
  float fine=(gSkinNoise(b)-0.5);
- return (-0.000035*pore*gSkinBand(a)+0.000028*fine*gSkinBand(b))*gSkinMicro;
+ return (-0.000035*vec2(dFdx(pore),dFdy(pore))*gSkinBand(a)+0.000028*vec2(dFdx(fine),dFdy(fine))*gSkinBand(b))*gSkinMicro;
 }
-vec3 gSkinPerturb(vec3 point,vec3 n,float h,float facing){
+vec3 gSkinPerturb(vec3 point,vec3 n,vec2 gradient,float facing){
  vec3 sx=dFdx(point),sy=dFdy(point),r1=cross(sy,n),r2=cross(n,sx);
  float det=dot(sx,r1)*facing;
- vec3 grad=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);
+ vec3 grad=sign(det)*(gradient.x*r1+gradient.y*r2);
  vec3 result=abs(det)*n-grad;
  return dot(result,result)>1e-22?normalize(result):n;
 }
@@ -64,8 +64,8 @@ function makeSkinController(T,P){
    shader.fragmentShader=check(shader.fragmentShader,'#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    roughnessFactor=clamp(roughnessFactor-gSkinGloss*(0.5+0.5*gSkinNoise(gSkinRest*83.0)),0.25,1.0);`);
    shader.fragmentShader=check(shader.fragmentShader,'#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-   float gHeight=gSkinHeight(gSkinRest);
-   normal=gSkinPerturb(-vViewPosition,normal,gHeight,faceDirection);`);
+   vec2 gGradient=gSkinGradient(gSkinRest);
+   normal=gSkinPerturb(-vViewPosition,normal,gGradient,faceDirection);`);
   };
   material.customProgramCacheKey=()=>priorKey+'|gelatin-skin-v37';
   material.needsUpdate=true;
