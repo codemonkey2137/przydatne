@@ -46,6 +46,12 @@ async function storageTarget(name){
 }
 function mount(adapter){
  const $=id=>document.getElementById(id), panel=$('exportPanel'), msg=$('exportStatus'), bar=$('exportProgress'), start=$('record4k'), sample=$('recordTest'), stop=$('recordCancel'), link=$('recordDownload'), clear=$('recordClear');
+ const mins=$('recordMinutes'),secs=$('recordSeconds'),estimate=$('recordEstimate');
+ function duration(){if(!mins||!secs)return 900;const m=mins.valueAsNumber,s=secs.valueAsNumber;if(!Number.isInteger(m)||!Number.isInteger(s)||m<0||m>120||s<0||s>59||m*60+s<1||m*60+s>7200)return null;return m*60+s;}
+ function refreshDuration(reset=false){if(!mins||!secs||!estimate)return;const d=duration(),fps=Number($('recordFPS').value),sq=$('recordShape').value==='square';if(d===null){estimate.textContent='Wpisz czas od 1 sekundy do 120 minut (sekundy: 0–59).';start.disabled=true;return;}const total=d*fps;estimate.textContent=total.toLocaleString('pl-PL')+' klatek · szac. '+(d*(sq?120:80)/8000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' GB';start.disabled=busy;start.textContent='● Nagraj '+Math.floor(d/60)+' min '+String(d%60).padStart(2,'0')+' s w 4K';if(reset&&!busy){bar.max=total;bar.value=0;}}
+ for(const field of [mins,secs,$('recordFPS'),$('recordShape')])if(field)field.addEventListener('input',()=>refreshDuration(true));
+ if(mins&&secs){try{const saved=JSON.parse(localStorage.getItem('chronolej-duration')||'null');if(saved&&Number.isInteger(saved.m)&&Number.isInteger(saved.s)&&saved.m>=0&&saved.s>=0&&saved.s<60&&saved.m*60+saved.s>=1&&saved.m*60+saved.s<=7200){mins.value=saved.m;secs.value=saved.s;}}catch(e){console.debug('Czas eksportu:',e.message);}for(const field of [mins,secs])field.addEventListener('change',()=>{if(duration()!==null){try{localStorage.setItem('chronolej-duration',JSON.stringify({m:mins.valueAsNumber,s:secs.valueAsNumber}));}catch(e){console.debug('Zapis czasu:',e.message);}}});}
+ refreshDuration(true);
  function showFile(file,name){if(downloadURL)URL.revokeObjectURL(downloadURL);downloadURL=URL.createObjectURL(file);link.href=downloadURL;link.download=name;link.hidden=false;clear.hidden=false;}
  (async()=>{try{const dir=await root(),h=await dir.getFileHandle(filename),f=await h.getFile();if(f.size>0&&!busy)showFile(f,filename);}catch(e){if(e.name!=='NotFoundError')console.debug('Chronolej OPFS:',e.message);}})();
  clear.addEventListener('click',async()=>{if(busy)return;try{const dir=await root();await dir.removeEntry(filename);if(downloadURL)URL.revokeObjectURL(downloadURL);downloadURL='';link.hidden=true;link.removeAttribute('href');clear.hidden=true;msg.textContent='Usunięto kopię z pamięci przeglądarki.';}catch(e){msg.textContent='Nie można usunąć kopii: '+e.message;}});
@@ -53,9 +59,9 @@ function mount(adapter){
  function check(){if(cancel)throw new DOMException('Eksport anulowany','AbortError');}
  async function visible(){while(document.hidden){check();msg.textContent='Eksport wstrzymany — wróć do karty.';await sleep(250);}if(!wake&&navigator.wakeLock?.request){try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;},{once:true});}catch(e){console.debug('Wake lock:',e.message);}}}
  async function run(seconds){
-  if(busy)return;busy=true;cancel=false;let writer,video,render,target,mux,encoderError=null,done=false,locked=false,oldInert=[];
+  if(busy||!Number.isInteger(seconds)||seconds<1||seconds>7200)return;busy=true;cancel=false;let writer,video,render,target,mux,encoderError=null,done=false,locked=false,oldInert=[];
   const fps=Number($('recordFPS').value),square=$('recordShape').value==='square',width=3840,height=square?3840:2160,total=seconds*fps,name='chronolej-'+width+'x'+height+'-'+fps+'fps-'+seconds+'s.webm';
-  start.disabled=sample.disabled=clear.disabled=true;stop.disabled=false;$('recordFPS').disabled=$('recordShape').disabled=true;bar.max=total;bar.value=0;
+  start.disabled=sample.disabled=clear.disabled=true;stop.disabled=false;$('recordFPS').disabled=$('recordShape').disabled=true;if(mins)mins.disabled=true;if(secs)secs.disabled=true;bar.max=total;bar.value=0;
   try{
    if(!window.VideoEncoder||!window.VideoFrame)throw Error('Brak WebCodecs. Użyj aktualnego Chrome/Edge przez HTTPS.');
    msg.textContent='Wybierz miejsce zapisu…';target=await storageTarget(name);check();
@@ -98,10 +104,10 @@ function mount(adapter){
    if(render)try{render.dispose();}catch(e){console.warn(e);}
    if(wake)try{await wake.release();}catch(e){console.debug(e);}wake=null;
    if(locked)adapter.lock(false);for(const [n,v] of oldInert)n.inert=v;
-   start.disabled=sample.disabled=clear.disabled=false;stop.disabled=true;$('recordFPS').disabled=$('recordShape').disabled=false;busy=false;
+   start.disabled=sample.disabled=clear.disabled=false;stop.disabled=true;$('recordFPS').disabled=$('recordShape').disabled=false;if(mins)mins.disabled=false;if(secs)secs.disabled=false;busy=false;refreshDuration();
   }
  }
- start.addEventListener('click',()=>run(900));sample.addEventListener('click',()=>run(5));
+ start.addEventListener('click',()=>{const d=duration();if(d!==null)run(d);});sample.addEventListener('click',()=>run(5));
  window.addEventListener('pagehide',()=>{cancel=true;if(downloadURL)URL.revokeObjectURL(downloadURL);});
 }
 window.ChronolejExport={mount};
