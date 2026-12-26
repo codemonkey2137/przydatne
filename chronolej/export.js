@@ -83,7 +83,7 @@ async function storageTarget(name){
   try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Film WebM',accept:{'video/webm':['.webm']}}]});return {h,local:false};}
   catch(e){if(e.name==='AbortError')throw e;if(e.name!=='SecurityError'&&e.name!=='NotAllowedError'&&e.name!=='TypeError')throw e;}
  }
- try{const dir=await root(),h=await dir.getFileHandle(filename,{create:true});if(typeof h.createWritable==='function')return {h,dir,local:true};if(typeof h.createSyncAccessHandle==='function'&&window.Worker)return {h,dir,local:true,sync:true};}catch(e){console.debug('OPFS:',e.message);}return {memory:true,local:true};
+ try{const dir=await root(),h=await dir.getFileHandle(filename,{create:true});if(typeof h.createWritable==='function')return {h,dir,local:true};if(window.Worker)return {h,dir,local:true,sync:true};}catch(e){console.debug('OPFS:',e.message);}return {memory:true,local:true};
 }
 function mount(adapter){
  const $=id=>document.getElementById(id), panel=$('exportPanel'), msg=$('exportStatus'), bar=$('exportProgress'), start=$('record4k'), sample=$('recordTest'), stop=$('recordCancel'), link=$('recordDownload'), clear=$('recordClear');
