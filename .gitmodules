@@ -1,0 +1,12 @@
+[submodule "pokemon-stadium-advance/upstream/stadium2-decomp"]
+	path = pokemon-stadium-advance/upstream/stadium2-decomp
+	url = https://github.com/team-hippodrome/pokestadiumgs.git
+[submodule "pokemon-stadium-advance/upstream/stadium2-importer"]
+	path = pokemon-stadium-advance/upstream/stadium2-importer
+	url = https://github.com/Deftones565/gen1recomp-mod-stadium2-importer.git
+[submodule "pokemon-stadium-advance/upstream/showdown"]
+	path = pokemon-stadium-advance/upstream/showdown
+	url = https://github.com/smogon/pokemon-showdown.git
+[submodule "pokemon-stadium-advance/upstream/gba-3d"]
+	path = pokemon-stadium-advance/upstream/gba-3d
+	url = https://github.com/MilanFIN/blob-goes-3d.git
