@@ -58,8 +58,22 @@ function memoryWriter(){
 let wasmPromise=null;
 function wasmCodec(){
  if(wasmPromise)return wasmPromise;
- wasmPromise=(async()=>{if(!window.LibAVWebCodecs){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/libavjs-webcodecs-polyfill@0.5.5/dist/libavjs-webcodecs-polyfill.js';let timer=setTimeout(()=>{s.remove();reject(Error('Limit czasu pobierania VP9 WASM'));},60000);s.onload=()=>{clearTimeout(timer);resolve();};s.onerror=()=>{clearTimeout(timer);s.remove();reject(Error('Nie udało się pobrać VP9 WASM'));};document.head.append(s);});}const api=window.LibAVWebCodecs;if(!api?.load)throw Error('Brak API VP9 WASM');await api.load({polyfill:false,libavOptions:{noworker:true,nothreads:true}});if(!api.VideoEncoder||!api.VideoFrame)throw Error('Brak klas VP9 WASM');return api;})().catch(e=>{wasmPromise=null;throw e;});
+ wasmPromise=(async()=>{if(!window.LibAVWebCodecs){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/libavjs-webcodecs-polyfill@0.5.5/dist/libavjs-webcodecs-polyfill.js';let timer=setTimeout(()=>{s.remove();reject(Error('Limit czasu pobierania VP9 WASM'));},60000);s.onload=()=>{clearTimeout(timer);resolve();};s.onerror=()=>{clearTimeout(timer);s.remove();reject(Error('Nie udało się pobrać VP9 WASM'));};document.head.append(s);});}const api=window.LibAVWebCodecs;if(!api?.load)throw Error('Brak API VP9 WASM');await Promise.race([api.load({polyfill:false,libavOptions:{noworker:true,nothreads:true}}),new Promise((_,reject)=>setTimeout(()=>reject(Error('Limit czasu inicjalizacji VP9 WASM')),90000))]);if(!api.VideoEncoder||!api.VideoFrame)throw Error('Brak klas VP9 WASM');return api;})().catch(e=>{wasmPromise=null;throw e;});
  return wasmPromise;
+}
+// OPFS sync handles are available in dedicated workers on some browsers that lack createWritable().
+async function syncWriter(handle,dir){
+ if(!window.Worker)throw Error('Brak Web Workers');
+ const code="let h,p=0;self.onmessage=async e=>{const {id,op,arg}=e.data;try{if(op==='open'){h=await arg.createSyncAccessHandle();h.truncate(0);p=0;}else if(op==='write'){const a=new Uint8Array(arg);let n=0;while(n<a.length){const w=h.write(a.subarray(n),{at:p+n});if(!w)throw Error('Niepełny zapis dysku');n+=w;}p+=n;}else if(op==='seek'){p=arg;}else if(op==='close'){h.flush();h.close();h=null;}else if(op==='abort'){if(h){h.truncate(0);h.close();h=null;}}self.postMessage({id,ok:true});}catch(e){if(h){try{h.close();}catch{}h=null;}self.postMessage({id,ok:false,error:e.message});}}";
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));let worker;
+ try{worker=new Worker(url);}finally{URL.revokeObjectURL(url);}
+ let seq=0,waiting=new Map(),dead=false;
+ const kill=e=>{dead=true;worker.terminate();for(const p of waiting.values()){clearTimeout(p.timer);p.reject(e);}waiting.clear();};
+ worker.onerror=e=>kill(Error(e.message||'Błąd workera dysku'));
+ worker.onmessage=e=>{const p=waiting.get(e.data.id);if(!p)return;waiting.delete(e.data.id);clearTimeout(p.timer);e.data.ok?p.resolve():p.reject(Error(e.data.error));};
+ const call=(op,arg)=>new Promise((resolve,reject)=>{if(dead){reject(Error('Worker dysku zakończony'));return;}const id=++seq,timer=setTimeout(()=>kill(Error('Limit czasu operacji na dysku')),120000);waiting.set(id,{resolve,reject,timer});try{worker.postMessage({id,op,arg},op==='write'?[arg]:[]);}catch(e){kill(e);}});
+ try{await call('open',handle);}catch(e){kill(e);throw e;}
+ return{write(a){return call('write',a.slice().buffer);},seek(n){return call('seek',n);},async close(){try{await call('close');}finally{kill(Error('Zapis zakończony'));}},async abort(){try{if(!dead)await call('abort');}finally{kill(Error('Zapis anulowany'));try{await dir.removeEntry(handle.name);}catch(e){console.debug(e.message);}}}};
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)), filename='chronolej-4k.webm';
 let busy=false,cancel=false,downloadURL='',wake=null;
@@ -69,7 +83,7 @@ async function storageTarget(name){
   try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Film WebM',accept:{'video/webm':['.webm']}}]});return {h,local:false};}
   catch(e){if(e.name==='AbortError')throw e;if(e.name!=='SecurityError'&&e.name!=='NotAllowedError'&&e.name!=='TypeError')throw e;}
  }
- try{const dir=await root(),h=await dir.getFileHandle(filename,{create:true});if(typeof h.createWritable==='function')return {h,dir,local:true};}catch(e){console.debug('OPFS:',e.message);}return {memory:true,local:true};
+ try{const dir=await root(),h=await dir.getFileHandle(filename,{create:true});if(typeof h.createWritable==='function')return {h,dir,local:true};if(typeof h.createSyncAccessHandle==='function'&&window.Worker)return {h,dir,local:true,sync:true};}catch(e){console.debug('OPFS:',e.message);}return {memory:true,local:true};
 }
 function mount(adapter){
  const $=id=>document.getElementById(id), panel=$('exportPanel'), msg=$('exportStatus'), bar=$('exportProgress'), start=$('record4k'), sample=$('recordTest'), stop=$('recordCancel'), link=$('recordDownload'), clear=$('recordClear');
@@ -96,7 +110,7 @@ function mount(adapter){
    let supported=null,api=window,software=false;if(window.VideoEncoder&&window.VideoFrame&&codec?.value!=='vp8'&&codec?.value!=='wasm')for(const hardwareAcceleration of ['no-preference','prefer-software','prefer-hardware']){try{const c=await VideoEncoder.isConfigSupported({...base,hardwareAcceleration});if(c.supported){supported=c.config;break;}}catch(e){console.debug('VP9:',e.message);}}
    if(!supported&&codec?.value!=='vp8'){try{msg.textContent='Pobieranie i inicjalizacja VP9 WebAssembly…';api=await wasmCodec();check();const result=await api.VideoEncoder.isConfigSupported(base);if(!result.supported)throw Error('WASM nie obsługuje wybranego formatu');supported=result.config;software=true;}catch(e){if(e.name==='AbortError'||codec?.value==='wasm')throw e;console.warn('VP9 WASM:',e.message);msg.textContent='VP9 WASM niedostępny — używam VP8 z limitem rozmiaru.';}}const useVP8=!supported;const mode=useVP8?'VP8/WebP (limit rozmiaru)':software?'VP9/WASM':'VP9/WebCodecs';const qState={q:.82},frameBudget=Math.floor(bitrate/8/fps*.97);
    if(target.local&&navigator.storage.estimate){const q=await navigator.storage.estimate();if(q.quota-q.usage<seconds*base.bitrate/8&&seconds>5)msg.textContent='Uwaga: dostępny limit pamięci może być za mały. Zapis zostanie przerwany przy jego przekroczeniu.';}
-   check();if(target.memory&&seconds*bitrate/8>115*1024*1024)throw Error('Brak zapisu dyskowego: wybrany film przekracza budżet 128 MB. Skróć czas, zmniejsz bitrate lub otwórz stronę poza wbudowaną przeglądarką.');writer=target.memory?memoryWriter():await target.h.createWritable();const memory=target.memory?writer:null;
+   check();if(target.memory&&seconds*bitrate/8>115*1024*1024)throw Error('Brak zapisu dyskowego: wybrany film przekracza budżet 128 MB. Skróć czas, zmniejsz bitrate lub otwórz stronę poza wbudowaną przeglądarką.');if(target.sync){try{writer=await syncWriter(target.h,target.dir);}catch(e){console.warn('OPFS worker:',e.message);target.memory=true;if(seconds*bitrate/8>115*1024*1024)throw Error('Zapis dyskowy niedostępny: '+e.message);writer=memoryWriter();}}else writer=target.memory?memoryWriter():await target.h.createWritable();const memory=target.memory?writer:null;
    for(const node of [document.querySelector('.stage'),...Array.from(panel.parentElement.children).filter(n=>n!==panel)]){if(node){oldInert.push([node,node.inert]);node.inert=true;}}
    adapter.lock(true);locked=true;msg.textContent='Inicjalizacja oryginalnego silnika Chronolej…';
    await sleep(0);check();render=await adapter.create(width,height);
