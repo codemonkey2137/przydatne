@@ -1,0 +1,3 @@
+FreeJ2ME-web, upstream revision e92638549065c0a74915bad5f4d6499751fedcd9
+Corresponding source: https://github.com/zb3/freej2me-web/tree/e92638549065c0a74915bad5f4d6499751fedcd9
+Source archive: https://github.com/zb3/freej2me-web/archive/e92638549065c0a74915bad5f4d6499751fedcd9.zip
