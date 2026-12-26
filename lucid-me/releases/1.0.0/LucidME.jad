@@ -1,0 +1,8 @@
+MIDlet-Name: Lucid ME
+MIDlet-Version: 1.0.0
+MIDlet-Vendor: Lucid ME
+MIDlet-1: Lucid ME,,Main
+MicroEdition-Configuration: CLDC-1.1
+MicroEdition-Profile: MIDP-2.0
+MIDlet-Jar-URL: LucidME.jar
+MIDlet-Jar-Size: 38750
