@@ -1,0 +1,97 @@
+name: Lucid ME - build MIDlet and web emulator
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lucid-me/src/**'
+      - 'lucid-me/MANIFEST.MF'
+      - 'lucid-me/build.sh'
+      - 'lucid-me/verify.py'
+      - 'lucid-me/releases/versions.json'
+      - '.github/workflows/lucid-me.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: lucid-me-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compile preverified CLDC 1.1 JAR and JAD
+        shell: bash
+        run: |
+          bash lucid-me/build.sh
+          v=$(sed -n 's/^MIDlet-Version: //p' lucid-me/MANIFEST.MF | tr -d '\r')
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Retain downloadable build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lucid-ME-${{ env.VERSION }}
+          path: lucid-me/releases/${{ env.VERSION }}/*
+          if-no-files-found: error
+      - name: Publish versioned MIDlet
+        shell: bash
+        run: |
+          git add "lucid-me/releases/$VERSION/LucidME.jar" "lucid-me/releases/$VERSION/LucidME.jad"
+          if ! git diff --cached --quiet; then
+            git commit -m "Lucid ME $VERSION: preverified JAR and JAD"
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then break; fi
+              test "$attempt" -lt 5
+            done
+          fi
+      - name: Prepare real FreeJ2ME-web runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          upstream=e92638549065c0a74915bad5f4d6499751fedcd9
+          if test -f lucid-me/emulator/UPSTREAM.txt && grep -q "$upstream" lucid-me/emulator/UPSTREAM.txt && test -s lucid-me/emulator/freej2me-web.jar; then
+            echo "Pinned emulator already present."
+          else
+            git init "$RUNNER_TEMP/freej2me"
+            git -C "$RUNNER_TEMP/freej2me" remote add origin https://github.com/zb3/freej2me-web.git
+            git -C "$RUNNER_TEMP/freej2me" fetch --depth 1 origin "$upstream"
+            git -C "$RUNNER_TEMP/freej2me" checkout --detach FETCH_HEAD
+            ant -f "$RUNNER_TEMP/freej2me/build.xml" -Dant.build.javac.source=1.8
+            mkdir -p lucid-me/emulator
+            rsync -a --exclude='/.git*' --exclude='/apps/' --exclude='/jar/' --exclude='/libmidi/wasm/' --exclude='/libmedia/transcode/wasm/' "$RUNNER_TEMP/freej2me/web/" lucid-me/emulator/
+            cp "$RUNNER_TEMP/freej2me/LICENSE" lucid-me/emulator/LICENSE
+            printf 'FreeJ2ME-web, upstream revision %s\nCorresponding source: https://github.com/zb3/freej2me-web/tree/%s\nSource archive: https://github.com/zb3/freej2me-web/archive/%s.zip\n' "$upstream" "$upstream" "$upstream" > lucid-me/emulator/UPSTREAM.txt
+          fi
+          test -s lucid-me/emulator/run.html
+          test -s lucid-me/emulator/freej2me-web.jar
+          test -s lucid-me/emulator/libmidi/libmidi.wasm
+          mkdir -p lucid-me/emulator/jar
+          cp "lucid-me/releases/$VERSION/LucidME.jar" "lucid-me/emulator/jar/LucidME-$VERSION.jar"
+      - name: Publish emulator without changing root Pages configuration
+        shell: bash
+        run: |
+          git add lucid-me/emulator
+          if ! git diff --cached --quiet; then
+            git commit -m "Lucid ME $VERSION: embedded FreeJ2ME-web"
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase origin main
+              if git push origin HEAD:main; then break; fi
+              test "$attempt" -lt 5
+            done
+          fi
+      - name: Request rebuild of existing branch-based Pages site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/${{ github.repository }}/pages/builds" || echo "::warning::Pages rebuild request unavailable. Repository assets are committed; branch-based Pages may require a subsequent normal push."
