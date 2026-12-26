@@ -1,26 +1,3 @@
----
-layout: null
----
-{%- assign static_paths = site.static_files | map: "path" -%}
-{%- assign page_paths = site.pages | map: "path" -%}
-{%- assign paths = static_paths | concat: page_paths -%}
-{%- assign projects = "" | split: "," -%}
-{%- for raw in paths -%}
-  {%- assign p = raw -%}
-  {%- assign lead = p | slice: 0, 1 -%}
-  {%- if lead == "/" -%}{%- assign p = p | remove_first: "/" -%}{%- endif -%}
-  {%- assign parts = p | split: "/" -%}
-  {%- assign ext = p | slice: -5, 5 | downcase -%}
-  {%- assign visible = true -%}
-  {%- for part in parts -%}
-    {%- assign first = part | slice: 0, 1 -%}
-    {%- if first == "." or first == "_" -%}{%- assign visible = false -%}{%- endif -%}
-  {%- endfor -%}
-  {%- if visible and ext == ".html" and p != "index.html" and p != "404.html" -%}
-    {%- assign projects = projects | push: p -%}
-  {%- endif -%}
-{%- endfor -%}
-{%- assign projects = projects | uniq | sort_natural -%}
 <!doctype html>
 <html lang="pl">
 <head>
@@ -76,96 +53,84 @@ footer p{opacity:.82}
 <div id="oil-backdrop" aria-hidden="true"><canvas id="chronolej" hidden></canvas></div>
 <main>
 <header><h1>Przydatne.</h1><p>Katalog projektów HTML</p></header>
-{% if projects.size > 0 %}
-<div id="filter" hidden><label for="q">Szukaj projektu</label><input id="q" type="search" placeholder="Nazwa projektu" autocomplete="off"></div>
-{% endif %}
-<p id="count" aria-live="polite">Projekty: {{ projects.size }}</p>
+<div id="filter"><label for="q">Szukaj projektu</label><input id="q" type="search" placeholder="Nazwa projektu" autocomplete="off"></div>
+<p id="count" aria-live="polite">Projekty: 57</p>
 <ul id="projects">
-{% for project in projects %}
-{% assign parts = project | split: "/" %}
-{% assign filename = parts | last %}
-{% assign href = "" %}
-{% for part in parts %}
-  {% assign encoded = part | url_encode | replace: "+", "%20" %}
-  {% assign href = href | append: encoded %}
-  {% unless forloop.last %}{% assign href = href | append: "/" %}{% endunless %}
-{% endfor %}
-{% assign name = project | remove: ".html" %}
-{% if filename == "index.html" %}
-  {% assign name = project | remove: "/index.html" %}
-  {% assign href = href | remove: "index.html" %}
-{% endif %}
-{% case project %}
-{% when "aether/index.html" %}{% assign description = "Proceduralna scena UFO w 3D z zapętlonym lotem kamery i eksportem filmu." %}
-{% when "atomled/index.html" %}{% assign description = "Zegar LED, imieniny, strefy czasowe, statystyki czasu i zjawiska astronomiczne." %}
-{% when "autotune/index.html" %}{% assign description = "Korekcja wysokości głosu na żywo z mikrofonu lub nagrania." %}
-{% when "bitsampler/index.html" %}{% assign description = "Sampler MIDI do przypisywania próbek dźwiękowych i eksportu audio." %}
-{% when "bookmark-vault/index.html" %}{% assign description = "Szyfrowanie i archiwizacja plików w zakładkach przeglądarki Chromium." %}
-{% when "ceglany-kosmos/index.html" %}{% assign description = "Proceduralny labirynt 3D inspirowany czwartym wymiarem, z nagrywaniem animacji." %}
-{% when "fonty/index.html" %}{% assign description = "Katalog psychodelicznych, hipisowskich i punkowych fontów z polskimi znakami." %}
-{% when "galaznik/index.html" %}{% assign description = "Generator tekstowych drzew Unicode i drabinek turniejowych." %}
-{% when "gelatin/hybrid-legacy.html" %}{% assign description = "Archiwalny wariant hybrydowy GELATIN. Dostęp chroniony." %}
-{% when "gelatin/index.html" %}{% assign description = "GELATIN — interaktywne laboratorium symulacji. Dostęp chroniony." %}
-{% when "gelatin/legacy-2.8.html" %}{% assign description = "Archiwalna wersja GELATIN 2.8. Dostęp chroniony." %}
-{% when "gelatin/legacy-3.0.html" %}{% assign description = "Archiwalna wersja GELATIN 3.0. Dostęp chroniony." %}
-{% when "gelatin/research.html" %}{% assign description = "Wariant badawczy GELATIN. Dostęp chroniony." %}
-{% when "glifoteka/index.html" %}{% assign description = "Lokalny konwerter fontów WOFF i WOFF2 oraz generator reguł CSS." %}
-{% when "glos/index.html" %}{% assign description = "Animowany przekrój głowy pokazujący artykulację polskich głosek, z eksportem filmu." %}
-{% when "how-os-installation-should-work/index.html" %}{% assign description = "Symulator tekstowego instalatora systemu operacyjnego z konfiguracją i opcjami dostępności." %}
-{% when "jumbostack/index.html" %}{% assign description = "Galeria wielkoformatowych kart Pokémon TCG Jumbo." %}
-{% when "kafel-fraktalny/index.html" %}{% assign description = "Generator bezszwowych, obłych wzorów zmieniających kształt; eksport PNG i GIF." %}
-{% when "kafelnik/index.html" %}{% assign description = "Przerabianie obrazów na bezszwowe kafelki z podglądem powtarzającego się tła." %}
-{% when "kantofpv/index.html" %}{% assign description = "Patcher BPS i emulator Game Boy Advance do projektu Kanto FPV." %}
-{% when "kartka-z-kalendarza/index.html" %}{% assign description = "Kalendarz offline dla Krakowa: czas, Słońce, Księżyc, święta i liczniki." %}
-{% when "koleda/index.html" %}{% assign description = "Przeglądarkowa konwersja programu Kolęda+ firmy Norbsoft." %}
-{% when "koziol/index.html" %}{% assign description = "Świąteczna platformówka w stylu pixel art, z trzema krainami i laboratorium." %}
-{% when "kuznia/index.html" %}{% assign description = "Generator zakładek kopiujących tekst lub wyprowadzających hasła." %}
-{% when "litery3d/index.html" %}{% assign description = "Trójwymiarowe napisy, loty kamery między literami oraz eksport GIF, GLB i PNG." %}
-{% when "minowisko/index.html" %}{% assign description = "Saper z samouczkiem, poziomem dziecięcym i sterowaniem dotykowym." %}
-{% when "moro/camo-forge-1.13.html" %}{% assign description = "Generator organicznych wzorów kamuflażu i bezszwowych tekstur, wersja 1.13." %}
-{% when "moro/camo-forge-1.14.html" %}{% assign description = "Generator organicznych wzorów kamuflażu i bezszwowych tekstur, wersja 1.14." %}
-{% when "moro/digital-forge-1.2.html" %}{% assign description = "Generator pikselowych wzorów kamuflażu do druku, wersja 1.2." %}
-{% when "moro/digital/index.html" %}{% assign description = "Generator bezszwowych, pikselowych tekstur kamuflażu z myślą o druku." %}
-{% when "moro/index.html" %}{% assign description = "Pracownia organicznych wzorów kamuflażu i bezszwowych tekstur z podglądem kafelków." %}
-{% when "nebulapik/index.html" %}{% assign description = "Generator krótkich sygnałów dźwiękowych z efektami, odsłuchem i eksportem WAV lub MP3." %}
-{% when "obrotnica/index.html" %}{% assign description = "Obracanie modeli 3D i tworzenie płynnych animowanych GIF-ów." %}
-{% when "olearium/index.html" %}{% assign description = "Zegar z symulacją cienkiej warstwy niemieszalnych cieczy." %}
-{% when "opowiesci/index.html" %}{% assign description = "Generator kompletnych stron z opowiadaniami, skórkami i eksportem ZIP." %}
-{% when "paintbrush/index.html" %}{% assign description = "Edytor bitmap inspirowany klasycznym Paintbrushem z Windows 3.11." %}
-{% when "pocket-decks/index.html" %}{% assign description = "Katalog talii Pokémon TCG Pocket z kodami QR." %}
-{% when "pocket-kolekcja/index.html" %}{% assign description = "Przeglądanie kolekcji kart Pokémon TCG Pocket." %}
-{% when "pokegif/index.html" %}{% assign description = "Studio animacji modeli Pokémon 3D z eksportem GIF, PNG, WebM i OBJ." %}
-{% when "pokeviewer/index.html" %}{% assign description = "Pokédex dla dzieci z modelami 3D, sprite’ami, wyszukiwarką i ulubionymi." %}
-{% when "portal-voice/index.html" %}{% assign description = "Syntezator głosu inspirowany Portalem, z efektami, reżyserią wypowiedzi i zapisem WAV." %}
-{% when "przemianownik/index.html" %}{% assign description = "Seryjna zmiana nazw plików z podglądem zdjęć i eksportem ZIP." %}
-{% when "przesmyk/index.html" %}{% assign description = "Dawny adres aplikacji QR Transfer; przekierowuje do aktualnej wersji." %}
-{% when "pstryk/index.html" %}{% assign description = "Projekt Java ME z dziennikiem rozruchu emulatora." %}
-{% when "qr_transfer/index.html" %}{% assign description = "Przesyłanie plików przez kody QR z korekcją błędów oraz szyfrowany sejf lokalny." %}
-{% when "reversi/index.html" %}{% assign description = "Gra Reversi na planszy 4 × 4 dla dwóch graczy, bez JavaScriptu." %}
-{% when "schowek_na_pliki/index.html" %}{% assign description = "Szyfrowany lokalny menedżer plików i skarbiec offline." %}
-{% when "startpage/index.html" %}{% assign description = "Strona startowa w stylu NES z odnośnikami do poczty, narzędzi, gier i AI." %}
-{% when "textstegano/index.html" %}{% assign description = "Kodowanie i odczytywanie wiadomości ukrytych w pozornie zwyczajnym tekście." %}
-{% when "tron3d/index.html" %}{% assign description = "Gra TRON w 3D, z treningiem przeciw botowi i trybem bez końca." %}
-{% when "widmofox/index.html" %}{% assign description = "Wielowarstwowe wizualizacje muzyki z eksportem filmów MP4." %}
-{% when "woodland-forge-2008.html" %}{% assign description = "Generator klasycznych wzorów kamuflażu Woodland przeznaczonych na tekstylia." %}
-{% when "wordart/index.html" %}{% assign description = "Generator napisów w stylu WordArt 2003 z deformacją liter i eksportem SVG, PNG oraz HTML." %}
-{% when "zegar/index.html" %}{% assign description = "Zegar LCD, alarmy, odliczanie, strefy czasowe i nauka o czasie." %}
-{% else %}{% assign description = "Aplikacja HTML — otwórz, aby poznać jej funkcje." %}
-{% endcase %}
-<li data-project="{{ name | escape }}">
-<a href="./{{ href | escape }}"><span class="project-copy"><span class="name">{{ name | replace: "-", " " | replace: "_", " " | replace: "/", " · " | capitalize | escape }}</span><span class="project-description">{{ description | escape }}</span></span><span class="arrow" aria-hidden="true"></span></a>
-</li>
-{% endfor %}
+<li data-project="aether"><a href="./aether/index.html"><span class="project-copy"><span class="name">Aether</span><span class="project-description">Proceduralna scena UFO w 3D z zapętlonym lotem kamery i eksportem filmu.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="atomled"><a href="./atomled/index.html"><span class="project-copy"><span class="name">Atomled</span><span class="project-description">Zegar LED, imieniny, strefy czasowe, statystyki czasu i zjawiska astronomiczne.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="autotune"><a href="./autotune/index.html"><span class="project-copy"><span class="name">Autotune</span><span class="project-description">Korekcja wysokości głosu na żywo z mikrofonu lub nagrania.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="bitsampler"><a href="./bitsampler/index.html"><span class="project-copy"><span class="name">Bitsampler</span><span class="project-description">Sampler MIDI do przypisywania próbek dźwiękowych i eksportu audio.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="bookmark-vault"><a href="./bookmark-vault/index.html"><span class="project-copy"><span class="name">Bookmark vault</span><span class="project-description">Szyfrowanie i archiwizacja plików w zakładkach przeglądarki Chromium.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="ceglany-kosmos"><a href="./ceglany-kosmos/index.html"><span class="project-copy"><span class="name">Ceglany kosmos</span><span class="project-description">Proceduralny labirynt 3D inspirowany czwartym wymiarem, z nagrywaniem animacji.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="fonty"><a href="./fonty/index.html"><span class="project-copy"><span class="name">Fonty</span><span class="project-description">Katalog psychodelicznych, hipisowskich i punkowych fontów z polskimi znakami.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="galaznik"><a href="./galaznik/index.html"><span class="project-copy"><span class="name">Galaznik</span><span class="project-description">Generator tekstowych drzew Unicode i drabinek turniejowych.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="gelatin/hybrid-legacy"><a href="./gelatin/hybrid-legacy.html"><span class="project-copy"><span class="name">Gelatin · hybrid legacy</span><span class="project-description">Archiwalny wariant hybrydowy GELATIN. Dostęp chroniony.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="gelatin"><a href="./gelatin/index.html"><span class="project-copy"><span class="name">Gelatin</span><span class="project-description">GELATIN — interaktywne laboratorium symulacji. Dostęp chroniony.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="gelatin/legacy-2.8"><a href="./gelatin/legacy-2.8.html"><span class="project-copy"><span class="name">Gelatin · legacy 2.8</span><span class="project-description">Archiwalna wersja GELATIN 2.8. Dostęp chroniony.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="gelatin/legacy-3.0"><a href="./gelatin/legacy-3.0.html"><span class="project-copy"><span class="name">Gelatin · legacy 3.0</span><span class="project-description">Archiwalna wersja GELATIN 3.0. Dostęp chroniony.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="gelatin/research"><a href="./gelatin/research.html"><span class="project-copy"><span class="name">Gelatin · research</span><span class="project-description">Wariant badawczy GELATIN. Dostęp chroniony.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="glifoteka"><a href="./glifoteka/index.html"><span class="project-copy"><span class="name">Glifoteka</span><span class="project-description">Lokalny konwerter fontów WOFF i WOFF2 oraz generator reguł CSS.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="glos"><a href="./glos/index.html"><span class="project-copy"><span class="name">Glos</span><span class="project-description">Animowany przekrój głowy pokazujący artykulację polskich głosek, z eksportem filmu.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="how-os-installation-should-work"><a href="./how-os-installation-should-work/index.html"><span class="project-copy"><span class="name">How os installation should work</span><span class="project-description">Symulator tekstowego instalatora systemu operacyjnego z konfiguracją i opcjami dostępności.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="j2me"><a href="./j2me/index.html"><span class="project-copy"><span class="name">J2me</span><span class="project-description">Katalog portów Java ME i bezpośrednich plików do pobrania.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="jumbostack"><a href="./jumbostack/index.html"><span class="project-copy"><span class="name">Jumbostack</span><span class="project-description">Galeria wielkoformatowych kart Pokémon TCG Jumbo.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="kafel-fraktalny"><a href="./kafel-fraktalny/index.html"><span class="project-copy"><span class="name">Kafel fraktalny</span><span class="project-description">Generator bezszwowych, obłych wzorów zmieniających kształt; eksport PNG i GIF.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="kafelnik"><a href="./kafelnik/index.html"><span class="project-copy"><span class="name">Kafelnik</span><span class="project-description">Przerabianie obrazów na bezszwowe kafelki z podglądem powtarzającego się tła.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="kantofpv"><a href="./kantofpv/index.html"><span class="project-copy"><span class="name">Kantofpv</span><span class="project-description">Patcher BPS i emulator Game Boy Advance do projektu Kanto FPV.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="kartka-z-kalendarza"><a href="./kartka-z-kalendarza/index.html"><span class="project-copy"><span class="name">Kartka z kalendarza</span><span class="project-description">Kalendarz offline dla Krakowa: czas, Słońce, Księżyc, święta i liczniki.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="koleda"><a href="./koleda/index.html"><span class="project-copy"><span class="name">Koleda</span><span class="project-description">Przeglądarkowa konwersja programu Kolęda+ firmy Norbsoft.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="koziol"><a href="./koziol/index.html"><span class="project-copy"><span class="name">Koziol</span><span class="project-description">Świąteczna platformówka w stylu pixel art, z trzema krainami i laboratorium.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="kuznia"><a href="./kuznia/index.html"><span class="project-copy"><span class="name">Kuznia</span><span class="project-description">Generator zakładek kopiujących tekst lub wyprowadzających hasła.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="litery3d"><a href="./litery3d/index.html"><span class="project-copy"><span class="name">Litery3d</span><span class="project-description">Trójwymiarowe napisy, loty kamery między literami oraz eksport GIF, GLB i PNG.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="minowisko"><a href="./minowisko/index.html"><span class="project-copy"><span class="name">Minowisko</span><span class="project-description">Saper z samouczkiem, poziomem dziecięcym i sterowaniem dotykowym.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="moro/camo-forge-1.13"><a href="./moro/camo-forge-1.13.html"><span class="project-copy"><span class="name">Moro · camo forge 1.13</span><span class="project-description">Generator organicznych wzorów kamuflażu i bezszwowych tekstur, wersja 1.13.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="moro/camo-forge-1.14"><a href="./moro/camo-forge-1.14.html"><span class="project-copy"><span class="name">Moro · camo forge 1.14</span><span class="project-description">Generator organicznych wzorów kamuflażu i bezszwowych tekstur, wersja 1.14.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="moro/digital-forge-1.2"><a href="./moro/digital-forge-1.2.html"><span class="project-copy"><span class="name">Moro · digital forge 1.2</span><span class="project-description">Generator pikselowych wzorów kamuflażu do druku, wersja 1.2.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="moro/digital"><a href="./moro/digital/index.html"><span class="project-copy"><span class="name">Moro · digital</span><span class="project-description">Generator bezszwowych, pikselowych tekstur kamuflażu z myślą o druku.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="moro"><a href="./moro/index.html"><span class="project-copy"><span class="name">Moro</span><span class="project-description">Pracownia organicznych wzorów kamuflażu i bezszwowych tekstur z podglądem kafelków.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="nebulapik"><a href="./nebulapik/index.html"><span class="project-copy"><span class="name">Nebulapik</span><span class="project-description">Generator krótkich sygnałów dźwiękowych z efektami, odsłuchem i eksportem WAV lub MP3.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="obrotnica"><a href="./obrotnica/index.html"><span class="project-copy"><span class="name">Obrotnica</span><span class="project-description">Obracanie modeli 3D i tworzenie płynnych animowanych GIF-ów.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="olearium"><a href="./olearium/index.html"><span class="project-copy"><span class="name">Olearium</span><span class="project-description">Zegar z symulacją cienkiej warstwy niemieszalnych cieczy.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="opowiesci"><a href="./opowiesci/index.html"><span class="project-copy"><span class="name">Opowiesci</span><span class="project-description">Generator kompletnych stron z opowiadaniami, skórkami i eksportem ZIP.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="paintbrush"><a href="./paintbrush/index.html"><span class="project-copy"><span class="name">Paintbrush</span><span class="project-description">Edytor bitmap inspirowany klasycznym Paintbrushem z Windows 3.11.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="pocket-decks"><a href="./pocket-decks/index.html"><span class="project-copy"><span class="name">Pocket decks</span><span class="project-description">Katalog talii Pokémon TCG Pocket z kodami QR.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="pocket-kolekcja"><a href="./pocket-kolekcja/index.html"><span class="project-copy"><span class="name">Pocket kolekcja</span><span class="project-description">Przeglądanie kolekcji kart Pokémon TCG Pocket.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="pokegif"><a href="./pokegif/index.html"><span class="project-copy"><span class="name">Pokegif</span><span class="project-description">Studio animacji modeli Pokémon 3D z eksportem GIF, PNG, WebM i OBJ.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="pokemon-stadium-advance"><a href="./pokemon-stadium-advance/index.html"><span class="project-copy"><span class="name">Pokemon stadium advance</span><span class="project-description">Polski prototyp GBA 3D z emulatorem i ROM-em do pobrania.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="pokemon-stadium-advance/zrodla"><a href="./pokemon-stadium-advance/zrodla.html"><span class="project-copy"><span class="name">Pokemon stadium advance · zrodla</span><span class="project-description">Kod źródłowy prototypu Pokémon Stadium Advance.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="pokeviewer"><a href="./pokeviewer/index.html"><span class="project-copy"><span class="name">Pokeviewer</span><span class="project-description">Pokédex dla dzieci z modelami 3D, sprite’ami, wyszukiwarką i ulubionymi.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="portal-voice"><a href="./portal-voice/index.html"><span class="project-copy"><span class="name">Portal voice</span><span class="project-description">Syntezator głosu inspirowany Portalem, z efektami, reżyserią wypowiedzi i zapisem WAV.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="przemianownik"><a href="./przemianownik/index.html"><span class="project-copy"><span class="name">Przemianownik</span><span class="project-description">Seryjna zmiana nazw plików z podglądem zdjęć i eksportem ZIP.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="przesmyk"><a href="./przesmyk/index.html"><span class="project-copy"><span class="name">Przesmyk</span><span class="project-description">Dawny adres aplikacji QR Transfer; przekierowuje do aktualnej wersji.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="pstryk"><a href="./pstryk/index.html"><span class="project-copy"><span class="name">Pstryk</span><span class="project-description">Projekt Java ME z dziennikiem rozruchu emulatora.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="qr_transfer"><a href="./qr_transfer/index.html"><span class="project-copy"><span class="name">Qr transfer</span><span class="project-description">Przesyłanie plików przez kody QR z korekcją błędów oraz szyfrowany sejf lokalny.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="reversi"><a href="./reversi/index.html"><span class="project-copy"><span class="name">Reversi</span><span class="project-description">Gra Reversi na planszy 4 × 4 dla dwóch graczy, bez JavaScriptu.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="schowek_na_pliki"><a href="./schowek_na_pliki/index.html"><span class="project-copy"><span class="name">Schowek na pliki</span><span class="project-description">Szyfrowany lokalny menedżer plików i skarbiec offline.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="startpage"><a href="./startpage/index.html"><span class="project-copy"><span class="name">Startpage</span><span class="project-description">Strona startowa w stylu NES z odnośnikami do poczty, narzędzi, gier i AI.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="textstegano"><a href="./textstegano/index.html"><span class="project-copy"><span class="name">Textstegano</span><span class="project-description">Kodowanie i odczytywanie wiadomości ukrytych w pozornie zwyczajnym tekście.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="tron3d"><a href="./tron3d/index.html"><span class="project-copy"><span class="name">Tron3d</span><span class="project-description">Gra TRON w 3D, z treningiem przeciw botowi i trybem bez końca.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="widmofox"><a href="./widmofox/index.html"><span class="project-copy"><span class="name">Widmofox</span><span class="project-description">Wielowarstwowe wizualizacje muzyki z eksportem filmów MP4.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="woodland-forge-2008"><a href="./woodland-forge-2008.html"><span class="project-copy"><span class="name">Woodland forge 2008</span><span class="project-description">Generator klasycznych wzorów kamuflażu Woodland przeznaczonych na tekstylia.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="wordart"><a href="./wordart/index.html"><span class="project-copy"><span class="name">Wordart</span><span class="project-description">Generator napisów w stylu WordArt 2003 z deformacją liter i eksportem SVG, PNG oraz HTML.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
+<li data-project="zegar"><a href="./zegar/index.html"><span class="project-copy"><span class="name">Zegar</span><span class="project-description">Zegar LCD, alarmy, odliczanie, strefy czasowe i nauka o czasie.</span></span><span class="arrow" aria-hidden="true"></span></a></li>
 </ul>
-{% if projects.size == 0 %}
-<p>Nie ma jeszcze projektów. Dodaj dowolny plik <code>.html</code>, aby pojawił się tutaj po publikacji.</p>
-{% endif %}
 <p id="empty" hidden>Nie znaleziono pasujących projektów.</p>
-<footer><a href="https://github.com/codemonkey2137/przydatne">Repozytorium</a> · <a href="https://github.com/codemonkey2137/przydatne/new/main">Dodaj projekt</a><p><small>Lista wszystkich aplikacji HTML aktualizuje się automatycznie przy publikacji GitHub Pages.</small></p><p id="oil-status" hidden></p></footer>
+<footer><a href="https://github.com/codemonkey2137/przydatne">Repozytorium</a> · <a href="https://github.com/codemonkey2137/przydatne/new/main">Dodaj projekt</a><p><small>Lista aplikacji HTML aktualizuje się automatycznie z GitHuba.</small></p><p id="catalog-status" aria-live="polite">Wyświetlam zapisany katalog.</p><p id="oil-status" hidden></p></footer>
 </main>
 <script>
 'use strict';
-(()=>{const q=document.getElementById('q'),filter=document.getElementById('filter'),count=document.getElementById('count'),empty=document.getElementById('empty'),items=Array.from(document.querySelectorAll('#projects li'));if(!q||!filter||!count||!empty||!items.length)return;filter.hidden=false;const normalize=s=>s.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');const names=items.map(x=>normalize((x.dataset.project||'')+' '+(x.querySelector('.project-description')?.textContent||'')));q.addEventListener('input',()=>{const term=normalize(q.value.trim());let visible=0;items.forEach((item,i)=>{const match=names[i].includes(term);item.hidden=!match;if(match)visible++;});count.textContent='Projekty: '+visible+' / '+items.length;empty.hidden=visible!==0;});})();
+(()=>{
+const descriptions={"aether/index.html":"Proceduralna scena UFO w 3D z zapętlonym lotem kamery i eksportem filmu.","atomled/index.html":"Zegar LED, imieniny, strefy czasowe, statystyki czasu i zjawiska astronomiczne.","autotune/index.html":"Korekcja wysokości głosu na żywo z mikrofonu lub nagrania.","bitsampler/index.html":"Sampler MIDI do przypisywania próbek dźwiękowych i eksportu audio.","bookmark-vault/index.html":"Szyfrowanie i archiwizacja plików w zakładkach przeglądarki Chromium.","ceglany-kosmos/index.html":"Proceduralny labirynt 3D inspirowany czwartym wymiarem, z nagrywaniem animacji.","fonty/index.html":"Katalog psychodelicznych, hipisowskich i punkowych fontów z polskimi znakami.","galaznik/index.html":"Generator tekstowych drzew Unicode i drabinek turniejowych.","gelatin/hybrid-legacy.html":"Archiwalny wariant hybrydowy GELATIN. Dostęp chroniony.","gelatin/index.html":"GELATIN — interaktywne laboratorium symulacji. Dostęp chroniony.","gelatin/legacy-2.8.html":"Archiwalna wersja GELATIN 2.8. Dostęp chroniony.","gelatin/legacy-3.0.html":"Archiwalna wersja GELATIN 3.0. Dostęp chroniony.","gelatin/research.html":"Wariant badawczy GELATIN. Dostęp chroniony.","glifoteka/index.html":"Lokalny konwerter fontów WOFF i WOFF2 oraz generator reguł CSS.","glos/index.html":"Animowany przekrój głowy pokazujący artykulację polskich głosek, z eksportem filmu.","how-os-installation-should-work/index.html":"Symulator tekstowego instalatora systemu operacyjnego z konfiguracją i opcjami dostępności.","jumbostack/index.html":"Galeria wielkoformatowych kart Pokémon TCG Jumbo.","kafel-fraktalny/index.html":"Generator bezszwowych, obłych wzorów zmieniających kształt; eksport PNG i GIF.","kafelnik/index.html":"Przerabianie obrazów na bezszwowe kafelki z podglądem powtarzającego się tła.","kantofpv/index.html":"Patcher BPS i emulator Game Boy Advance do projektu Kanto FPV.","kartka-z-kalendarza/index.html":"Kalendarz offline dla Krakowa: czas, Słońce, Księżyc, święta i liczniki.","koleda/index.html":"Przeglądarkowa konwersja programu Kolęda+ firmy Norbsoft.","koziol/index.html":"Świąteczna platformówka w stylu pixel art, z trzema krainami i laboratorium.","kuznia/index.html":"Generator zakładek kopiujących tekst lub wyprowadzających hasła.","litery3d/index.html":"Trójwymiarowe napisy, loty kamery między literami oraz eksport GIF, GLB i PNG.","minowisko/index.html":"Saper z samouczkiem, poziomem dziecięcym i sterowaniem dotykowym.","moro/camo-forge-1.13.html":"Generator organicznych wzorów kamuflażu i bezszwowych tekstur, wersja 1.13.","moro/camo-forge-1.14.html":"Generator organicznych wzorów kamuflażu i bezszwowych tekstur, wersja 1.14.","moro/digital-forge-1.2.html":"Generator pikselowych wzorów kamuflażu do druku, wersja 1.2.","moro/digital/index.html":"Generator bezszwowych, pikselowych tekstur kamuflażu z myślą o druku.","moro/index.html":"Pracownia organicznych wzorów kamuflażu i bezszwowych tekstur z podglądem kafelków.","nebulapik/index.html":"Generator krótkich sygnałów dźwiękowych z efektami, odsłuchem i eksportem WAV lub MP3.","obrotnica/index.html":"Obracanie modeli 3D i tworzenie płynnych animowanych GIF-ów.","olearium/index.html":"Zegar z symulacją cienkiej warstwy niemieszalnych cieczy.","opowiesci/index.html":"Generator kompletnych stron z opowiadaniami, skórkami i eksportem ZIP.","paintbrush/index.html":"Edytor bitmap inspirowany klasycznym Paintbrushem z Windows 3.11.","pocket-decks/index.html":"Katalog talii Pokémon TCG Pocket z kodami QR.","pocket-kolekcja/index.html":"Przeglądanie kolekcji kart Pokémon TCG Pocket.","pokegif/index.html":"Studio animacji modeli Pokémon 3D z eksportem GIF, PNG, WebM i OBJ.","pokeviewer/index.html":"Pokédex dla dzieci z modelami 3D, sprite’ami, wyszukiwarką i ulubionymi.","portal-voice/index.html":"Syntezator głosu inspirowany Portalem, z efektami, reżyserią wypowiedzi i zapisem WAV.","przemianownik/index.html":"Seryjna zmiana nazw plików z podglądem zdjęć i eksportem ZIP.","przesmyk/index.html":"Dawny adres aplikacji QR Transfer; przekierowuje do aktualnej wersji.","pstryk/index.html":"Projekt Java ME z dziennikiem rozruchu emulatora.","qr_transfer/index.html":"Przesyłanie plików przez kody QR z korekcją błędów oraz szyfrowany sejf lokalny.","reversi/index.html":"Gra Reversi na planszy 4 × 4 dla dwóch graczy, bez JavaScriptu.","schowek_na_pliki/index.html":"Szyfrowany lokalny menedżer plików i skarbiec offline.","startpage/index.html":"Strona startowa w stylu NES z odnośnikami do poczty, narzędzi, gier i AI.","textstegano/index.html":"Kodowanie i odczytywanie wiadomości ukrytych w pozornie zwyczajnym tekście.","tron3d/index.html":"Gra TRON w 3D, z treningiem przeciw botowi i trybem bez końca.","widmofox/index.html":"Wielowarstwowe wizualizacje muzyki z eksportem filmów MP4.","woodland-forge-2008.html":"Generator klasycznych wzorów kamuflażu Woodland przeznaczonych na tekstylia.","wordart/index.html":"Generator napisów w stylu WordArt 2003 z deformacją liter i eksportem SVG, PNG oraz HTML.","zegar/index.html":"Zegar LCD, alarmy, odliczanie, strefy czasowe i nauka o czasie.","j2me/index.html":"Katalog portów Java ME i bezpośrednich plików do pobrania.","pokemon-stadium-advance/index.html":"Polski prototyp GBA 3D z emulatorem i ROM-em do pobrania.","pokemon-stadium-advance/zrodla.html":"Kod źródłowy prototypu Pokémon Stadium Advance."};
+const q=document.getElementById('q'),count=document.getElementById('count'),empty=document.getElementById('empty'),list=document.getElementById('projects'),state=document.getElementById('catalog-status');
+const normalize=s=>s.toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+const name=p=>p.endsWith('/index.html')?p.slice(0,-11):p.slice(0,-5);
+const title=p=>{const n=name(p).replace(/[-_]/g,' ').replace(/\//g,' · ');return n.charAt(0).toUpperCase()+n.slice(1)};
+function filter(){const term=normalize(q.value.trim());let visible=0;const items=[...list.children];for(const item of items){const match=normalize(item.textContent).includes(term);item.hidden=!match;if(match)visible++}count.textContent='Projekty: '+visible+' / '+items.length;empty.hidden=visible!==0}
+function render(paths){const fragment=document.createDocumentFragment();for(const p of paths){const li=document.createElement('li'),a=document.createElement('a'),copy=document.createElement('span'),n=document.createElement('span'),d=document.createElement('span'),arrow=document.createElement('span');li.dataset.project=name(p);a.href='./'+p.split('/').map(encodeURIComponent).join('/');copy.className='project-copy';n.className='name';n.textContent=title(p);d.className='project-description';d.textContent=descriptions[p]||'Aplikacja HTML — otwórz, aby poznać jej funkcje.';arrow.className='arrow';arrow.setAttribute('aria-hidden','true');copy.append(n,d);a.append(copy,arrow);li.append(a);fragment.append(li)}list.replaceChildren(fragment);filter()}
+q.addEventListener('input',filter);filter();
+async function refresh(){try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),9000);let r;try{r=await fetch('https://api.github.com/repos/codemonkey2137/przydatne/git/trees/main?recursive=1',{signal:controller.signal,headers:{Accept:'application/vnd.github+json'}})}finally{clearTimeout(timeout)}if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(data.truncated||!Array.isArray(data.tree))throw Error('Niepełny katalog');const paths=[...new Set(data.tree.filter(x=>x.type==='blob'&&typeof x.path==='string').map(x=>x.path).filter(p=>/\.html$/i.test(p)&&p!=='index.html'&&p!=='404.html'&&p.split('/').every(part=>part&&!part.startsWith('.')&&!part.startsWith('_'))))].sort((a,b)=>a.localeCompare(b,'pl',{numeric:true}));if(!paths.length)throw Error('Pusta lista');render(paths);state.textContent='Lista aktualna — GitHub.'}catch(e){state.textContent='Wyświetlam zapisany katalog. Aktualizacja z GitHuba jest chwilowo niedostępna.'}}
+refresh();
+})();
 </script>
 <script src="./chronolej-background.js?v=4" defer></script>
 </body>
