@@ -7,6 +7,9 @@ import {PLYLoader} from 'three/addons/loaders/PLYLoader.js';
 
 const base='https://raw.githubusercontent.com/hubmapconsortium/ccf-3d-reference-object-library/f1a3a63f110e27ff0736047d52d04dba5d3087f9/VH_Female/v1.3/';
 const models=[
+ {"id":"torso224629","name":"CC0 — tors 224629 (oryginalna siatka)","url":"https://upload.wikimedia.org/wikipedia/commons/0/09/We_Are_Beautiful_%E2%80%93_224629-USNN-1_%E2%80%93_surface.stl","format":"stl","source":"We Are Beautiful, 2020, CC0. Niezależna geometria powierzchniowa; bez informacji o pigmentacji.","doi":"https://commons.wikimedia.org/wiki/File:We_Are_Beautiful_%E2%80%93_224629-USNN-1_%E2%80%93_surface.stl"},
+ {"id":"torso755536","name":"CC0 — tors po rekonstrukcji (atlas edukacyjny)","url":"https://upload.wikimedia.org/wikipedia/commons/6/67/We_Are_Beautiful_%E2%80%93_755536-USNN-1_%E2%80%93_surface.stl","format":"stl","source":"We Are Beautiful, 2020, CC0. Referencyjna anatomia po mastektomii i rekonstrukcji; przeznaczenie edukacyjne, bez symulacji.","doi":"https://commons.wikimedia.org/wiki/File:We_Are_Beautiful_%E2%80%93_755536-USNN-1_%E2%80%93_surface.stl"},
+ {"id":"uwmri","name":"UW-Madison — fantom MRI 062204","url":"https://uwcem.ece.wisc.edu/MRIdatabase/ClassIII_printed_phantom.stl","format":"stl","source":"University of Wisconsin–Madison. Burfeindt i in., MRI-Derived 3-D Printed Breast Phantom for Microwave Breast Imaging Validation, IEEE AWPL 11, 1610–1613 (2012).","doi":"https://uwcem.ece.wisc.edu/phantomRepository.html"},
  {id:'left',name:'HRA — lewy gruczoł, oryginał',url:base+'VH_F_mammary_gland_L.glb',source:'Heidi Schlehlein / HuBMAP, v1.0, CC BY 4.0',doi:'https://doi.org/10.48539/HBM378.VWZG.633'},
  {id:'right',name:'HRA — prawy gruczoł, oryginał',url:base+'VH_F_mammary_gland_R.glb',source:'Heidi Schlehlein / HuBMAP, v1.0, CC BY 4.0',doi:'https://doi.org/10.48539/HBM989.SNHP.535'},
  {id:'skin',name:'Visible Human Female — skóra całego ciała',url:base+'VH_F_skin.glb',source:'Human Reference Atlas / NLM Visible Human Female, v1.3, CC BY 4.0',doi:'https://3d.nih.gov/entries/20986?version=1'},
@@ -29,7 +32,7 @@ function makeUI(){
  document.head.append(style);
  dialog=el('div',{class:'gm-overlay',role:'dialog','aria-modal':'true','aria-label':'Biblioteka anatomii',hidden:''});
  const close=el('button',{type:'button',text:'Powrót do solvera'});
- const head=el('div',{class:'gm-head'},[el('strong',{text:'GELATIN 3.3 / BIBLIOTEKA ANATOMII'}),close]);
+ const head=el('div',{class:'gm-head'},[el('strong',{text:'GELATIN / BIBLIOTEKA ANATOMII 3.4'}),close]);
  const view=el('div',{class:'gm-view'},[el('span',{class:'gm-view-note',text:'Model referencyjny · obrót / powiększenie · bez symulacji'})]);
  const side=el('div',{class:'gm-side'});
  const select=el('select',{'aria-label':'Niezależny model'});
@@ -40,13 +43,14 @@ function makeUI(){
  const drop=el('div',{class:'gm-drop',text:'Upuść GLB, OBJ, STL lub PLY. Pliki pozostają w pamięci urządzenia.'});
  const source=el('p'),status=el('p',{class:'gm-status',role:'status'}),metrics=el('p',{class:'gm-metrics'});
  const reset=el('button',{type:'button',text:'Cały model'}),wire=el('button',{type:'button',text:'Siatka: nie'}),all=el('button',{type:'button',text:'Wszystkie warstwy'}),isolate=el('button',{type:'button',text:'Tylko wybrana'});
+ const rotX=el('button',{type:'button',text:'Oś X +90°'}),rotY=el('button',{type:'button',text:'Oś Y +90°'}),rotZ=el('button',{type:'button',text:'Oś Z +90°'}),rotReset=el('button',{type:'button',text:'Reset osi'});
  const mode=el('select',{'aria-label':'Materiał'},[el('option',{value:'original',text:'Materiał źródłowy'}),el('option',{value:'neutral',text:'Matowy / neutralny'}),el('option',{value:'atlas',text:'Barwy struktur'})]);
  const angle=el('input',{type:'range',min:'0',max:'360',step:'1',value:'35','aria-label':'Kierunek światła'});
  const elevation=el('input',{type:'range',min:'5',max:'80',step:'1',value:'20','aria-label':'Wysokość światła'});
  const intensity=el('input',{type:'range',min:'0',max:'100',step:'1',value:'65','aria-label':'Wypełnienie światła'});
  const layers=el('div');
- const link=el('a',{href:'https://rbsm.re-mic.de/',target:'_blank',rel:'noopener noreferrer',text:'RBSM / iRBSM — modele badawcze'});
- side.append(el('label',{text:'Źródło geometrii'},[select]),el('div',{class:'gm-actions'},[add,remove]),file,drop,status,metrics,source,el('h3',{text:'Widok i oświetlenie'}),el('div',{class:'gm-actions'},[reset,wire,all,isolate]),el('label',{text:'Materiał'},[mode]),el('label',{text:'Kierunek światła bocznego'},[angle]),el('label',{text:'Wysokość światła'},[elevation]),el('label',{text:'Światło wypełniające'},[intensity]),el('h3',{text:'Rzeczywiste struktury w pliku'},[]),layers,el('p',{text:'Oryginalna siatka jest wyświetlana bez wygładzania, sztucznego reliefu i morfowania. Jeżeli źródło nie zawiera bruzd, nie są one dodawane jako rzekome dane anatomiczne.'}),el('p',{},[link,document.createTextNode(' — licencja nie pozwala na publiczne rozpowszechnianie modeli; import lokalny po uzyskaniu dostępu.')]),el('p',{},[el('a',{href:'https://humanatlas.io/3d-reference-library',target:'_blank',rel:'noopener noreferrer',text:'Human Reference Atlas'}),document.createTextNode(' · '),el('a',{href:'https://creativecommons.org/licenses/by/4.0/',target:'_blank',rel:'noopener noreferrer',text:'CC BY 4.0'})]));
+ const link=el('a',{href:'https://rbsm.re-mic.de/implicit/download/',target:'_blank',rel:'noopener noreferrer',text:'iRBSM — oficjalny formularz dostępu'});
+ side.append(el('label',{text:'Źródło geometrii'},[select]),el('div',{class:'gm-actions'},[add,remove]),file,drop,status,metrics,source,el('h3',{text:'Widok i oświetlenie'}),el('div',{class:'gm-actions'},[reset,wire,all,isolate,rotX,rotY,rotZ,rotReset]),el('label',{text:'Materiał'},[mode]),el('label',{text:'Kierunek światła bocznego'},[angle]),el('label',{text:'Wysokość światła'},[elevation]),el('label',{text:'Światło wypełniające'},[intensity]),el('h3',{text:'Rzeczywiste struktury w pliku'},[]),layers,el('p',{text:'Oryginalna siatka jest wyświetlana bez wygładzania, sztucznego reliefu i morfowania. Jeżeli źródło nie zawiera bruzd, nie są one dodawane jako rzekome dane anatomiczne.'}),el('p',{},[link,document.createTextNode(' — autorzy wymagają rejestracji i nie zezwalają na redystrybucję. Po pobraniu pliku checkpoint zgodnie z licencją można wyeksportować PLY lokalnie oficjalnym narzędziem i wczytać przez Import. Nie wymaga publikacji danych na GitHubie.')]),el('p',{},[el('a',{href:'https://humanatlas.io/3d-reference-library',target:'_blank',rel:'noopener noreferrer',text:'Human Reference Atlas'}),document.createTextNode(' · '),el('a',{href:'https://creativecommons.org/licenses/by/4.0/',target:'_blank',rel:'noopener noreferrer',text:'CC BY 4.0'})]));
  dialog.append(head,el('div',{class:'gm-body'},[view,side]));
  document.body.append(dialog);
  ui={view,select,file,remove,source,status,metrics,reset,wire,all,isolate,mode,angle,elevation,intensity,layers,close,drop};
@@ -55,7 +59,9 @@ function makeUI(){
  drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};
  drop.ondragleave=()=>drop.classList.remove('drag');
  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');registerFiles(e.dataTransfer.files)};
- remove.onclick=()=>{const id=select.value;if(!imported.has(id))return;imported.delete(id);[...select.options].find(x=>x.value===id)?.remove();select.value='left';load('left')};
+ remove.onclick=()=>{const id=select.value;if(!imported.has(id))return;imported.delete(id);[...select.options].find(x=>x.value===id)?.remove();select.value=models[0].id;load(models[0].id)};
+ for(const [b,axis] of [[rotX,'x'],[rotY,'y'],[rotZ,'z']])b.onclick=()=>{if(root){root.rotation[axis]+=Math.PI/2;root.updateMatrixWorld(true);fit(root)}};
+ rotReset.onclick=()=>{if(root&&root.userData.gmOriginalRotation){root.quaternion.copy(root.userData.gmOriginalRotation);root.updateMatrixWorld(true);fit(root)}};
  reset.onclick=()=>fit(root);wire.onclick=()=>{ui.wireState=!ui.wireState;wire.textContent='Siatka: '+(ui.wireState?'tak':'nie');materials();draw()};
  all.onclick=()=>{for(const o of objects)o.visible=true;syncLayers();draw()};
  isolate.onclick=()=>{if(!selected)return;for(const o of objects)o.visible=o===selected;syncLayers();fit(selected)};
@@ -178,6 +184,10 @@ async function load(id){
     next=new T.Mesh(geometry,new T.MeshStandardMaterial({color:0xc4c7c9,roughness:.8,vertexColors:!!geometry.attributes.color,side:T.DoubleSide}));
     next.name=file.name;
    }
+  }else if(m.format==='stl'){
+   const geometry=await new STLLoader().loadAsync(m.url,e=>{if(version===gen&&e.total)ui.status.textContent='Pobieranie STL: '+Math.round(e.loaded/e.total*100)+'%'});
+   if(!geometry.attributes.normal)geometry.computeVertexNormals();
+   next=new T.Mesh(geometry,new T.MeshStandardMaterial({color:0xc4c7c9,roughness:.84,metalness:0,side:T.DoubleSide}));next.name=m.name;
   }else{
    next=(await new GLTFLoader().loadAsync(m.url,e=>{if(version===gen&&e.total)ui.status.textContent='Pobieranie: '+Math.round(e.loaded/e.total*100)+'%'})).scene;
   }
@@ -185,15 +195,15 @@ async function load(id){
   const meshes=[];
   next.traverse(o=>{if(o.isMesh&&o.geometry?.attributes.position)meshes.push(o)});
   if(!meshes.length)throw Error('Nie znaleziono siatek trójkątów.');
-  root=next;objects=meshes;let nv=0,nt=0;
+  root=next;root.userData.gmOriginalRotation=root.quaternion.clone();objects=meshes;let nv=0,nt=0;
   for(const o of meshes){const g=o.geometry;nv+=g.attributes.position.count;nt+=(g.index?.count||g.attributes.position.count)/3;original.set(o,o.material);if(!g.attributes.normal)g.computeVertexNormals()}
   scene.add(root);root.updateMatrixWorld(true);
   ui.metrics.textContent='Wierzchołki: '+nv.toLocaleString('pl-PL')+'\nTrójkąty: '+Math.round(nt).toLocaleString('pl-PL')+'\nOsobne siatki: '+meshes.length;
   ui.source.textContent=file?'Lokalny plik: '+file.name+' (nie jest przesyłany)':m.source;
-  if(m?.doi)ui.source.append(document.createTextNode(' · '),el('a',{href:m.doi,target:'_blank',rel:'noopener noreferrer',text:'Źródło i autorzy'}));
+  if(m?.doi)ui.source.append(document.createTextNode(' · '),el('a',{href:m.doi,target:'_blank',rel:'noopener noreferrer',text:'Źródło i autorzy'}),document.createTextNode(' · '),el('a',{href:m.url,target:'_blank',rel:'noopener noreferrer',text:'Plik źródłowy'}));
   ui.mode.value='original';ui.wireState=false;ui.wire.textContent='Siatka: nie';materials();layerList();selected=null;fit(root);
   ui.status.textContent='Gotowe. Oryginalna topologia; brak morfowania i solvera.';
- }catch(e){if(version===gen){ui.status.textContent='Nie udało się otworzyć modelu: '+(e.message||e);draw()}}
+ }catch(e){if(version===gen){ui.status.textContent='Nie udało się otworzyć modelu: '+(e.message||e);if(m){ui.source.replaceChildren(document.createTextNode('Pobierz plik z oficjalnego źródła i użyj importu lokalnego: '),el('a',{href:m.url,target:'_blank',rel:'noopener noreferrer',text:'Pobierz plik'}));if(m.doi)ui.source.append(document.createTextNode(' · '),el('a',{href:m.doi,target:'_blank',rel:'noopener noreferrer',text:'Opis modelu i licencja'}))}draw()}}
 }
 function openLibrary(){
  if(!dialog)makeUI();
