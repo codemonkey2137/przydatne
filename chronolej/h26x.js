@@ -3,9 +3,10 @@
 function boxes(a,start=0,end=a.length){const d=new DataView(a.buffer,a.byteOffset,a.byteLength),out=[];let p=start;while(p<end){if(end-p<8)throw Error('Niepełny nagłówek MP4');let n=d.getUint32(p),head=8;const type=String.fromCharCode(...a.subarray(p+4,p+8));if(n===1){if(end-p<16)throw Error('Niepełne MP4');n=d.getUint32(p+8)*4294967296+d.getUint32(p+12);head=16;}else if(!n)n=end-p;if(n<head||p+n>end)throw Error('Nieprawidłowy blok '+type);out.push({type,start:p,end:p+n,body:p+head});p+=n;}return out;}
 function pick(a,type){const b=a.find(x=>x.type===type);if(!b)throw Error('Brak bloku MP4 '+type);return b;}
 function png(canvas){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?b.arrayBuffer().then(resolve,reject):reject(Error('Nie udało się odczytać klatki PNG')),'image/png'));}
-async function create({writer,width,height,fps,bitrate,codec,preset,check,status}){
- const worker=new Worker(new URL('h26x-worker.js?v=1',document.baseURI));let seq=0,pending=null,dead=false,frames=0,inBatch=0,batchBytes=0,bytes=0,sequence=0,init=null;
+async function create({writer,width,height,fps,bitrate,codec,preset,check,status,onCancel}){
+ const worker=new Worker(new URL('h26x-worker.js?v=2',document.baseURI));let seq=0,pending=null,dead=false,frames=0,inBatch=0,batchBytes=0,bytes=0,sequence=0,init=null;
  const terminate=()=>{dead=true;worker.terminate();if(pending){clearTimeout(pending.timer);pending.reject(Error('Enkoder zakończony'));pending=null;}};
+ if(onCancel)onCancel(terminate);
  worker.onmessage=e=>{if(!pending||e.data.id!==pending.id)return;const p=pending;pending=null;clearTimeout(p.timer);e.data.ok?p.resolve(e.data.data):p.reject(Error(e.data.error));};
  worker.onerror=e=>{if(pending){const p=pending;pending=null;clearTimeout(p.timer);p.reject(Error(e.message||'Błąd workera FFmpeg'));}terminate();};
  const call=(op,arg,transfer=[])=>new Promise((resolve,reject)=>{if(dead||pending){reject(Error('Enkoder niedostępny'));return;}const id=++seq,timer=setTimeout(()=>{terminate();},op==='load'?180000:600000);pending={id,resolve,reject,timer};try{worker.postMessage({id,op,arg},transfer);}catch(e){terminate();}});
@@ -17,7 +18,7 @@ async function create({writer,width,height,fps,bitrate,codec,preset,check,status
   const a=new Uint8Array(result),d=new DataView(a.buffer),top=boxes(a),ftyp=pick(top,'ftyp'),moov=pick(top,'moov');
   // Each batch uses the same fixed encoder configuration; reject incompatible sample descriptions.
   const trak=pick(boxes(a,moov.body,moov.end),'trak'),mdia=pick(boxes(a,trak.body,trak.end),'mdia'),minf=pick(boxes(a,mdia.body,mdia.end),'minf'),stbl=pick(boxes(a,minf.body,minf.end),'stbl'),stsd=pick(boxes(a,stbl.body,stbl.end),'stsd');
-  const desc=a.slice(stsd.start,stsd.end);
+  const entry=pick(boxes(a,stsd.body+8,stsd.end),codec==='x265'?'hvc1':'avc1'),config=pick(boxes(a,entry.body+78,entry.end),codec==='x265'?'hvcC':'avcC'),desc=a.slice(config.start,config.end);
   if(!init){init=desc;await write(a.slice(ftyp.start,ftyp.end));await write(a.slice(moov.start,moov.end));}
   else if(init.length!==desc.length||init.some((v,i)=>v!==desc[i]))throw Error('Zmieniła się konfiguracja MP4 pomiędzy partiami');
   let done=0;
