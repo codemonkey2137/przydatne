@@ -50,9 +50,9 @@ async function vp8Frame(canvas,timestamp,budget,state){
  throw Error('Enkoder WebP nie udostępnia stratnego VP8.');
 }
 // Last resort for webviews without OPFS: bounded in-memory writer, never grows indefinitely.
-function memoryWriter(){
+function memoryWriter(mime='video/webm'){
  const limit=128*1024*1024;let parts=[],pos=0,end=0,blob=null;
- return{async write(a){if(pos===end){if(end+a.length>limit)throw Error('Limit 128 MB bez dostępu do dysku. Skróć film lub otwórz stronę w Chrome.');parts.push({offset:pos,data:a});end+=a.length;pos=end;return;}const p=parts.find(p=>p.offset===pos&&p.data.length===a.length);if(!p)throw Error('Nieobsługiwane nadpisanie pamięci');p.data=a;pos+=a.length;},async seek(n){pos=n;},async close(){blob=new Blob(parts.map(p=>p.data),{type:'video/webm'});parts=[];},async abort(){parts=[];blob=null;},getFile(){return blob;}};
+ return{async write(a){if(pos===end){if(end+a.length>limit)throw Error('Limit 128 MB bez dostępu do dysku. Skróć film lub otwórz stronę w Chrome.');parts.push({offset:pos,data:a});end+=a.length;pos=end;return;}const p=parts.find(p=>p.offset===pos&&p.data.length===a.length);if(!p)throw Error('Nieobsługiwane nadpisanie pamięci');p.data=a;pos+=a.length;},async seek(n){pos=n;},async close(){blob=new Blob(parts.map(p=>p.data),{type:mime});parts=[];},async abort(){parts=[];blob=null;},getFile(){return blob;}};
 }
 // The pinned ponyfill provides a real inter-frame software encoder when native WebCodecs is missing.
 let wasmPromise=null;
@@ -76,45 +76,56 @@ async function syncWriter(handle,dir){
  return{write(a){return call('write',a.slice().buffer);},seek(n){return call('seek',n);},async close(){try{await call('close');}finally{kill(Error('Zapis zakończony'));}},async abort(){try{if(!dead)await call('abort');}finally{kill(Error('Zapis anulowany'));try{await dir.removeEntry(handle.name);}catch(e){console.debug(e.message);}}}};
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)), filename='chronolej-4k.webm';
-let busy=false,cancel=false,downloadURL='',wake=null;
+let busy=false,cancel=false,downloadURL='',wake=null,abortEncoder=null;
 async function root(){if(!navigator.storage?.getDirectory)throw Error('Brak zapisu strumieniowego OPFS. Użyj aktualnego Chrome na komputerze.');return navigator.storage.getDirectory();}
-async function storageTarget(name){
+async function storageTarget(name){const mp4=name.endsWith('.mp4'),localName=mp4?'chronolej-export.mp4':filename;
  if(typeof window.showSaveFilePicker==='function'){
-  try{const h=await window.showSaveFilePicker({suggestedName:name,types:[{description:'Film WebM',accept:{'video/webm':['.webm']}}]});return {h,local:false};}
+  try{const h=await window.showSaveFilePicker({suggestedName:name,types:[mp4?{description:'Film MP4',accept:{'video/mp4':['.mp4']}}:{description:'Film WebM',accept:{'video/webm':['.webm']}}]});return {h,local:false};}
   catch(e){if(e.name==='AbortError')throw e;if(e.name!=='SecurityError'&&e.name!=='NotAllowedError'&&e.name!=='TypeError')throw e;}
  }
- try{const dir=await root(),h=await dir.getFileHandle(filename,{create:true});if(typeof h.createWritable==='function')return {h,dir,local:true};if(window.Worker)return {h,dir,local:true,sync:true};}catch(e){console.debug('OPFS:',e.message);}return {memory:true,local:true};
+ try{const dir=await root(),h=await dir.getFileHandle(localName,{create:true});if(typeof h.createWritable==='function')return {h,dir,local:true};if(window.Worker)return {h,dir,local:true,sync:true};}catch(e){console.debug('OPFS:',e.message);}return {memory:true,local:true};
 }
 function mount(adapter){
  const $=id=>document.getElementById(id), panel=$('exportPanel'), msg=$('exportStatus'), bar=$('exportProgress'), start=$('record4k'), sample=$('recordTest'), stop=$('recordCancel'), link=$('recordDownload'), clear=$('recordClear');
- const mins=$('recordMinutes'),secs=$('recordSeconds'),estimate=$('recordEstimate'),codec=$('recordCodec'),bitrateEl=$('recordBitrate');
+ const mins=$('recordMinutes'),secs=$('recordSeconds'),estimate=$('recordEstimate'),codec=$('recordCodec'),bitrateEl=$('recordBitrate'),res=$('recordResolution'),presetEl=$('recordPreset');
+ function dimensions(){const size=Number(res?.value||2160),sq=$('recordShape').value==='square';return sq?[Math.round(size*16/9/2)*2,Math.round(size*16/9/2)*2]:[Math.round(size*16/9/2)*2,size];}
  function duration(){if(!mins||!secs)return 900;const m=mins.valueAsNumber,s=secs.valueAsNumber;if(!Number.isInteger(m)||!Number.isInteger(s)||m<0||m>120||s<0||s>59||m*60+s<1||m*60+s>7200)return null;return m*60+s;}
- function refreshDuration(reset=false){if(!mins||!secs||!estimate)return;const d=duration(),fps=Number($('recordFPS').value),sq=$('recordShape').value==='square';if(d===null){estimate.textContent='Wpisz czas od 1 sekundy do 120 minut (sekundy: 0–59).';start.disabled=true;return;}const total=d*fps;estimate.textContent=total.toLocaleString('pl-PL')+' klatek · cel '+(d*Number(bitrateEl?.value||20)/8).toLocaleString('pl-PL',{maximumFractionDigits:1})+' MB (VBR: rzeczywisty rozmiar może się różnić)';start.disabled=busy;start.textContent='● Nagraj '+Math.floor(d/60)+' min '+String(d%60).padStart(2,'0')+' s w 4K';if(reset&&!busy){bar.max=total;bar.value=0;}}
- for(const field of [mins,secs,$('recordFPS'),$('recordShape'),codec,bitrateEl])if(field)field.addEventListener('input',()=>refreshDuration(true));
+ function refreshDuration(reset=false){if(!mins||!secs||!estimate)return;const d=duration(),fps=Number($('recordFPS').value),sq=$('recordShape').value==='square';if(d===null){estimate.textContent='Wpisz czas od 1 sekundy do 120 minut (sekundy: 0–59).';start.disabled=true;return;}const total=d*fps,[w,h]=dimensions();estimate.textContent=w+'×'+h+' · '+total.toLocaleString('pl-PL')+' klatek · cel '+(d*Number(bitrateEl?.value||20)/8).toLocaleString('pl-PL',{maximumFractionDigits:1})+' MB (VBR: rzeczywisty rozmiar może się różnić)';start.disabled=busy;start.textContent='● Nagraj '+Math.floor(d/60)+' min '+String(d%60).padStart(2,'0')+' s · '+w+'×'+h;if(reset&&!busy){bar.max=total;bar.value=0;}}
+ for(const field of [mins,secs,$('recordFPS'),$('recordShape'),codec,bitrateEl,res,presetEl])if(field)field.addEventListener('input',()=>refreshDuration(true));
  if(mins&&secs){try{const saved=JSON.parse(localStorage.getItem('chronolej-duration')||'null');if(saved&&Number.isInteger(saved.m)&&Number.isInteger(saved.s)&&saved.m>=0&&saved.s>=0&&saved.s<60&&saved.m*60+saved.s>=1&&saved.m*60+saved.s<=7200){mins.value=saved.m;secs.value=saved.s;}}catch(e){console.debug('Czas eksportu:',e.message);}for(const field of [mins,secs])field.addEventListener('change',()=>{if(duration()!==null){try{localStorage.setItem('chronolej-duration',JSON.stringify({m:mins.valueAsNumber,s:secs.valueAsNumber}));}catch(e){console.debug('Zapis czasu:',e.message);}}});}
  refreshDuration(true);
  function showFile(file,name){if(downloadURL)URL.revokeObjectURL(downloadURL);downloadURL=URL.createObjectURL(file);link.href=downloadURL;link.download=name;link.hidden=false;clear.hidden=false;}
- let ramFile=false;
- (async()=>{try{const dir=await root(),h=await dir.getFileHandle(filename),f=await h.getFile();if(f.size>0&&!busy)showFile(f,filename);}catch(e){if(e.name!=='NotFoundError')console.debug('Chronolej OPFS:',e.message);}})();
- clear.addEventListener('click',async()=>{if(busy)return;try{if(!ramFile){const dir=await root();await dir.removeEntry(filename);}ramFile=false;if(downloadURL)URL.revokeObjectURL(downloadURL);downloadURL='';link.hidden=true;link.removeAttribute('href');clear.hidden=true;msg.textContent='Usunięto kopię z pamięci przeglądarki.';}catch(e){msg.textContent='Nie można usunąć kopii: '+e.message;}});
- stop.addEventListener('click',()=>{cancel=true;stop.disabled=true;msg.textContent='Anulowanie eksportu…';});
+ let ramFile=false,storedName=filename;
+ (async()=>{try{const dir=await root();let newest=null;for(const name of [filename,'chronolej-export.mp4']){try{const f=await (await dir.getFileHandle(name)).getFile();if(f.size>0&&(!newest||f.lastModified>newest.f.lastModified))newest={f,name};}catch(e){if(e.name!=='NotFoundError')console.debug(e.message);}}if(newest&&!busy){storedName=newest.name;showFile(newest.f,storedName);}}catch(e){console.debug('Chronolej OPFS:',e.message);}})();
+ clear.addEventListener('click',async()=>{if(busy)return;try{if(!ramFile){const dir=await root();await dir.removeEntry(storedName);}ramFile=false;if(downloadURL)URL.revokeObjectURL(downloadURL);downloadURL='';link.hidden=true;link.removeAttribute('href');clear.hidden=true;msg.textContent='Usunięto kopię z pamięci przeglądarki.';}catch(e){msg.textContent='Nie można usunąć kopii: '+e.message;}});
+ stop.addEventListener('click',()=>{cancel=true;stop.disabled=true;msg.textContent='Anulowanie eksportu…';if(abortEncoder)abortEncoder();});
  function check(){if(cancel)throw new DOMException('Eksport anulowany','AbortError');}
  async function visible(){while(document.hidden){check();msg.textContent='Eksport wstrzymany — wróć do karty.';await sleep(250);}if(!wake&&navigator.wakeLock?.request){try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;},{once:true});}catch(e){console.debug('Wake lock:',e.message);}}}
  async function run(seconds){
-  if(busy||!Number.isInteger(seconds)||seconds<1||seconds>7200)return;busy=true;cancel=false;let writer,video,render,target,mux,encoderError=null,done=false,locked=false,oldInert=[];
-  const fps=Number($('recordFPS').value),square=$('recordShape').value==='square',width=3840,height=square?3840:2160,total=seconds*fps,name='chronolej-'+width+'x'+height+'-'+fps+'fps-'+seconds+'s.webm';
-  start.disabled=sample.disabled=clear.disabled=true;stop.disabled=false;$('recordFPS').disabled=$('recordShape').disabled=true;if(mins)mins.disabled=true;if(secs)secs.disabled=true;if(codec)codec.disabled=true;if(bitrateEl)bitrateEl.disabled=true;bar.max=total;bar.value=0;
+  if(busy||!Number.isInteger(seconds)||seconds<1||seconds>7200)return;busy=true;cancel=false;let writer,video,render,target,mux,h26,encoderError=null,done=false,locked=false,oldInert=[];
+  const fps=Number($('recordFPS').value),[width,height]=dimensions(),square=width===height,total=seconds*fps,chosen=codec?.value||'auto',mp4=chosen==='x264'||chosen==='x265',mime=mp4?'video/mp4':'video/webm',name='chronolej-'+width+'x'+height+'-'+fps+'fps-'+seconds+'s-'+chosen+(mp4?'.mp4':'.webm');
+  start.disabled=sample.disabled=clear.disabled=true;stop.disabled=false;$('recordFPS').disabled=$('recordShape').disabled=true;if(mins)mins.disabled=true;if(secs)secs.disabled=true;if(codec)codec.disabled=true;if(bitrateEl)bitrateEl.disabled=true;if(res)res.disabled=true;if(presetEl)presetEl.disabled=true;bar.max=total;bar.value=0;
   try{
    msg.textContent='Wybierz miejsce zapisu…';target=await storageTarget(name);check();
    const bitrate=Number(bitrateEl?.value||20)*1000000,base={codec:square?'vp09.00.61.08':'vp09.00.52.08',width,height,framerate:fps,bitrate,bitrateMode:'variable',latencyMode:'quality',alpha:'discard'};
-   let supported=null,api=window,software=false;if(window.VideoEncoder&&window.VideoFrame&&codec?.value!=='vp8'&&codec?.value!=='wasm')for(const hardwareAcceleration of ['no-preference','prefer-software','prefer-hardware']){try{const c=await VideoEncoder.isConfigSupported({...base,hardwareAcceleration});if(c.supported){supported=c.config;break;}}catch(e){console.debug('VP9:',e.message);}}
-   if(!supported&&codec?.value!=='vp8'){try{msg.textContent='Pobieranie i inicjalizacja VP9 WebAssembly…';api=await wasmCodec();check();const result=await api.VideoEncoder.isConfigSupported(base);if(!result.supported)throw Error('WASM nie obsługuje wybranego formatu');supported=result.config;software=true;}catch(e){if(e.name==='AbortError'||codec?.value==='wasm')throw e;console.warn('VP9 WASM:',e.message);msg.textContent='VP9 WASM niedostępny — używam VP8 z limitem rozmiaru.';}}const useVP8=!supported;const mode=useVP8?'VP8/WebP (limit rozmiaru)':software?'VP9/WASM':'VP9/WebCodecs';const qState={q:.82},frameBudget=Math.floor(bitrate/8/fps*.97);
+   let supported=null,api=window,software=false;if(!mp4&&window.VideoEncoder&&window.VideoFrame&&codec?.value!=='vp8'&&codec?.value!=='wasm')for(const hardwareAcceleration of ['no-preference','prefer-software','prefer-hardware']){try{const c=await VideoEncoder.isConfigSupported({...base,hardwareAcceleration});if(c.supported){supported=c.config;break;}}catch(e){console.debug('VP9:',e.message);}}
+   if(!mp4&&!supported&&codec?.value!=='vp8'){try{msg.textContent='Pobieranie i inicjalizacja VP9 WebAssembly…';api=await wasmCodec();check();const result=await api.VideoEncoder.isConfigSupported(base);if(!result.supported)throw Error('WASM nie obsługuje wybranego formatu');supported=result.config;software=true;}catch(e){if(e.name==='AbortError'||codec?.value==='wasm')throw e;console.warn('VP9 WASM:',e.message);msg.textContent='VP9 WASM niedostępny — używam VP8 z limitem rozmiaru.';}}const useVP8=!mp4&&!supported;const mode=mp4?chosen+'/FFmpeg WASM':useVP8?'VP8/WebP (limit rozmiaru)':software?'VP9/WASM':'VP9/WebCodecs';const qState={q:.82},frameBudget=Math.floor(bitrate/8/fps*.97);
    if(target.local&&navigator.storage.estimate){const q=await navigator.storage.estimate();if(q.quota-q.usage<seconds*base.bitrate/8&&seconds>5)msg.textContent='Uwaga: dostępny limit pamięci może być za mały. Zapis zostanie przerwany przy jego przekroczeniu.';}
-   check();if(target.memory&&seconds*bitrate/8>115*1024*1024)throw Error('Brak zapisu dyskowego: wybrany film przekracza budżet 128 MB. Skróć czas, zmniejsz bitrate lub otwórz stronę poza wbudowaną przeglądarką.');if(target.sync){try{writer=await syncWriter(target.h,target.dir);}catch(e){console.warn('OPFS worker:',e.message);target.memory=true;if(seconds*bitrate/8>115*1024*1024)throw Error('Zapis dyskowy niedostępny: '+e.message);writer=memoryWriter();}}else writer=target.memory?memoryWriter():await target.h.createWritable();const memory=target.memory?writer:null;
+   check();if(target.memory&&seconds*bitrate/8>115*1024*1024)throw Error('Brak zapisu dyskowego: wybrany film przekracza budżet 128 MB. Skróć czas, zmniejsz bitrate lub otwórz stronę poza wbudowaną przeglądarką.');if(target.sync){try{writer=await syncWriter(target.h,target.dir);}catch(e){console.warn('OPFS worker:',e.message);target.memory=true;if(seconds*bitrate/8>115*1024*1024)throw Error('Zapis dyskowy niedostępny: '+e.message);writer=memoryWriter(mime);}}else writer=target.memory?memoryWriter(mime):await target.h.createWritable();const memory=target.memory?writer:null;
    for(const node of [document.querySelector('.stage'),...Array.from(panel.parentElement.children).filter(n=>n!==panel)]){if(node){oldInert.push([node,node.inert]);node.inert=true;}}
    adapter.lock(true);locked=true;msg.textContent='Inicjalizacja oryginalnego silnika Chronolej…';
    await sleep(0);check();render=await adapter.create(width,height);
    
+   if(mp4){
+    if(!window.ChronolejH26x)throw Error('Nie załadowano modułu x264/x265');
+    h26=await window.ChronolejH26x.create({writer,width,height,fps,bitrate,codec:chosen,preset:presetEl?.value||'ultrafast',check,status:s=>{msg.textContent=s;},onCancel:fn=>{abortEncoder=fn;}});abortEncoder=()=>h26.dispose();
+    const started=performance.now();
+    for(let i=0;i<total;i++){check();if(i===0||document.hidden)await visible();const source=render.frame(i,fps);await h26.add(source);check();bar.value=h26.count;msg.textContent=mode+' · obliczono '+(i+1).toLocaleString('pl-PL')+'/'+total.toLocaleString('pl-PL')+' · zakodowano '+h26.count.toLocaleString('pl-PL')+' · '+((i+1)/Math.max(.001,(performance.now()-started)/1000)).toFixed(2)+' kl./s · '+(h26.pos/1e6).toFixed(1)+' MB';await sleep(0);}
+    msg.textContent='Finalizacja MP4 i kontrola wszystkich klatek…';await h26.finish(total);done=true;writer=null;bar.value=total;
+    if(target.local){const file=memory?memory.getFile():await target.h.getFile();ramFile=!!memory;storedName='chronolej-export.mp4';showFile(file,name);}
+    msg.textContent='Gotowe ('+mode+'): '+total.toLocaleString('pl-PL')+'/'+total.toLocaleString('pl-PL')+' klatek · '+width+'×'+height+' · '+fps+' FPS · '+(h26.pos/1e6).toFixed(1)+' MB. '+(target.local?'Kliknij Pobierz film.':'Zapisano plik.');
+    return;
+   }
    mux=new WebM(writer,width,height,fps,total,useVP8?'V_VP8':'V_VP9');await mux.begin();
    function newEncoder(){const enc=new api.VideoEncoder({output:chunk=>{try{if(software){const t=mux.timestamp(mux.count);if(Math.abs(chunk.timestamp-t)>=1000)throw Error('WASM zgubił lub przestawił klatkę '+(mux.count+1));mux.add({timestamp:t,type:chunk.type,byteLength:chunk.byteLength,copyTo:d=>chunk.copyTo(d)});}else mux.add(chunk);}catch(e){encoderError=e;}},error:e=>{encoderError=e;}});enc.configure(supported);return enc;}if(!useVP8&&!software)video=newEncoder();
    msg.textContent='Enkoder: '+mode+(memory?' · pamięć do 128 MB':'');
@@ -135,16 +146,17 @@ function mount(adapter){
     if(video)await video.flush();if(software&&video){video.close();video=null;}if(encoderError)throw encoderError;if(mux.count!==end)throw Error('Brak pełnego zestawu klatek: '+mux.count+'/'+end);await mux.end();bar.value=mux.count;
    }
    check();msg.textContent='Zapis indeksu i weryfikacja liczby klatek…';await mux.finish();done=true;writer=null;bar.value=total;
-   if(target.local){const file=memory?memory.getFile():await target.h.getFile();ramFile=!!memory;showFile(file,name);}
+   if(target.local){const file=memory?memory.getFile():await target.h.getFile();ramFile=!!memory;storedName=filename;showFile(file,name);}
    msg.textContent='Gotowe ('+mode+'): '+total.toLocaleString('pl-PL')+' / '+total.toLocaleString('pl-PL')+' klatek, '+width+'×'+height+', '+fps+' FPS, '+(mux.pos/1e9).toFixed(3)+' GB. '+(target.local?'Kliknij Pobierz film.':'Zapisano w wybranym pliku.');
-  }catch(e){msg.textContent=e.name==='AbortError'?'Eksport anulowany. Nie zapisano niepełnego filmu.':'Eksport nieudany: '+e.message;console.error('Chronolej eksport:',e);}
+  }catch(e){msg.textContent=(cancel||e.name==='AbortError')?'Eksport anulowany. Nie zapisano niepełnego filmu.':'Eksport nieudany: '+e.message;console.error('Chronolej eksport:',e);}
   finally{
+   abortEncoder=null;if(h26)h26.dispose();
    if(video&&video.state!=='closed')try{video.close();}catch(e){console.warn(e);}
    if(writer&&!done)try{await writer.abort();}catch(e){console.warn(e);}
    if(render)try{render.dispose();}catch(e){console.warn(e);}
    if(wake)try{await wake.release();}catch(e){console.debug(e);}wake=null;
    if(locked)adapter.lock(false);for(const [n,v] of oldInert)n.inert=v;
-   start.disabled=sample.disabled=clear.disabled=false;stop.disabled=true;$('recordFPS').disabled=$('recordShape').disabled=false;if(mins)mins.disabled=false;if(secs)secs.disabled=false;if(codec)codec.disabled=false;if(bitrateEl)bitrateEl.disabled=false;busy=false;refreshDuration();
+   start.disabled=sample.disabled=clear.disabled=false;stop.disabled=true;$('recordFPS').disabled=$('recordShape').disabled=false;if(mins)mins.disabled=false;if(secs)secs.disabled=false;if(codec)codec.disabled=false;if(bitrateEl)bitrateEl.disabled=false;if(res)res.disabled=false;if(presetEl)presetEl.disabled=false;busy=false;refreshDuration();
   }
  }
  start.addEventListener('click',()=>{const d=duration();if(d!==null)run(d);});sample.addEventListener('click',()=>run(5));
