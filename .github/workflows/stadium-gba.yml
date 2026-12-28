@@ -1,0 +1,37 @@
+name: Stadium GBA release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/stadium-gba.yml'
+      - 'pokemon-stadium-advance/build-release.mjs'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch verified ROM or reproduce
+        working-directory: pokemon-stadium-advance
+        run: |
+          set -eu
+          rom=Pokemon_Stadium_Advance_PL_1.2.gba
+          if ! curl -fsSL --max-time 15 'https://sb-44vwgds2is4f.vercel.run/Pokemon_Stadium_Advance_PL_1.2.gba' -o "$rom" || ! echo "6e583372a4749808fb3530eb2bf6b1bbcdd84843ea8a0818a355ea45277f2335  $rom" | sha256sum -c -; then
+            rm -f "$rom"
+            npm install --no-audit --no-fund --no-save three@0.170.0 @napi-rs/canvas@1.2.1
+            node build-release.mjs
+          fi
+          echo "6e583372a4749808fb3530eb2bf6b1bbcdd84843ea8a0818a355ea45277f2335  $rom" | sha256sum -c -
+          cp play-1.2.html index.html
+      - name: Publish only validated ROM and player
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pokemon-stadium-advance/Pokemon_Stadium_Advance_PL_1.2.gba pokemon-stadium-advance/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish validated Stadium Advance PL 1.2 ROM"
+          git pull --rebase origin main
+          git push origin HEAD:main
