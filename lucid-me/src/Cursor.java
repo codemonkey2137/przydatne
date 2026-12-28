@@ -1,10 +1,10 @@
 import javax.microedition.lcdui.Graphics;
 final class Cursor {
-    int x,y,dx,dy;long since;boolean fire,drag;
+    int x,y,dx,dy,maxSpeed=Theme.MAX_SPEED;long since;boolean fire,drag;
     void direction(int a,int b,long now){if(a!=dx||b!=dy){dx=a;dy=b;since=now;}}
     void stop(){dx=dy=0;fire=drag=false;}
     boolean tick(int w,int h,long now){
-        int speed=Math.min(Theme.MAX_SPEED,1+(int)((now-since)/180));
+        int speed=Math.min(maxSpeed,1+(int)((now-since)/180));
         int a=Theme.limit(x+dx*speed,0,w-1),b=Theme.limit(y+dy*speed,0,h-1);
         boolean changed=a!=x||b!=y;x=a;y=b;return changed;
     }

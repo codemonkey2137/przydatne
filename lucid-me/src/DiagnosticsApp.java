@@ -1,0 +1,9 @@
+import javax.microedition.lcdui.Graphics;
+final class DiagnosticsApp extends App {
+    final String[] names={"Canvas size","Framebuffer","Path resolution","Multitap","Cursor bounds","Window layout","RMS settings"};
+    final String[] measured=new String[names.length];final boolean[] pass=new boolean[names.length];int scroll;
+    DiagnosticsApp(Desktop d){super(d,"Diagnostics");runTests();}
+    void runTests(){Desktop d=desktop;pass[0]=d.sw>0&&d.sh>0;measured[0]=d.sw+"x"+d.sh;pass[1]=d.buffer!=null;measured[1]=pass[1]?"Image buffer":"Direct fallback";measured[2]=d.fs.resolve(Vfs.HOME,"Documents/../Desktop");pass[2]=measured[2].equals(Vfs.HOME+"/Desktop");TextInput t=new TextInput();t.digit(2,100);t.digit(2,200);t.digit(3,300);measured[3]=t.value();pass[3]=measured[3].equals("bd");Cursor c=new Cursor();c.x=d.sw-1;c.y=d.sh-1;c.direction(1,1,100);c.tick(d.sw,d.sh,200);measured[4]=c.x+","+c.y;pass[4]=c.x==d.sw-1&&c.y==d.sh-1;Window w=new Window(this,-30,-30,d.sw+100,d.sh+100,0);w.fit(d.sw,d.sh,d.panel);pass[5]=w.x>=0&&w.y>=d.panel&&w.x+w.w<=d.sw&&w.y+w.h<=d.sh-d.panel;measured[5]=w.w+"x"+w.h;pass[6]=d.prefs.save();measured[6]=pass[6]?"Write OK":"Write failed";}
+    void draw(Graphics g,int w,int h,boolean f){g.setColor(0x201c1b);g.fillRect(0,0,w,h);int n=0;for(int i=0;i<pass.length;i++)if(pass[i])n++;Theme.text(g,n+"/"+pass.length+" checks",3,1,0xf2e5dc,w-6);int y=Theme.LH+2;for(int i=scroll;i<names.length&&y+Theme.LH*2<h-Theme.LH;i++){Theme.text(g,(pass[i]?"[x] ":i==1?"[-] ":"[!] ")+names[i],3,y,pass[i]?0xa4db91:0xf7a779,w-6);Theme.text(g,measured[i],8,y+Theme.LH,0xe4d8cf,w-11);y+=Theme.LH*2;}Theme.text(g,"< > Scroll   Rerun",3,h-Theme.LH,0xf4b27a,w-6);}
+    void click(int x,int y,int w,int h,boolean twice){if(y<Theme.LH){runTests();return;}scroll=Theme.limit(scroll+(x<w/2?-1:1),0,names.length-1);}
+}

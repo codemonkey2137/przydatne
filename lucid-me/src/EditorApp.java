@@ -22,7 +22,7 @@ final class EditorApp extends App {
     void click(int x,int y,int w,int h,boolean twice){if(y<Theme.LH+2){if(x>w/2)save();return;}if(y<startY()||y>=h-Theme.LH)return;input.select(index(scroll+(y-startY())/Theme.LH,Math.max(0,(x-3)/Math.max(1,Theme.MONO.charWidth('M'))),cols(w)),false);}
     void drag(int x,int y,int w,int h){input.select(index(Math.max(0,scroll+(y-startY())/Theme.LH),Math.max(0,(x-3)/Math.max(1,Theme.MONO.charWidth('M'))),cols(w)),true);}
     void save(){if(desktop.fs.save(path,input.value())){dirty=false;status="Saved";}else status=desktop.fs.status;}
-    void close(){if(dirty)save();}
+    void close(){if(dirty){save();if(dirty)desktop.message(status);}}
     void input(int k,int a,long now){
         if(k==Canvas.KEY_POUND){input.commit();save();return;}if(k>=Canvas.KEY_NUM0&&k<=Canvas.KEY_NUM9){input.digit(k-Canvas.KEY_NUM0,now);dirty=true;}
         else if(k==Canvas.KEY_STAR){input.put('\n');dirty=true;}else if(k==-6||k==-8||k==8||k==127){input.back();dirty=true;}else if(a==Canvas.LEFT)input.select(input.caret-1,false);else if(a==Canvas.RIGHT)input.select(input.caret+1,false);else if(a==Canvas.UP||a==Canvas.DOWN){int c=cols(desktop.active.w-2);input.select(input.caret+(a==Canvas.UP?-c:c),false);}else if(a==Canvas.FIRE)input.commit();

@@ -27,15 +27,19 @@ public final class Theme {
         g.fillArc(x-dx-d/2,y+dy-d/2,d,d,0,360);
         g.fillArc(x+dx-d/2,y+dy-d/2,d,d,0,360);
     }
+    // Compact 5x7 uppercase bitmap font for the boot console.
+    static final String GLYPHS=" ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789[]:.-/()";
+    static final long[] BITS={0x0L,0x3a31fc631L,0x7a31f463eL,0x3e108420fL,0x7a318c63eL,0x7e10f421fL,0x7e10f4210L,0x3e10bc62fL,0x4631fc631L,0x38842108eL,0x1c4214a4cL,0x4654c5251L,0x42108421fL,0x4775ac631L,0x47359c631L,0x3a318c62eL,0x7a31f4210L,0x3a318d64dL,0x7a31f5251L,0x3e107043eL,0x7c8421084L,0x46318c62eL,0x46318c544L,0x4631ad771L,0x462a22a31L,0x462a21084L,0x7c222221fL,0x3a33ae62eL,0x11842108eL,0x3a211111fL,0x78217043eL,0x8ca97c42L,0x7e10f043eL,0x3a10f462eL,0x7c2222108L,0x3a317462eL,0x3a317842eL,0x39084210eL,0x38421084eL,0x8401080L,0x84L,0xf8000L,0x42222210L,0x88842082L,0x208210888L};
+    static void micro(Graphics g,String s,int x,int y,int color,int max,int scale){g.setColor(color);for(int i=0;i<s.length()&&(i+1)*6*scale<=max;i++){char c=Character.toUpperCase(s.charAt(i));int ix=GLYPHS.indexOf(c);if(ix<0)ix=0;long b=BITS[ix];for(int row=0;row<7;row++)for(int col=0;col<5;col++)if(((b >>> ((6-row)*5+4-col))&1)!=0)g.fillRect(x+(i*6+col)*scale,y+row*scale,scale,scale);}}
     static void wallpaper(Graphics g,int w,int h,int variant){
-        int a=variant==0?0x2d0b32:variant==1?0x252031:0x471525;
-        int b=variant==0?0x9b543a:variant==1?0x4c5860:0xb06342;
+        int a=variant==0?0x2c102d:variant==1?0x252031:variant==2?0x471525:0x181818;
+        int b=variant==0?0xa6624e:variant==1?0x4c5860:variant==2?0xb06342:0x3c3937;
         grad(g,0,0,w,h,a,b);
+        if(variant==3)return;
         for(int i=0;i<13;i++){
             int cx=(i*67+31)%w,cy=(i*97+53)%h,r=Math.max(5,Math.min(w,h)*(8+i%6*4)/100);
             int c=mix(mix(a,b,cy,h),0xd6a087,1,7+i%4);
-            g.setColor(c);g.fillArc(cx-r,cy-r,r*2,r*2,0,360);
-            g.setColor(mix(c,0xf5c4a0,1,10));g.drawArc(cx-r,cy-r,r*2,r*2,0,360);
+            for(int layer=0;layer<5;layer++){int rr=Math.max(2,r-layer*Math.max(1,r/9));g.setColor(mix(mix(a,b,cy,h),c,layer+1,5));g.fillArc(cx-rr,cy-rr,rr*2,rr*2,0,360);}
         }
     }
     static void icon(Graphics g,int kind,int x,int y,int s){

@@ -2,7 +2,7 @@ import sys,zipfile,struct,pathlib
 jar,jad=map(pathlib.Path,sys.argv[1:3])
 with zipfile.ZipFile(jar) as z:
     assert z.testzip() is None
-    required=['Main','Desktop','Theme','Window','App','TerminalApp','FilesApp','EditorApp','CalcApp','AboutApp','Boot','Cursor','ClockApp','BrowserApp','MineApp','Vfs','TextInput']
+    required=['Main','Desktop','Theme','Window','App','TerminalApp','FilesApp','EditorApp','CalcApp','AboutApp','Boot','Cursor','ClockApp','BrowserApp','MineApp','Vfs','TextInput','Preferences','SettingsApp','HelpApp','DiagnosticsApp']
     for name in required:
         b=z.read(name+'.class')
         magic,minor,major=struct.unpack('>IHH',b[:8])

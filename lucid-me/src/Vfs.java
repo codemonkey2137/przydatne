@@ -4,7 +4,7 @@ import javax.microedition.rms.*;
 final class Vfs {
     static final String HOME="/home/ubuntu";
     final Hashtable files=new Hashtable();
-    String status="";
+    String status="";int revision;
     Vfs(){
         dir("/");dir("/home");dir(HOME);dir(HOME+"/Desktop");dir(HOME+"/Documents");dir(HOME+"/Trash");dir("/etc");dir("/usr");dir("/bin");dir("/var");
         files.put("/etc/issue","Ubuntu 10.04.4 LTS \\n \\l");
@@ -29,7 +29,7 @@ final class Vfs {
     }
     boolean save(String p,String content){
         if(!p.startsWith(HOME+"/")||p.length()>160||content.length()>2048||!isDir(resolve(p,".."))||isDir(p)||files.size()>=48&&!files.containsKey(p)){status="Cannot save here";return false;}
-        Object old=files.get(p);files.put(p,content);if(!persist()){if(old==null)files.remove(p);else files.put(p,old);return false;}return true;
+        Object old=files.get(p);files.put(p,content);if(!persist()){if(old==null)files.remove(p);else files.put(p,old);return false;}revision++;return true;
     }
     boolean persist(){
         RecordStore rs=null;

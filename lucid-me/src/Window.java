@@ -1,6 +1,6 @@
 import javax.microedition.lcdui.Graphics;
 final class Window {
-    final App app;int x,y,w,h,space,rx,ry,rw,rh;boolean minimized,maximized;
+    final App app;int x,y,w,h,space,rx,ry,rw,rh;boolean minimized,maximized,hiddenByDesktop;
     Window(App a,int x,int y,int w,int h,int s){app=a;this.x=x;this.y=y;this.w=w;this.h=h;space=s;}
     boolean hit(int a,int b){return a>=x&&a<x+w&&b>=y&&b<y+h;}
     void fit(int sw,int sh,int panel){w=Theme.limit(w,Math.min(96,sw),sw);h=Theme.limit(h,Math.min(65,sh-panel*2),sh-panel*2);x=Theme.limit(x,0,sw-w);y=Theme.limit(y,panel,sh-panel-h);if(maximized){x=0;y=panel;w=sw;h=sh-panel*2;}}
@@ -14,7 +14,7 @@ final class Window {
         Theme.text(g,app.title,x+5+3*s,y+(bar-Theme.FONT.getHeight())/2,0xffffff,w-7-3*s);
         int cx=g.getClipX(),cy=g.getClipY(),cw=g.getClipWidth(),ch=g.getClipHeight();
         g.clipRect(x+1,y+bar,w-2,h-bar-1);g.translate(x+1,y+bar);
-        app.draw(g,w-2,h-bar-1,active&&typing);g.translate(-x-1,-y-bar);g.setClip(cx,cy,cw,ch);
-        g.setColor(0x352d2c);g.drawRect(x,y,w-1,h-1);
+        try{app.draw(g,w-2,h-bar-1,active&&typing);}finally{g.translate(-x-1,-y-bar);g.setClip(cx,cy,cw,ch);}
+        g.setColor(0x352d2c);g.drawRect(x,y,w-1,h-1);if(!maximized){g.setColor(0x80716a);for(int i=3;i<=7;i+=2)g.drawLine(x+w-i,y+h-2,x+w-2,y+h-i);}
     }
 }
