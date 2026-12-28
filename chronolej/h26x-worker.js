@@ -17,7 +17,7 @@ self.onmessage=async e=>{const {id,op,arg}=e.data;try{
   if(count!==arg.count)throw Error('Brak klatek w buforze FFmpeg');
   const codec=arg.codec==='x265'?'libx265':'libx264',n=String(count),fps=String(arg.fps),br=String(arg.bitrate),opts=arg.codec==='x265'?['-x265-params','pools=none:frame-threads=1:wpp=0:scenecut=0:bframes=0:open-gop=0']:['-sc_threshold','0'];
   try{
-   cmd(['-hide_banner','-framerate',fps,'-start_number','0','-i','f%06d.png','-frames:v',n,'-an','-c:v',codec,'-threads','1','-preset',arg.preset,'-pix_fmt','yuv420p','-b:v',br,'-maxrate',br,'-bufsize',String(arg.bitrate*2),'-g',n,'-bf','0',...opts,'-video_track_timescale','60000',...(arg.codec==='x265'?['-tag:v','hvc1']:[]),'-movflags','+empty_moov+default_base_moof+frag_keyframe+skip_trailer','-f','mp4','part.mp4']);
+   cmd(['-hide_banner','-framerate',fps,'-start_number','0','-i','f%06d.png','-frames:v',n,'-an','-c:v',codec,'-threads','1','-preset',arg.preset,'-pix_fmt','yuv420p','-b:v',br,'-maxrate',br,'-bufsize',String(arg.bitrate*2),'-g',fps,'-bf','0',...opts,'-video_track_timescale','60000',...(arg.codec==='x265'?['-tag:v','hvc1']:[]),'-movflags','+empty_moov+default_base_moof+frag_keyframe+skip_trailer','-f','mp4','part.mp4']);
    data=core.FS.readFile('part.mp4').slice().buffer;
   }finally{for(let i=0;i<count;i++)remove('f'+String(i).padStart(6,'0')+'.png');count=0;remove('part.mp4');}
  }else throw Error('Nieznana operacja FFmpeg');
