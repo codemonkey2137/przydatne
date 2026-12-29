@@ -1,22 +1,59 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Konwerter filmów do prawdziwego 3GP z H.263 i AMR-NB, w stylu telefonów z 2005 roku."><meta name="theme-color" content="#252c23">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Konwerter filmów do prawdziwego 3GP z H.263 i AMR-NB, w stylu telefonów z 2005 roku."><meta name="theme-color" content="#ffffff">
 <title>MMS 2005 — kieszonkowa masakra pikseli</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sakun/system.css@0.1.11/dist/system.css">
 <style>
-*{box-sizing:border-box} :root{color-scheme:dark;--bg:#181c18;--panel:#252c23;--lcd:#c7d7a1;--ink:#24351c;--line:#4e5947;--muted:#a9b5a2;--accent:#d2ed87}body{margin:0;background:var(--bg);color:#e6eadf;font:15px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:16px}header{display:flex;align-items:center;gap:12px;padding:8px 0 18px}h1{font-size:clamp(25px,6vw,42px);line-height:1;margin:0;letter-spacing:-.06em}header small{color:var(--muted);font-family:monospace} .logo{width:48px;height:62px;border:3px solid #87937c;border-radius:12px;background:#353f30;display:grid;place-items:center;flex:none}.logo span{background:var(--lcd);color:var(--ink);font:700 13px monospace;padding:5px;border:2px solid #171d16;box-shadow:0 12px 0 -7px #c7d7a1} .layout{display:grid;gap:12px}section{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:14px;min-width:0}h2{font-size:16px;margin:0 0 12px;letter-spacing:.06em;text-transform:uppercase}label{display:block;color:#dce4d6;font-size:13px;font-weight:600}select,input,button,a.download{font:inherit}select,input[type=number]{display:block;width:100%;min-height:44px;background:#151b15;border:1px solid #65745c;color:#f1f5ea;border-radius:5px;padding:8px}input[type=range]{width:100%;accent-color:var(--accent);height:44px;margin:0}input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}button,a.download{min-height:44px;border:1px solid #788769;background:#35402e;color:#f2f6eb;border-radius:5px;padding:10px 12px;cursor:pointer;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:6px}button:hover,a.download:hover{background:#46563b}button:active{transform:translateY(1px)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6ff99;outline-offset:3px}button:disabled,select:disabled,input:disabled{opacity:.5;cursor:not-allowed}button.primary,a.download{background:var(--accent);color:#17220d;font-weight:800;border-color:#a6c45f}button.primary:hover,a.download:hover{background:#e8ffaf}button[aria-pressed=true]{background:var(--lcd);color:var(--ink);border-color:#e1f4b2;font-weight:700}.presets,.actions{display:flex;gap:6px;flex-wrap:wrap}.presets button{flex:1 1 98px;font-size:13px;line-height:1.3}.presets small{display:block;font-weight:400}.presets button span{display:block}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.wide{grid-column:1/-1}.check{display:flex;gap:8px;align-items:center;min-height:44px}.drop{position:relative;display:grid;place-items:center;min-height:96px;text-align:center;border:2px dashed #7e926b;border-radius:8px;padding:14px;cursor:pointer}.drop.drag{background:#47583b}.drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.drop:focus-within{outline:3px solid var(--accent)}.muted,small{color:var(--muted)}.file{overflow-wrap:anywhere;font-size:13px;margin:8px 0 0}.estimate{background:#141c13;color:#c7d7a1;padding:10px;font:13px/1.5 monospace;border-radius:4px;margin:12px 0}.actions button{flex:1}.screen{background:#090c08;border:8px solid #414a37;border-radius:12px;min-height:190px;display:grid;place-items:center;overflow:hidden;padding:7px}.screen video{display:block;width:100%;max-height:300px;aspect-ratio:4/3;object-fit:contain;image-rendering:pixelated;background:#090c08}.screen .empty{color:var(--lcd);font:14px monospace;text-align:center;padding:20px}.screen [hidden],[hidden]{display:none!important}.status{background:var(--lcd);color:var(--ink);font:13px/1.5 monospace;padding:12px;border:3px inset #99aa7c;overflow-wrap:anywhere;white-space:pre-wrap;min-height:88px}progress{width:100%;height:12px;accent-color:var(--accent);margin:10px 0} .result{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.result strong{font:700 22px monospace;color:var(--accent)}pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}footer{color:var(--muted);font-size:12px;margin:15px 0}footer a{color:var(--accent)}.tag{font:12px monospace;color:var(--lcd);margin-left:auto;white-space:nowrap} @media(min-width:740px){.layout{grid-template-columns:1.1fr .9fr}.right{grid-column:2;grid-row:1/3;align-self:start}}@media(max-width:350px){main{padding:9px}section{padding:10px}.tag{display:none}.fields{gap:7px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+*{box-sizing:border-box}
+:root{color-scheme:light;--primary:#fff;--secondary:#000;--tertiary:#aaa;--bg:#aaa;--panel:#fff;--lcd:#fff;--ink:#000;--line:#000;--muted:#444;--accent:#000}
+body{margin:0;color:#000;font:15px/1.4 Geneva_9,Geneva,Arial,sans-serif;background-color:#fff;background-image:repeating-conic-gradient(#888 0% 25%,#fff 0% 50%);background-size:2px 2px;background-attachment:fixed}
+.menubar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:18px;min-height:32px;padding:4px 12px;border-bottom:2px solid #000;background:#fff;font:700 15px Chicago_12,Chicago,Arial,sans-serif}.menubar .clock{margin-left:auto;font:12px Monaco,monospace;white-space:nowrap}.menubar svg{flex:none}
+main{width:100%;max-width:980px;margin:auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fff;border:2px solid #000;box-shadow:2px 2px #000;margin-bottom:12px}
+h1{font:700 clamp(23px,5vw,36px)/1.1 Chicago_12,Chicago,Arial,sans-serif;margin:0}header small{font:12px Monaco,monospace;color:#333}
+.logo{width:42px;height:53px;display:grid;place-items:center;flex:none;border:2px solid #000;background:#fff;box-shadow:2px 2px #000}.logo span{font:700 12px Monaco,monospace;border:1px solid #000;padding:4px;box-shadow:0 10px 0 -7px #000}
+.layout{display:grid;gap:12px;min-width:0}
+.layout>.window{display:block;min-width:0;margin:0;border:2px solid #000;background:#fff;box-shadow:3px 3px #000;overflow:visible;font:inherit}
+.layout .title-bar{height:30px;margin:0;padding:4px 7px;border-bottom:2px solid #000;background:repeating-linear-gradient(to bottom,#fff 0 2px,#000 2px 3px);display:flex;align-items:center;justify-content:center;position:relative}
+.layout .title-bar .title{margin:0;padding:0 8px;background:#fff;color:#000;font:700 16px/1.2 Chicago_12,Chicago,Arial,sans-serif;text-align:center;max-width:100%}
+.layout .window-pane{height:auto;overflow:visible;padding:12px;letter-spacing:normal;font:inherit}
+h2{font:700 16px Chicago_12,Chicago,Arial,sans-serif;margin:12px 0 8px}
+label{display:block;color:#000;font-size:13px;font-weight:600;min-width:0}
+select,input,button,a.download{font:inherit}
+.layout select,.layout input[type=number]{display:block;width:100%;min-width:0;min-height:44px;background:#fff;color:#000;border:1.5px solid #000;border-radius:0;padding:8px;box-shadow:2px 2px #000;appearance:auto}
+.layout input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:#000}
+.layout input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;position:static;opacity:1;display:inline-block;width:20px;height:20px;margin:0;flex:none;accent-color:#000;background:#fff}
+.layout button,.layout a.download{min-height:44px;min-width:0;border:1.5px solid #000;background:#fff;color:#000;border-radius:6px;padding:8px 10px;cursor:pointer;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:1px 1px #000}
+.layout button:hover:not(:disabled),.layout a.download:hover{background:#e5e5e5;color:#000}
+.layout button:active:not(:disabled),.layout a.download:active{background:#000;color:#fff;box-shadow:none;transform:translate(1px,1px)}
+.layout button:focus-visible,.layout a:focus-visible,.layout input:focus-visible,.layout select:focus-visible{outline:2px dashed #000;outline-offset:3px}
+.layout button:disabled,.layout select:disabled,.layout input:disabled{opacity:.5;cursor:not-allowed}
+.layout button.primary,.layout a.download{font-weight:800;outline:2px solid #000;outline-offset:2px;margin:3px}
+.layout button[aria-pressed=true]{background:#000;color:#fff;font-weight:700}
+.presets,.actions{display:flex;gap:8px;flex-wrap:wrap}.presets button{flex:1 1 98px;font-size:13px;line-height:1.3}.presets small{display:block;font-weight:400;color:inherit}.presets button span{display:block}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.wide{grid-column:1/-1}.check{display:flex;gap:8px;align-items:center;min-height:44px}
+.drop{position:relative;display:grid;place-items:center;min-height:90px;text-align:center;border:2px dashed #000;padding:12px;cursor:pointer}.drop.drag{background:#ddd}.drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.drop:focus-within{outline:2px solid #000;outline-offset:3px}
+.muted,small{color:#444}.file{overflow-wrap:anywhere;font-size:13px;margin:8px 0 0}.estimate{background:#fff;color:#000;border:1px solid #000;padding:10px;font:13px/1.5 Monaco,monospace;margin:12px 0;white-space:pre-line}.actions button{flex:1}
+.screen{background:#000;border:2px solid #000;min-height:190px;display:grid;place-items:center;overflow:hidden;padding:5px}.screen video{display:block;width:100%;max-height:300px;aspect-ratio:4/3;object-fit:contain;image-rendering:pixelated;background:#000}.screen .empty{color:#fff;font:14px Monaco,monospace;text-align:center;padding:20px}
+[hidden]{display:none!important}.status{background:#fff;color:#000;font:13px/1.5 Monaco,monospace;padding:10px;border:1px solid #000;overflow-wrap:anywhere;white-space:pre-wrap;min-height:80px}
+progress{display:block;width:100%;height:16px;accent-color:#000;margin:10px 0;border:1px solid #000;border-radius:0;background:#fff}progress::-webkit-progress-bar{background:#fff}progress::-webkit-progress-value{background:repeating-linear-gradient(45deg,#000 0 2px,#fff 2px 4px)}progress::-moz-progress-bar{background:#000}
+.result{border-top:1px solid #000;padding-top:12px;margin-top:12px}.result strong{font:700 23px Monaco,monospace;color:#000}pre{font:12px/1.5 Monaco,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#000}details{margin-top:10px}summary{cursor:pointer;min-height:44px;padding:10px 0}
+footer{color:#000;background:#fff;border:1px solid #000;font-size:12px;margin:15px 0;padding:8px}footer a{color:#000}.tag{font:12px Monaco,monospace;margin-left:auto;white-space:nowrap}
+@media(min-width:740px){.layout{grid-template-columns:1.1fr .9fr}.right{grid-column:2;grid-row:1/3;align-self:start}}
+@media(max-width:350px){main{padding:9px}.layout .window-pane{padding:9px}.tag{display:none}.fields{gap:7px}.menubar{gap:10px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body><main>
+<body><div class="menubar" aria-label="MMS 2005"><svg width="16" height="17" viewBox="0 0 16 17" aria-hidden="true"><rect x="1" y="1" width="14" height="12" rx="1" fill="none" stroke="black" stroke-width="2"/><path d="M5 5h1v2H5zm5 0h1v2h-1zM5 9h6v1H5zM6 13h4v3H6z" fill="black"/></svg><span>MMS 2005</span><span>3GP Utility</span><span class="clock">System 6</span></div><main>
 <header><div class="logo" aria-hidden="true"><span>3GP</span></div><div><h1>MMS 2005</h1><small>VIDEO MESSAGE · 8 kHz · 2G</small></div><span class="tag">▮▮▮▯ G</span></header>
 <div class="layout">
-<section><h2>01 / Film wejściowy</h2><label class="drop" id="drop"><input id="file" type="file" accept="video/*,.mkv,.avi,.mov,.webm,.3gp,.mp4,.mpeg,.mpg,.mts,.m4v"><span><b>Wybierz lub upuść film</b><br><small>MP4, MOV, AVI, MKV, WebM, 3GP · do 250 MB</small></span></label><p class="file" id="fileInfo">Nie wybrano filmu.</p></section>
-<section><h2>02 / Jakość z epoki</h2>
+<section class="window"><div class="title-bar"><h2 class="title">01 / Film wejściowy</h2></div><div class="window-pane"><label class="drop" id="drop"><input id="file" type="file" accept="video/*,.mkv,.avi,.mov,.webm,.3gp,.mp4,.mpeg,.mpg,.mts,.m4v"><span><b>Wybierz lub upuść film</b><br><small>MP4, MOV, AVI, MKV, WebM, 3GP · do 250 MB</small></span></label><p class="file" id="fileInfo">Nie wybrano filmu.</p></div></section>
+<section class="window"><div class="title-bar"><h2 class="title">02 / Jakość z epoki</h2></div><div class="window-pane">
 <div class="presets" id="presets">
-<button type="button" data-preset="mms" aria-pressed="true"><span>MMS 2005<small>128×96 / 8 fps</small></span></button>
-<button type="button" data-preset="wreck" aria-pressed="false"><span>Katastrofa<small>128×96 / 5 fps</small></span></button>
-<button type="button" data-preset="camera" aria-pressed="false"><span>Telefon 2007<small>176×144 / 12 fps</small></span></button>
-<button type="button" data-preset="lux" aria-pressed="false"><span>Telefon 2009<small>352×288 / 15 fps</small></span></button>
+<button class="btn" type="button" data-preset="mms" aria-pressed="true"><span>MMS 2005<small>128×96 / 8 fps</small></span></button>
+<button class="btn" type="button" data-preset="wreck" aria-pressed="false"><span>Katastrofa<small>128×96 / 5 fps</small></span></button>
+<button class="btn" type="button" data-preset="camera" aria-pressed="false"><span>Telefon 2007<small>176×144 / 12 fps</small></span></button>
+<button class="btn" type="button" data-preset="lux" aria-pressed="false"><span>Telefon 2009<small>352×288 / 15 fps</small></span></button>
 </div>
 <div class="fields">
 <label>Rozdzielczość<select id="resolution"><option value="128x96">128 × 96 (SQCIF)</option><option value="176x144">176 × 144 (QCIF)</option><option value="352x288">352 × 288 (CIF)</option></select></label>
@@ -32,16 +69,16 @@
 <label class="check"><input id="preview" type="checkbox" checked> Podgląd po kompresji</label>
 </div>
 <div class="estimate" id="estimate" aria-live="polite"></div>
-<div class="actions"><button id="go" class="primary" type="button" disabled>KONWERTUJ DO 3GP</button><button id="cancel" type="button" disabled>Przerwij</button></div>
+<div class="actions"><button class="btn primary" id="go"  type="button" disabled>KONWERTUJ DO 3GP</button><button class="btn" id="cancel" type="button" disabled>Przerwij</button></div>
 <p class="muted"><small>Bitrate jest celem, nie sztywnym limitem. Pierwsze uruchomienie pobiera silnik (~32 MB). Film zostaje na urządzeniu.</small></p>
-</section>
-<section class="right"><h2>03 / Odtwarzacz</h2>
+</div></section>
+<section class="window right"><div class="title-bar"><h2 class="title">03 / Odtwarzacz</h2></div><div class="window-pane">
 <div class="screen"><div class="empty" id="empty">BRAK WIADOMOŚCI<br>▥<br>Oczekiwanie na film</div><video id="player" controls playsinline preload="metadata" hidden></video></div>
-<div class="actions" style="margin-top:8px"><button id="original" type="button" disabled>Oryginał</button><button id="processed" type="button" disabled>Po kompresji</button></div>
+<div class="actions" style="margin-top:8px"><button class="btn" id="original" type="button" disabled>Oryginał</button><button class="btn" id="processed" type="button" disabled>Po kompresji</button></div>
 <p id="viewLabel" class="muted">Podgląd będzie odtwarzał zdekodowany 3GP, nie filtr na oryginale.</p>
 <h2>04 / Status</h2><div class="status" id="status" role="status" aria-live="polite">GOTOWY<br>Wybierz film.</div><progress id="progress" max="1" value="0" aria-label="Postęp aktualnego etapu"></progress><p id="test" class="muted">[ ] Test kodeków przy pierwszej konwersji.</p>
-<div class="result" id="result" hidden><strong id="size"></strong><p id="stats"></p><a id="download" class="download" download="mms.3gp">↓ Pobierz 3GP</a><details><summary>Dane strumieni / FFmpeg</summary><pre id="info"></pre></details></div>
-</section>
+<div class="result" id="result" hidden><strong id="size"></strong><p id="stats"></p><a id="download" class="btn download" download="mms.3gp">↓ Pobierz 3GP</a><details><summary>Dane strumieni / FFmpeg</summary><pre id="info"></pre></details></div>
+</div></section>
 </div>
 <footer>Przetwarzanie lokalne · <a href="https://github.com/ffmpegwasm/ffmpeg.wasm" target="_blank" rel="noopener noreferrer">FFmpeg.wasm</a> · <a href="https://github.com/yxl/opencore-amr-js" target="_blank" rel="noopener noreferrer">OpenCORE AMR</a> · bez wysyłania filmu na serwer.</footer>
 </main>
