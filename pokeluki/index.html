@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Drukowalne zaslepki 63 x 88 mm do albumu kart Pokemon TCG, z numerami National Pokedex, lista brakow i zapisem kolekcji.">
+<meta name="theme-color" content="#243c32">
+<title>PokéLuki — zaślepki do albumu TCG</title>
+<style>
+:root{color-scheme:light;--ink:#24352e;--muted:#64726b;--paper:#fff;--surface:#f2f5f2;--accent:#245c46;--line:#cdd7cf;--focus:#e59e2f}
+*{box-sizing:border-box}
+html{min-width:320px}
+body{margin:0;background:var(--surface);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+[hidden]{display:none!important}
+.controls{position:relative;z-index:2;background:#fff;border-bottom:1px solid var(--line);padding:16px max(12px,calc((100vw - 1120px)/2));box-shadow:0 2px 10px #1c36230b}
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;margin:0;letter-spacing:-.04em}
+.heading p{margin:0;color:var(--muted);font-size:.9rem}
+.toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.number-field{display:flex;flex-direction:column;gap:4px;font-size:.82rem;font-weight:700}
+.number-field input,.number-field select{min-height:44px;border:1px solid #afbeb3;border-radius:7px;padding:8px 10px;background:#fff;color:var(--ink);font-variant-numeric:tabular-nums}
+.number-field input{width:90px}
+.number-field select{width:min(100%,250px);max-width:100%;font-weight:600}
+.number-field.generation-field{min-width:min(100%,250px)}
+.action{border:1px solid #a9bcb0;border-radius:7px;min-height:44px;padding:8px 14px;background:#fff;color:var(--ink);font-weight:700}
+.action:hover{background:#edf5ef}
+.action:active{transform:translateY(1px)}
+.action.primary{color:#fff;background:var(--accent);border-color:var(--accent)}
+.action.primary:hover{background:#17422f}
+.option{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:4px 0;font-size:.9rem;cursor:pointer}
+.option input{width:20px;height:20px;accent-color:var(--accent)}
+.info{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:12px;color:var(--muted);font-size:.86rem}
+.info progress{width:min(260px,100%);height:12px;accent-color:var(--accent)}
+.notice{min-height:1.4em;margin:9px 0 0;font-size:.85rem;color:#355c41}
+.notice.error{color:#9a3030}
+.copy-manual{margin-top:12px;max-width:650px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#f8faf8}
+.copy-manual label{display:block;margin-bottom:6px;font-size:.85rem;font-weight:700}
+.copy-manual textarea{width:100%;min-height:120px;padding:8px;border:1px solid #a9bcb0;border-radius:5px;background:#fff}
+.copy-manual button{margin-top:8px}
+.guide{max-width:1120px;padding:12px 12px 0;margin:auto;color:var(--muted);font-size:.82rem;line-height:1.45}
+.pages{padding:18px 12px 28px;display:flex;flex-direction:column;gap:22px;align-items:center}
+.sheet{position:relative;width:210mm;height:297mm;background:#fff;box-shadow:0 5px 22px #152c221c;overflow:hidden;flex:none}
+.sheet-grid{position:absolute;left:10.5mm;top:16.5mm;display:grid;grid-template-columns:repeat(3,63mm);grid-template-rows:repeat(3,88mm);gap:0;width:189mm;height:264mm}
+.slot{position:relative;width:63mm;height:88mm;min-width:0;min-height:0;background:#fff;isolation:isolate}
+/* Kreski są nakładką: nie zabierają ani ułamka milimetra z rozmiaru wkładki. */
+.slot::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-top:.2mm solid #c8cdd0;border-left:.2mm solid #c8cdd0}
+.slot:nth-child(3n)::before,.slot:last-child::before{border-right:.2mm solid #c8cdd0}
+.slot:nth-last-child(-n+3)::before{border-bottom:.2mm solid #c8cdd0}
+.frame{position:absolute;inset:1.35mm;border:.28mm solid #505e56;border-radius:3mm;background:#fff;overflow:hidden}
+.frame::before{content:"";position:absolute;inset:1mm;border:.17mm solid #e0e4e1;border-radius:2mm;pointer-events:none}
+.card-header{position:absolute;top:4.6mm;left:3.7mm;right:3.7mm;min-height:9mm;display:flex;gap:1.5mm;align-items:flex-start;justify-content:space-between;z-index:1}
+.poke-number{font-weight:850;font-size:17pt;line-height:1;letter-spacing:-.055em;white-space:nowrap;color:#263c32;font-variant-numeric:tabular-nums}
+.poke-name{min-width:0;flex:1;text-align:right;font-size:10.5pt;line-height:1.15;font-weight:750;white-space:nowrap;color:#2d4038;padding-top:.75mm;letter-spacing:-.02em}
+.pokemon-picture{position:absolute;top:16.4mm;left:5.5mm;right:5.5mm;height:45mm;display:grid;place-items:center;pointer-events:none}
+.pokemon-picture img{display:block;width:100%;height:100%;object-fit:contain;opacity:.35;filter:grayscale(.6);visibility:hidden}
+.pokemon-picture.ready img{visibility:visible}
+.image-fallback{position:absolute;color:#b9c0ba;font-size:35mm;font-weight:250;line-height:1;user-select:none}
+.pokemon-picture.ready .image-fallback{display:none}
+.card-footer{position:absolute;left:4mm;right:4mm;bottom:4.6mm;text-align:center}
+.missing-label{font-size:7.9pt;font-weight:800;letter-spacing:.42mm;line-height:1.4;color:#5a6660}
+.note{display:flex;align-items:baseline;gap:2mm;text-align:left;margin-top:3.1mm;font-size:7.9pt;color:#6b736d;white-space:nowrap}
+.write-line{display:inline-block;width:24mm;border-bottom:.2mm dotted #aeb6b0;height:3mm}
+.have-button{position:absolute;right:4.2mm;top:54mm;z-index:4;border:1px solid #b3c2b9;border-radius:5px;background:#fff;color:#325442;min-width:44px;min-height:44px;padding:4px 6px;font-size:11px;font-weight:750;line-height:1;box-shadow:0 1px 4px #0000000d}
+.have-button:hover{background:#edf4ef}
+.have-button[aria-pressed="true"]{background:#245c46;color:#fff;border-color:#245c46}
+.slot.owned .frame{background:#f5f8f5}
+.slot.owned .missing-label{text-decoration:line-through;text-decoration-thickness:1px}
+.cutmark{position:absolute;background:#9fa8a2;pointer-events:none;z-index:1}
+.cutmark.v{width:.2mm;height:4mm}
+.cutmark.h{height:.2mm;width:4mm}
+@media screen and (max-width:860px){
+ .sheet{width:100%;max-width:640px;height:auto;background:transparent;box-shadow:none;overflow:visible}
+ .sheet-grid{position:static;width:100%;height:auto;grid-template-columns:repeat(auto-fit,63mm);grid-template-rows:none;grid-auto-rows:88mm;gap:12px;justify-content:center}
+ .slot{box-shadow:0 2px 8px #152c221a}
+ .cutmark{display:none}
+ .pages{gap:16px}
+ .sheet+.sheet{border-top:1px dashed #b8c7bd;padding-top:16px}
+}
+@media print{
+ @page{size:A4;margin:0}
+ html,body{width:210mm;margin:0;padding:0;background:#fff;color:#000}
+ *,*::before,*::after{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .controls,.guide,.have-button,.copy-manual{display:none!important}
+ .pages{display:block;width:210mm;margin:0;padding:0;gap:0}
+ .sheet{display:block;position:relative;width:210mm;height:297mm;min-height:297mm;max-width:none;margin:0;padding:0;overflow:hidden;box-shadow:none;border:0;border-radius:0;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}
+ .sheet:last-child{break-after:auto;page-break-after:auto}
+ .sheet-grid{position:absolute;top:16.5mm;left:10.5mm;width:189mm;height:264mm;display:grid;grid-template-columns:repeat(3,63mm);grid-template-rows:repeat(3,88mm);grid-auto-rows:88mm;justify-content:initial;gap:0;margin:0;padding:0;border:0}
+ .slot{width:63mm;height:88mm;margin:0;padding:0;box-shadow:none;border:0;break-inside:avoid;page-break-inside:avoid}
+ .slot.owned .frame{background:#fff}
+ .slot.owned .missing-label{text-decoration:none}
+ .cutmark{display:block}
+}
+@media (prefers-reduced-motion:reduce){.action:active{transform:none}}
+</style>
+</head>
+<body>
+<header class="controls" id="controls">
+ <div class="heading"><h1>PokéLuki <span aria-hidden="true">◌</span></h1><p>Wkładki do albumu · 63 × 88 mm · A4 / 3 × 3</p></div>
+ <form class="toolbar" id="rangeForm">
+  <label class="number-field generation-field" for="generationSelect">Generacja
+   <select id="generationSelect" name="generation" aria-label="Wybierz generację lub cały Pokédex">
+    <option value="1-151">I — Kanto (001–151)</option>
+    <option value="152-251">II — Johto (152–251)</option>
+    <option value="252-386">III — Hoenn (252–386)</option>
+    <option value="387-493">IV — Sinnoh (387–493)</option>
+    <option value="494-649">V — Unova (494–649)</option>
+    <option value="650-721">VI — Kalos (650–721)</option>
+    <option value="722-809">VII — Alola (722–809)</option>
+    <option value="810-905">VIII — Galar (810–905)</option>
+    <option value="906-1025">IX — Paldea (906–1025)</option>
+    <option value="1-1025">Wszystkie generacje I–IX (1–1025)</option>
+    <option value="custom">Własny zakres</option>
+   </select>
+  </label>
+  <label class="number-field" for="fromInput">Od <input id="fromInput" name="from" type="number" min="1" max="1025" step="1" value="1" required></label>
+  <label class="number-field" for="toInput">Do <input id="toInput" name="to" type="number" min="1" max="1025" step="1" value="151" required></label>
+  <button class="action primary" type="submit" id="generateButton">Generuj</button>
+  <button class="action" type="button" id="printButton">Drukuj</button>
+  <button class="action" type="button" id="exportButton">Eksportuj listę braków</button>
+  <label class="option" for="onlyMissing"><input id="onlyMissing" type="checkbox" checked> Drukuj tylko brakujące</label>
+ </form>
+ <div class="info">
+  <label for="imageProgress">Obrazki: <strong id="progressCounter">0 / 0</strong></label>
+  <progress id="imageProgress" max="1" value="0">0%</progress>
+  <span id="collectionCounter">Braków: 0</span>
+  <span id="pageCounter">Do druku: 0 stron</span>
+  <span id="nameStatus">Nazwy: przygotowywanie…</span>
+ </div>
+ <p class="notice" id="notice" role="status" aria-live="polite"></p>
+ <div class="copy-manual" id="copyManual" hidden>
+  <label for="copyText">Schowek jest niedostępny. Zaznaczony tekst skopiuj ręcznie (Ctrl+C).</label>
+  <textarea id="copyText" readonly></textarea>
+  <button type="button" class="action" id="closeCopy">Zamknij</button>
+ </div>
+</header>
+<main>
+ <p class="guide">Wybierz generację I–IX lub „Wszystkie generacje” (1–1025). Możesz też ręcznie podać zakres numerów. Na ekranie zaznacz „mam” przy posiadanych Pokémonach. Wydruk pomija je, jeśli włączono „Drukuj tylko brakujące”. Ustaw drukowanie: A4, pionowo, 100%, bez marginesów i bez nagłówków oraz stopek. Drukuj na zwykłym papierze, bez opcji „Dopasuj do strony”.</p>
+ <section class="pages" id="pages" aria-label="Strony z zaślepkami do wycięcia"></section>
+</main>
+<script>
+(()=>{'use strict';
+ const MAX=1025;
+ const KEYS={owned:'pokeluki-owned-v1',names:'pokeluki-names-v1'};
+ const URL_NAMES='https://pokeapi.co/api/v2/pokemon-species?limit=1025';
+ const IMG_MAIN='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
+ const IMG_BACKUP='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+ const $=id=>document.getElementById(id);
+ const ui={form:$('rangeForm'),gen:$('generationSelect'),from:$('fromInput'),to:$('toInput'),only:$('onlyMissing'),print:$('printButton'),export:$('exportButton'),pages:$('pages'),progress:$('imageProgress'),counter:$('progressCounter'),collection:$('collectionCounter'),pageCount:$('pageCounter'),names:$('nameStatus'),notice:$('notice'),copyManual:$('copyManual'),copyText:$('copyText'),closeCopy:$('closeCopy')};
+ if(Object.values(ui).some(el=>!el))return;
+ function loadJson(key){try{const raw=localStorage.getItem(key);return raw===null?null:JSON.parse(raw)}catch{return null}}
+ function saveJson(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
+ const ownedData=loadJson(KEYS.owned);
+ const owned=new Set(Array.isArray(ownedData)?ownedData.filter(n=>Number.isInteger(n)&&n>=1&&n<=MAX):[]);
+ const cachedNames=loadJson(KEYS.names);
+ const names=Array.isArray(cachedNames)&&cachedNames.length===MAX+1&&cachedNames.every((value,i)=>i===0||typeof value==='string')?cachedNames:[];
+ const state={from:1,to:151,entries:new Map(),run:0,queue:[],active:0,done:0,total:0,printMode:false,selected:owned,names};
+ const specialNames={'nidoran-f':'Nidoran♀','nidoran-m':'Nidoran♂','mr-mime':'Mr. Mime','mime-jr':'Mime Jr.','farfetchd':"Farfetch’d",'sirfetchd':"Sirfetch’d",'ho-oh':'Ho-Oh','porygon-z':'Porygon-Z','type-null':'Type: Null','mr-rime':'Mr. Rime','jangmo-o':'Jangmo-o','hakamo-o':'Hakamo-o','kommo-o':'Kommo-o','wo-chien':'Wo-Chien','chien-pao':'Chien-Pao','ting-lu':'Ting-Lu','chi-yu':'Chi-Yu'};
+ function readableName(n){if(!n)return '';return specialNames[n]||n.split('-').map(w=>w?w[0].toUpperCase()+w.slice(1):'').join('-')}
+ function labelFor(id){const name=state.names[id];return typeof name==='string'&&name?readableName(name):`Pokémon #${id}`}
+ function tell(message,isError=false){ui.notice.textContent=message;ui.notice.classList.toggle('error',isError)}
+ function updateSummary(){
+  let missing=0;
+  for(let id=state.from;id<=state.to;id++)if(!owned.has(id))missing++;
+  const all=state.to-state.from+1;
+  const count=ui.only.checked?missing:all;
+  ui.collection.textContent=`Braków: ${missing} / ${all} · Posiadam: ${all-missing}`;
+  ui.pageCount.textContent=`Do druku: ${count} wkładek · ${Math.ceil(count/9)} stron`;
+ }
+ function updateProgress(){ui.counter.textContent=`${state.done} / ${state.total}`;ui.progress.max=Math.max(1,state.total);ui.progress.value=state.done}
+ function autoFit(nameElement){
+  nameElement.style.fontSize='10.5pt';
+  const size=[10.5,10,9.5,9,8.5,8,7.5,7,6.5,6,5.5];
+  for(const pt of size){nameElement.style.fontSize=`${pt}pt`;if(nameElement.scrollWidth<=nameElement.clientWidth+1)break}
+ }
+ function updateAllNames(){for(const [id,entry] of state.entries){entry.name.textContent=labelFor(id);entry.button.setAttribute('aria-label',`Mam kartę ${labelFor(id)} (#${id})`);autoFit(entry.name)}}
+ function createCard(id){
+  const slot=document.createElement('article');slot.className='slot';slot.dataset.dex=String(id);
+  const frame=document.createElement('div');frame.className='frame';
+  const header=document.createElement('div');header.className='card-header';
+  const number=document.createElement('span');number.className='poke-number';number.textContent='#'+String(id).padStart(3,'0');
+  const name=document.createElement('span');name.className='poke-name';name.textContent=labelFor(id);
+  header.append(number,name);
+  const picture=document.createElement('div');picture.className='pokemon-picture';
+  const img=document.createElement('img');img.alt=`Wizerunek: ${labelFor(id)}`;img.decoding='async';img.loading='eager';img.width=230;img.height=230;
+  const fallback=document.createElement('span');fallback.className='image-fallback';fallback.textContent='?';fallback.setAttribute('aria-hidden','true');
+  picture.append(img,fallback);
+  const footer=document.createElement('div');footer.className='card-footer';
+  const missing=document.createElement('div');missing.className='missing-label';missing.textContent='BRAKUJE KARTY';
+  const note=document.createElement('div');note.className='note';
+  const noteLabel=document.createElement('span');noteLabel.textContent='Zestaw:';
+  const line=document.createElement('span');line.className='write-line';line.setAttribute('aria-hidden','true');
+  note.append(noteLabel,line);footer.append(missing,note);
+  frame.append(header,picture,footer);
+  const button=document.createElement('button');button.type='button';button.className='have-button';button.setAttribute('aria-label',`Mam kartę ${labelFor(id)} (#${id})`);
+  button.addEventListener('click',()=>{
+   if(owned.has(id))owned.delete(id);else owned.add(id);
+   if(!saveJson(KEYS.owned,[...owned].sort((a,b)=>a-b)))tell('Zapis w przeglądarce niedostępny. Stan działa tylko do zamknięcia strony.',true);
+   refreshOwned(slot,button,id);updateSummary();
+  });
+  slot.append(frame,button);refreshOwned(slot,button,id);
+  return {slot,img,picture,name,button,id,timer:0};
+ }
+ function refreshOwned(slot,button,id){const has=owned.has(id);slot.classList.toggle('owned',has);button.setAttribute('aria-pressed',String(has));button.textContent=has?'✓ mam':'mam'}
+ function cutMarks(sheet){
+  const fragment=document.createDocumentFragment();
+  for(const x of [10.5,73.5,136.5,199.5]){
+   for(const y of [12.5,280.5]){
+    const mark=document.createElement('i');mark.className='cutmark v';mark.style.left=`calc(${x}mm - .1mm)`;mark.style.top=`${y}mm`;fragment.append(mark);
+   }
+  }
+  for(const y of [16.5,104.5,192.5,280.5]){
+   for(const x of [6.5,199.5]){
+    const mark=document.createElement('i');mark.className='cutmark h';mark.style.left=`${x}mm`;mark.style.top=`calc(${y}mm - .1mm)`;fragment.append(mark);
+   }
+  }
+  sheet.append(fragment);
+ }
+ function paginate(missingOnly){
+  const fragment=document.createDocumentFragment();let grid=null,count=0;
+  for(let id=state.from;id<=state.to;id++){
+   if(missingOnly&&owned.has(id))continue;
+   if(count%9===0){const sheet=document.createElement('div');sheet.className='sheet';sheet.setAttribute('aria-label',`Strona ${Math.floor(count/9)+1}`);cutMarks(sheet);grid=document.createElement('div');grid.className='sheet-grid';sheet.append(grid);fragment.append(sheet)}
+   const entry=state.entries.get(id);if(entry&&grid)grid.append(entry.slot);count++;
+  }
+  ui.pages.replaceChildren(fragment);
+  if(!state.printMode)requestAnimationFrame(()=>{for(const entry of state.entries.values())autoFit(entry.name)});
+ }
+ function haltOldImages(){for(const entry of state.entries.values()){
+  if(entry.timer)clearTimeout(entry.timer);
+  entry.img.onload=null;entry.img.onerror=null;
+  entry.img.removeAttribute('src');
+ }}
+ function setRange(from,to){
+  state.run++;haltOldImages();state.from=from;state.to=to;state.entries.clear();state.queue=[];state.active=0;state.done=0;state.total=to-from+1;
+  for(let id=from;id<=to;id++){const entry=createCard(id);state.entries.set(id,entry);state.queue.push(entry)}
+  paginate(false);updateProgress();updateSummary();loadNext();
+ }
+ function loadNext(){
+  const run=state.run;
+  while(state.active<8&&state.queue.length){
+   const entry=state.queue.shift();state.active++;
+   let phase=0,complete=false;
+   const image=entry.img;
+   function clear(){if(entry.timer)clearTimeout(entry.timer);entry.timer=0}
+   function start(backup){
+    phase=backup?1:0;clear();
+    entry.timer=setTimeout(()=>failed(),25000);
+    image.src=backup?`${IMG_BACKUP}${entry.id}.png`:`${IMG_MAIN}${entry.id}.png`;
+   }
+   function finish(ok){
+    if(complete)return;
+    complete=true;clear();image.onload=null;image.onerror=null;
+    if(run!==state.run)return;
+    if(ok&&image.naturalWidth>0)entry.picture.classList.add('ready');
+    else image.removeAttribute('src');
+    state.done++;state.active--;updateProgress();loadNext();
+   }
+   function failed(){if(complete||run!==state.run)return;if(phase===0)start(true);else finish(false)}
+   image.onload=()=>finish(image.naturalWidth>0);
+   image.onerror=failed;
+   start(false);
+  }
+  if(state.done===state.total&&state.total>0)tell('Obrazki sprawdzone. Szare znaki zapytania oznaczają niedostępne grafiki.');
+ }
+ function validField(input){const value=Number(input.value);return input.value.trim()!==''&&Number.isInteger(value)&&value>=1&&value<=MAX?value:null}
+ function generate(event){if(event)event.preventDefault();const from=validField(ui.from),to=validField(ui.to);
+  if(from===null||to===null){tell('Podaj całkowite numery od 1 do 1025.',true);(from===null?ui.from:ui.to).focus();return}
+  if(from>to){tell('Numer „Od” nie może być większy niż „Do”.',true);ui.to.focus();return}
+  const key=`${from}-${to}`;ui.gen.value=[...ui.gen.options].some(option=>option.value===key)?key:'custom';
+  tell(`Przygotowano zakres #${from}–#${to}.`);setRange(from,to);
+  try{const url=new URL(location.href);url.searchParams.set('from',String(from));url.searchParams.set('to',String(to));history.replaceState(null,'',url.href)}catch{}
+ }
+ async function loadNames(){
+  ui.names.textContent=state.names.length>1?'Nazwy: z pamięci (aktualizacja…)':'Nazwy: pobieranie…';
+  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+   const response=await fetch(URL_NAMES,{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);
+   const json=await response.json();if(!json||!Array.isArray(json.results))throw Error('Niepoprawny wykaz');
+   const fresh=Array(MAX+1).fill('');let received=0;
+   for(const item of json.results){
+    if(!item||typeof item.name!=='string'||typeof item.url!=='string')continue;
+    const match=item.url.match(/\/(\d+)\/?$/);if(!match)continue;
+    const id=Number(match[1]);
+    if(id>=1&&id<=MAX&&item.name.length<=80){fresh[id]=item.name;received++}
+   }
+   if(received<MAX)throw Error('Niepełny wykaz gatunków');
+   state.names=fresh;saveJson(KEYS.names,fresh);ui.names.textContent='Nazwy: 1025 / 1025';
+   updateAllNames();for(const entry of state.entries.values())entry.img.alt=`Wizerunek: ${labelFor(entry.id)}`;
+  }catch(error){
+   ui.names.textContent=state.names.length>1?'Nazwy: zapisane lokalnie':'Nazwy: tryb awaryjny';
+   if(state.names.length<=1)tell('Brak połączenia z PokéAPI. Używam oznaczeń „Pokémon #N”; wkładki nadal można drukować.',true);
+  }finally{clearTimeout(timeout)}
+ }
+ function missingList(){const result=[];for(let id=state.from;id<=state.to;id++)if(!owned.has(id))result.push(`#${String(id).padStart(3,'0')} — ${labelFor(id)}`);return result.join('\n')}
+ async function copyMissing(){const text=missingList();if(!text){tell('W tym zakresie nie ma brakujących kart.');return}
+  let copied=false;
+  if(navigator.clipboard&&typeof navigator.clipboard.writeText==='function'){
+   try{await navigator.clipboard.writeText(text);copied=true}catch{}
+  }
+  if(!copied){const textarea=document.createElement('textarea');textarea.value=text;textarea.setAttribute('readonly','');textarea.style.cssText='position:fixed;left:-9999px;top:0';document.body.append(textarea);
+   textarea.focus();textarea.select();try{copied=document.execCommand('copy')}catch{}textarea.remove();
+  }
+  if(copied){ui.copyManual.hidden=true;tell('Skopiowano do schowka listę brakujących kart.');return}
+  ui.copyText.value=text;ui.copyManual.hidden=false;ui.copyText.focus();ui.copyText.select();tell('Schowek nie pozwolił na kopiowanie automatyczne. Tekst jest zaznaczony do ręcznego skopiowania.',true);
+ }
+ function beforePrint(){if(state.printMode)return;state.printMode=true;paginate(ui.only.checked)}
+ function afterPrint(){if(!state.printMode)return;state.printMode=false;paginate(false)}
+ ui.form.addEventListener('submit',generate);
+ ui.gen.addEventListener('change',()=>{
+  if(ui.gen.value==='custom'){ui.from.focus();return}
+  const match=ui.gen.value.match(/^(\d+)-(\d+)$/);
+  if(!match)return;
+  ui.from.value=match[1];ui.to.value=match[2];
+  generate();
+ });
+ for(const field of [ui.from,ui.to])field.addEventListener('input',()=>{
+  const key=`${ui.from.value}-${ui.to.value}`;
+  ui.gen.value=[...ui.gen.options].some(option=>option.value===key)?key:'custom';
+ });
+ ui.only.addEventListener('change',updateSummary);
+ ui.print.addEventListener('click',()=>{
+  const count=ui.only.checked?[...state.entries.keys()].filter(id=>!owned.has(id)).length:state.entries.size;
+  if(!count){tell('Nie ma żadnych wkładek do wydrukowania. Odznacz „Drukuj tylko brakujące” lub zmień zaznaczenia.',true);return}
+  window.print();
+ });
+ ui.export.addEventListener('click',copyMissing);
+ ui.closeCopy.addEventListener('click',()=>{ui.copyManual.hidden=true;ui.export.focus()});
+ window.addEventListener('beforeprint',beforePrint);
+ window.addEventListener('afterprint',afterPrint);
+ const media=window.matchMedia?window.matchMedia('print'):null;
+ if(media){const change=e=>e.matches?beforePrint():afterPrint();if(media.addEventListener)media.addEventListener('change',change);else if(media.addListener)media.addListener(change)}
+ let resizeFrame=0;
+ window.addEventListener('resize',()=>{if(resizeFrame)return;resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;for(const entry of state.entries.values())autoFit(entry.name)})},{passive:true});
+ window.addEventListener('pagehide',()=>{if(resizeFrame)cancelAnimationFrame(resizeFrame);for(const entry of state.entries.values())if(entry.timer)clearTimeout(entry.timer)});
+ const params=new URLSearchParams(location.search);
+ const urlFrom=Number(params.get('from')),urlTo=Number(params.get('to'));
+ ui.from.value=params.has('from')&&Number.isInteger(urlFrom)?String(Math.min(MAX,Math.max(1,urlFrom))):'1';
+ ui.to.value=params.has('to')&&Number.isInteger(urlTo)?String(Math.min(MAX,Math.max(1,urlTo))):'151';
+ if(Number(ui.from.value)>Number(ui.to.value)){ui.from.value='1';ui.to.value='151'}
+ generate();loadNames();
+})();
+</script>
+</body>
+</html>
