@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Generator EML z wieloma obrazkami jako attachment, inline lub CID. Losowy nadawca, odbiorca i data z zakresu.">
+<meta name="theme-color" content="#1F381F">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Generator EML z obrazków</title>
+<link rel="preconnect" href="https://cipka.neocities.org" crossorigin>
+<link rel="stylesheet" href="https://cipka.neocities.org/a.css">
+<style>
+:root{
+  --c1:#ABBC1F;
+  --c2:#9BAC1F;
+  --c3:#406240;
+  --c4:#1F381F;
+  --bg:#1F381F;
+  --fg:#ABBC1F;
+  --muted:#9BAC1F;
+  --panel:#233f23;
+  --line:#406240;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:Minecraftia,joystixmonospace,monospace}
+body{display:flex;justify-content:center;align-items:flex-start;padding:2vh 2vw}
+main{width:min(96vw,110ch);display:grid;gap:1.2vh}
+section,.panel{border:0.18vw solid var(--line);background:linear-gradient(180deg,rgba(64,98,64,.45),rgba(31,56,31,.95));padding:1.4vh 1vw}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1rem,2vw,1.8rem);line-height:1.35}
+h2{font-size:clamp(.82rem,1.3vw,1rem);color:var(--c2)}
+p,.mini,label,button,input,select{font-size:clamp(.68rem,1vw,.92rem);line-height:1.5}
+.grid{display:grid;gap:1vh 1vw}
+.grid2{grid-template-columns:1fr 1fr}
+.grid3{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:78rem){.grid2,.grid3{grid-template-columns:1fr}}
+label{display:grid;gap:.45vh;color:var(--c1)}
+input,select,button{
+  width:100%;
+  min-height:5.5vh;
+  border:0.16vw solid var(--line);
+  background:#162916;
+  color:var(--fg);
+  padding:.8vh .8vw;
+  outline:none;
+  border-radius:0;
+}
+input::file-selector-button{
+  border:0.16vw solid var(--line);
+  background:var(--c3);
+  color:var(--c1);
+  padding:.7vh .8vw;
+  margin-right:1vw;
+  cursor:pointer;
+}
+button{cursor:pointer;background:linear-gradient(180deg,#314f31,#1b311b)}
+button:hover,button:focus-visible,input:focus-visible,select:focus-visible{border-color:var(--c1);box-shadow:0 0 0 .15vw rgba(171,188,31,.25)}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:1vh 1vw}
+@media (max-width:78rem){.bar{grid-template-columns:1fr 1fr}}
+@media (max-width:42rem){.bar{grid-template-columns:1fr}}
+.stat{border:0.16vw solid var(--line);padding:1vh .8vw;background:rgba(31,56,31,.65)}
+.stat b{display:block;color:var(--c1);font-size:clamp(.9rem,1.6vw,1.2rem);margin-bottom:.3vh}
+.list{
+  min-height:18vh;
+  max-height:35vh;
+  overflow:auto;
+  white-space:pre-wrap;
+  word-break:break-word;
+  border:0.16vw solid var(--line);
+  background:#122112;
+  padding:1vh .8vw;
+}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1vh 1vw}
+@media (max-width:60rem){.actions{grid-template-columns:1fr}}
+.note{color:var(--muted)}
+.ok{color:var(--c1)}
+.warn{color:#d3db76}
+.bad{color:#ff8a8a}
+small{font-size:inherit}
+code{font-family:joystixmonospace,Minecraftia,monospace;color:var(--c1)}
+</style>
+</head>
+<body>
+<main>
+  <section class="panel">
+    <h1>GENERATOR EML Z OBRAZKÓW</h1>
+    <p class="note">Wrzucasz pliki, wybierasz tryb <code>attachment</code>, <code>inline</code> albo <code>cid</code>, ustawiasz temat, nadawcę, odbiorcę i zakres dat. Na końcu dostajesz jeden plik <code>.eml</code> do importu.</p>
+  </section>
+
+  <section class="panel grid">
+    <div class="grid grid3">
+      <label>
+        Typ osadzenia
+        <select id="embedType">
+          <option value="attachment">attachment</option>
+          <option value="inline">inline</option>
+          <option value="cid" selected>cid</option>
+        </select>
+      </label>
+      <label>
+        Temat
+        <input id="subject" type="text" value="Galeria obrazków">
+      </label>
+      <label>
+        Nazwa pliku EML
+        <input id="emlName" type="text" value="galeria_obrazkow.eml">
+      </label>
+    </div>
+
+    <div class="grid grid2">
+      <label>
+        Nadawca
+        <input id="from" type="email" value="nadawca@example.com" autocomplete="off" spellcheck="false">
+      </label>
+      <label>
+        Odbiorca
+        <input id="to" type="email" value="odbiorca@example.com" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="randFrom" type="button">Losuj nadawcę</button>
+      <button id="randTo" type="button">Losuj odbiorcę</button>
+      <button id="randBoth" type="button">Losuj obu</button>
+    </div>
+
+    <div class="grid grid2">
+      <label>
+        Data od
+        <input id="dateFrom" type="datetime-local">
+      </label>
+      <label>
+        Data do
+        <input id="dateTo" type="datetime-local">
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="randDate" type="button">Losuj datę z zakresu</button>
+      <button id="swapAddr" type="button">Zamień nadawcę z odbiorcą</button>
+      <button id="fillNow" type="button">Ustaw teraz + 7 dni</button>
+    </div>
+
+    <label>
+      Obrazki
+      <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif" multiple>
+    </label>
+  </section>
+
+  <section class="panel">
+    <div class="bar">
+      <div class="stat"><b id="countStat">0</b>plików</div>
+      <div class="stat"><b id="sizeStat">0 MB</b>oryginały</div>
+      <div class="stat"><b id="estimateStat">0 MB</b>szacunek EML</div>
+      <div class="stat"><b id="dateStat">—</b>data wiadomości</div>
+    </div>
+  </section>
+
+  <section class="panel grid">
+    <h2>Lista plików</h2>
+    <div id="fileList" class="list">Pusto. Jak dusza urzędnika po zamknięciu okienka.</div>
+  </section>
+
+  <section class="panel grid">
+    <h2>Status</h2>
+    <div id="status" class="list">Czeka.</div>
+    <div class="actions">
+      <button id="generate" type="button">Generuj EML</button>
+      <button id="preview" type="button">Pokaż podgląd HTML</button>
+      <button id="copyHeaders" type="button">Kopiuj nagłówki</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id)
+
+const state = {
+  files: [],
+  lastMessageDate: null
+}
+
+const firstNames = [
+  "adam","anna","jan","ewa","marek","ola","piotr","magda","kamil","monika","pawel","kasia",
+  "lukasz","karolina","mateusz","ania","tomasz","joanna","dawid","agnieszka","grzegorz","marta",
+  "rafal","iwona","wojtek","natalia","michal","dorota","zbigniew","sabina","dorian","bolwinka"
+]
+
+const lastNames = [
+  "kowalski","nowak","wisniewski","wojcik","kowalczyk","kaminski","zielinski","szymanski","wozniak",
+  "dabrowski","kozlowski","mazur","krawczyk","piotrowski","grabowski","pawlak","michalski","krupa",
+  "sendur","jaruga","florek","kruk","lis","borsuk","wilk","smolarek","rogalski","bialek"
+]
+
+const domains = [
+  "gmail.com","outlook.com","proton.me","wp.pl","onet.pl","o2.pl","interia.pl","example.com",
+  "mailbox.org","fastmail.com","pm.me","icloud.com","zoho.com"
+]
+
+function pad(n){ return String(n).padStart(2,"0") }
+
+function toLocalInputValue(d){
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+function formatBytes(bytes){
+  const mb = bytes / 1024 / 1024
+  return `${mb.toFixed(mb >= 100 ? 1 : 2)} MB`
+}
+
+function randomInt(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min
+}
+
+function choice(arr){
+  return arr[randomInt(0, arr.length - 1)]
+}
+
+function randomEmail(){
+  const a = choice(firstNames)
+  const b = choice(lastNames)
+  const sep = choice([".", "_", "", "-"])
+  const num = Math.random() < 0.55 ? String(randomInt(1,999)) : ""
+  return `${a}${sep}${b}${num}@${choice(domains)}`
+}
+
+function escapeHtml(str){
+  return String(str)
+    .replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;")
+}
+
+function cleanHeader(str){
+  return String(str || "").replace(/[\r\n]+/g," ").trim()
+}
+
+function extFromName(name){
+  const m = String(name).toLowerCase().match(/\.([a-z0-9]+)$/)
+  return m ? m[1] : ""
+}
+
+function mimeFromName(name){
+  const ext = extFromName(name)
+  if (ext === "jpg" || ext === "jpeg") return "image/jpeg"
+  if (ext === "png") return "image/png"
+  if (ext === "webp") return "image/webp"
+  if (ext === "gif") return "image/gif"
+  if (ext === "bmp") return "image/bmp"
+  if (ext === "avif") return "image/avif"
+  return "application/octet-stream"
+}
+
+function estimateEmlSize(files){
+  const raw = files.reduce((a,f)=>a+f.size,0)
+  const b64 = Math.ceil(raw * 1.37)
+  const html = Math.max(2048, files.length * 120)
+  const headers = 4096 + files.length * 420
+  return raw === 0 ? 0 : b64 + html + headers
+}
+
+function randomDateBetween(a,b){
+  const from = new Date(a).getTime()
+  const to = new Date(b).getTime()
+  const min = Math.min(from,to)
+  const max = Math.max(from,to)
+  return new Date(randomInt(min,max))
+}
+
+function validateDateRange(){
+  const a = $("dateFrom").value
+  const b = $("dateTo").value
+  return a && b && !Number.isNaN(new Date(a).getTime()) && !Number.isNaN(new Date(b).getTime())
+}
+
+function updateStats(){
+  const files = state.files
+  const total = files.reduce((a,f)=>a+f.size,0)
+  $("countStat").textContent = String(files.length)
+  $("sizeStat").textContent = formatBytes(total)
+  $("estimateStat").textContent = formatBytes(estimateEmlSize(files))
+  $("dateStat").textContent = state.lastMessageDate ? state.lastMessageDate.toUTCString() : "—"
+}
+
+function updateList(){
+  if (!state.files.length){
+    $("fileList").textContent = "Pusto. Jak dusza urzędnika po zamknięciu okienka."
+    updateStats()
+    return
+  }
+  const lines = state.files.map((f,i)=>`${String(i+1).padStart(3,"0")}  ${f.name}  |  ${formatBytes(f.size)}  |  ${mimeFromName(f.name)}`)
+  $("fileList").textContent = lines.join("\n")
+  updateStats()
+}
+
+function setStatus(txt){
+  $("status").textContent = txt
+}
+
+function buildHtml(type, files){
+  const head = `<style>
+img{padding:0;margin:0;border:none;display:flex;flex-wrap:nowrap;height:auto;width:100%;float:right;text-align:center;gap:0 0}
+body{margin:0 auto}
+.news-bar{position:fixed;bottom:0;width:100%;height:30px;background-color:#f2f2f2;overflow:hidden}
+</style>`
+  let imgs = ""
+  for (let i=0;i<files.length;i++){
+    const f = files[i]
+    const cid = `img${i+1}.${Date.now()}.${Math.random().toString(36).slice(2,8)}`
+    f._cid = cid
+    if (type === "cid") imgs += `<img src="cid:${escapeHtml(cid)}" alt="${escapeHtml(f.name)}">\n`
+    else imgs += `<img src="${escapeHtml(f.name)}" alt="${escapeHtml(f.name)}">\n`
+  }
+  return `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+${head}
+</head>
+<body>
+${imgs}</body>
+</html>`
+}
+
+function wrap76(str){
+  return str.replace(/.{1,76}/g, "$&\r\n").replace(/\r\n$/,"")
+}
+
+function readFileAsBase64(file){
+  return new Promise((resolve,reject)=>{
+    const fr = new FileReader()
+    fr.onload = () => {
+      const out = String(fr.result || "")
+      const idx = out.indexOf(",")
+      resolve(idx >= 0 ? out.slice(idx+1) : out)
+    }
+    fr.onerror = () => reject(fr.error || new Error("Błąd odczytu pliku"))
+    fr.readAsDataURL(file)
+  })
+}
+
+async function buildEml(){
+  if (!state.files.length) throw new Error("Nie wrzucono żadnych plików.")
+  const from = cleanHeader($("from").value || randomEmail())
+  const to = cleanHeader($("to").value || randomEmail())
+  const subject = cleanHeader($("subject").value || "Galeria obrazków")
+  const embedType = $("embedType").value
+  let msgDate = state.lastMessageDate
+
+  if (!msgDate){
+    if (validateDateRange()) msgDate = randomDateBetween($("dateFrom").value, $("dateTo").value)
+    else msgDate = new Date()
+    state.lastMessageDate = msgDate
+  }
+
+  const boundaryMixed = `----=_Part_Mixed_${Date.now()}_${Math.random().toString(36).slice(2)}`
+  const boundaryAlt = `----=_Part_Alt_${Date.now()}_${Math.random().toString(36).slice(2)}`
+  const safeFiles = state.files.map(f=>Object.assign({}, f))
+  const html = buildHtml(embedType, safeFiles)
+
+  let eml = ""
+  eml += `From: ${from}\r\n`
+  eml += `To: ${to}\r\n`
+  eml += `Subject: ${subject}\r\n`
+  eml += `Date: ${msgDate.toUTCString()}\r\n`
+  eml += `MIME-Version: 1.0\r\n`
+  eml += `X-Mailer: EML Image Generator\r\n`
+  eml += `Content-Type: multipart/mixed; boundary="${boundaryMixed}"\r\n`
+  eml += `\r\n`
+  eml += `--${boundaryMixed}\r\n`
+  eml += `Content-Type: multipart/alternative; boundary="${boundaryAlt}"\r\n`
+  eml += `\r\n`
+  eml += `--${boundaryAlt}\r\n`
+  eml += `Content-Type: text/plain; charset="UTF-8"\r\n`
+  eml += `Content-Transfer-Encoding: 8bit\r\n`
+  eml += `\r\n`
+  eml += `Ta wiadomość zawiera ${safeFiles.length} obrazków.\r\n`
+  eml += `\r\n`
+  eml += `--${boundaryAlt}\r\n`
+  eml += `Content-Type: text/html; charset="UTF-8"\r\n`
+  eml += `Content-Transfer-Encoding: 8bit\r\n`
+  eml += `\r\n`
+  eml += `${html}\r\n`
+  eml += `\r\n`
+  eml += `--${boundaryAlt}--\r\n`
+
+  for (let i=0;i<safeFiles.length;i++){
+    const f = safeFiles[i]
+    const contentType = mimeFromName(f.name)
+    const disp = embedType === "attachment" ? "attachment" : "inline"
+    const base64 = wrap76(await readFileAsBase64(f))
+    eml += `--${boundaryMixed}\r\n`
+    eml += `Content-Type: ${contentType}; name="${cleanHeader(f.name)}"\r\n`
+    eml += `Content-Transfer-Encoding: base64\r\n`
+    eml += `Content-Disposition: ${disp}; filename="${cleanHeader(f.name)}"\r\n`
+    if (embedType === "cid") eml += `Content-ID: <${cleanHeader(f._cid)}>\r\n`
+    eml += `\r\n`
+    eml += `${base64}\r\n`
+  }
+
+  eml += `--${boundaryMixed}--\r\n`
+  return {
+    eml,
+    headers: `From: ${from}\nTo: ${to}\nSubject: ${subject}\nDate: ${msgDate.toUTCString()}\nTyp: ${embedType}`
+  }
+}
+
+function downloadTextFile(filename, content){
+  const blob = new Blob([content], {type:"message/rfc822"})
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = filename.endsWith(".eml") ? filename : `${filename}.eml`
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}
+
+$("files").addEventListener("change", e=>{
+  state.files = Array.from(e.target.files || [])
+  state.lastMessageDate = null
+  updateList()
+  setStatus(state.files.length ? `Wczytano ${state.files.length} plików. Oryginały ważą ${formatBytes(state.files.reduce((a,f)=>a+f.size,0))}. Szacowany EML: ${formatBytes(estimateEmlSize(state.files))}.` : "Czeka.")
+})
+
+$("randFrom").addEventListener("click", ()=>{ $("from").value = randomEmail() })
+$("randTo").addEventListener("click", ()=>{ $("to").value = randomEmail() })
+$("randBoth").addEventListener("click", ()=>{
+  $("from").value = randomEmail()
+  $("to").value = randomEmail()
+})
+
+$("swapAddr").addEventListener("click", ()=>{
+  const a = $("from").value
+  $("from").value = $("to").value
+  $("to").value = a
+})
+
+$("fillNow").addEventListener("click", ()=>{
+  const now = new Date()
+  const later = new Date(now.getTime() + 7*24*60*60*1000)
+  $("dateFrom").value = toLocalInputValue(now)
+  $("dateTo").value = toLocalInputValue(later)
+  state.lastMessageDate = null
+  updateStats()
+})
+
+$("randDate").addEventListener("click", ()=>{
+  if (!validateDateRange()){
+    setStatus("Najpierw ustaw poprawny zakres dat. Inaczej losowanie jest jak wróżba z popiołu.")
+    return
+  }
+  state.lastMessageDate = randomDateBetween($("dateFrom").value, $("dateTo").value)
+  updateStats()
+  setStatus(`Wylosowano datę: ${state.lastMessageDate.toUTCString()}`)
+})
+
+$("preview").addEventListener("click", ()=>{
+  if (!state.files.length){
+    setStatus("Nie ma czego podglądać.")
+    return
+  }
+  const clone = state.files.map(f=>({name:f.name,size:f.size}))
+  const html = buildHtml($("embedType").value, clone)
+  setStatus(html)
+})
+
+$("copyHeaders").addEventListener("click", async ()=>{
+  try{
+    const from = cleanHeader($("from").value || randomEmail())
+    const to = cleanHeader($("to").value || randomEmail())
+    const subject = cleanHeader($("subject").value || "Galeria obrazków")
+    const date = state.lastMessageDate ? state.lastMessageDate.toUTCString() : (validateDateRange() ? randomDateBetween($("dateFrom").value, $("dateTo").value).toUTCString() : new Date().toUTCString())
+    const txt = `From: ${from}\nTo: ${to}\nSubject: ${subject}\nDate: ${date}\nTyp: ${$("embedType").value}`
+    await navigator.clipboard.writeText(txt)
+    setStatus("Nagłówki skopiowane.")
+  }catch{
+    setStatus("Schowek się buntuje. Przeglądarka bywa bardziej kapryśna niż klient pocztowy.")
+  }
+})
+
+$("generate").addEventListener("click", async ()=>{
+  try{
+    setStatus("Czytam pliki i składam MIME. Trochę jadu, trochę granic, zwykła poczta.")
+    const result = await buildEml()
+    downloadTextFile($("emlName").value.trim() || "galeria_obrazkow.eml", result.eml)
+    updateStats()
+    setStatus(`Gotowe. Plik EML wygenerowany. Wejście: ${formatBytes(state.files.reduce((a,f)=>a+f.size,0))}. Szacunek EML: ${formatBytes(estimateEmlSize(state.files))}.`)
+  }catch(err){
+    setStatus(`Błąd: ${err && err.message ? err.message : String(err)}`)
+  }
+})
+
+;(()=>{
+  const now = new Date()
+  const earlier = new Date(now.getTime() - 3*24*60*60*1000)
+  $("dateFrom").value = toLocalInputValue(earlier)
+  $("dateTo").value = toLocalInputValue(now)
+  updateList()
+  updateStats()
+})()
+</script>
+</body>
+</html>
