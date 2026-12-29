@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Lokalne obserwatorium liczby pi. Obliczenia Chudnovsky'ego w osobnym wątku, animacja koła, archiwum cyfr i wznawianie po zamknięciu przeglądarki.">
+<meta name="theme-color" content="#c0c0c0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Archiwum π — koło, cyfry i nieskończone obliczenia</title>
+<link rel="stylesheet" href="https://unpkg.com/98.css@0.1.21/dist/98.css">
+<style>
+:root{font-family:Tahoma,Arial,sans-serif;color-scheme:light;font-size:1rem}
+*{box-sizing:border-box}
+html{min-height:100%;background:#626a76}
+body{margin:0;padding:clamp(.45rem,1.8vw,1.45rem);padding-top:max(.45rem,env(safe-area-inset-top));padding-bottom:max(.45rem,env(safe-area-inset-bottom));color:#171b25}
+button,input,select,textarea{font:inherit}
+button{min-height:2.35rem;cursor:pointer}
+button:disabled{cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:.19rem solid #b66320;outline-offset:.13rem}
+.shell{width:min(100%,92rem);margin:0 auto;background:#c0c0c0}
+.shell>.title-bar{min-height:2rem;padding:.25rem .5rem}
+.title-bar-text{font-size:.88rem;letter-spacing:.04em}
+.window-body{margin:.6rem;display:grid;gap:.85rem}
+.mast{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:.7rem}
+.mast h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.65rem,4vw,3.4rem);font-weight:900;letter-spacing:-.04em;line-height:1;margin:0}
+.mast p{font-size:.87rem;max-width:60ch;margin:.35rem 0 0;line-height:1.5}
+.stamp{border:.12rem double #354253;padding:.35rem .5rem;font:.76rem 'Courier New',monospace;letter-spacing:.07em;transform:rotate(-2deg);text-align:center;background:#d4d5d5}
+.tabs{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;border-bottom:.12rem solid #8a8a8a;padding-bottom:.45rem}
+.tab{border-radius:0;min-height:2.45rem;padding:.25rem .75rem}
+.tab[aria-pressed="true"]{background:#f8f8f6;font-weight:bold;box-shadow:inset .06rem .06rem #fff,inset -.06rem -.06rem #727272}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(17rem,.9fr);gap:.75rem;align-items:start}
+.column{min-width:0;display:grid;gap:.75rem}
+.panel{min-width:0;margin:0}
+.panel legend{font-size:.83rem;font-weight:bold;padding:0 .35rem}
+.panel-inner{padding:.45rem 0 .1rem}
+#orbit{display:block;width:100%;height:clamp(17rem,37vw,27rem);background:#131923;border:.18rem solid;border-color:#62666a #fff #fff #62666a;touch-action:pan-y}
+#chart{display:block;width:100%;height:7.5rem;background:#171d27;border:.15rem inset #8e8e8e}
+.instrument-foot{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:space-between;align-items:center;padding:.5rem 0 0;font:.75rem 'Courier New',monospace}
+.dot{display:inline-block;width:.7rem;height:.7rem;background:#b26a2e;border:.06rem solid #4e3f31;margin-right:.3rem;vertical-align:middle}
+.dot.run{background:#e0ac57;box-shadow:0 0 .6rem #e0ac57}
+.dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+.stat{background:#eeeeeb;border:.08rem solid #8e8e8e;padding:.55rem .45rem;min-width:0}
+.stat small{display:block;color:#50545b;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em}
+.stat strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 clamp(1rem,2.8vw,1.55rem) 'Courier New',monospace;margin-top:.25rem}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+.field{display:grid;gap:.23rem;min-width:0}
+.field label{font-size:.78rem;font-weight:bold}
+.field input,.field select{width:100%;min-width:0;min-height:2.3rem;padding:.3rem .4rem}
+.field select{font-size:.85rem}
+.field input[type="range"]{padding:0;height:2rem}
+.option{display:flex;align-items:center;gap:.5rem;font-size:.81rem;line-height:1.3;min-height:2.5rem}
+.option input{flex:none;width:1.05rem;height:1.05rem}
+.control-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;margin-top:.55rem}
+.control-actions button{padding:.35rem .25rem;min-height:2.7rem;font-weight:bold}
+.control-actions .primary{background:#d7c1a1;color:#1d1d1d}
+.note{font-size:.76rem;line-height:1.5;color:#434850;margin:.45rem 0 0}
+.status-line{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.35rem 0;font:.77rem 'Courier New',monospace}
+progress{display:block;width:100%;height:1.2rem;accent-color:#a96f32}
+#message{padding:.45rem .55rem;min-height:2.1rem;background:#e8e8e4;border:.08rem solid #8c8c8c;font-size:.8rem;line-height:1.4;overflow-wrap:anywhere}
+#message[data-kind="error"]{border-left:.25rem solid #9a2727}
+#message[data-kind="ok"]{border-left:.25rem solid #8b6123}
+.digit-bar{display:flex;gap:.6rem;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:.5rem}
+.digit-bar strong{font:.9rem 'Courier New',monospace}
+.digit-panel{background:#101823;color:#ddd7c7;min-height:12rem;max-height:23rem;overflow:auto;border:.2rem solid;border-color:#555 #fff #fff #555;padding:clamp(.55rem,1.5vw,1rem);font:clamp(.8rem,1.5vw,1rem)/1.8 'Courier New',monospace;letter-spacing:.035em}
+.digit-row{display:grid;grid-template-columns:7ch minmax(0,1fr);gap:.8rem;border-bottom:.0625rem solid #242c3a}
+.digit-index{color:#74889b;user-select:none}
+.digit-content{color:#e4e7ea;overflow-wrap:anywhere}
+.digit-content b{color:#ffc079;font-weight:normal;background:#4a3423}
+.empty{color:#9aa7b6;font-style:italic}
+.help-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:.4rem}
+.button-row{display:flex;flex-wrap:wrap;gap:.4rem}
+.button-row button{min-height:2.4rem}
+.archive-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.archive-grid>div{background:#e5e5e2;border:.08rem solid #949494;padding:.55rem;min-width:0}
+.archive-grid strong{display:block;font:700 .95rem 'Courier New',monospace;overflow-wrap:anywhere}
+.archive-grid small{color:#565a60;font-size:.72rem}
+#log{white-space:pre-wrap;overflow:auto;max-height:9rem;min-height:5rem;font:.77rem/1.5 'Courier New',monospace;background:#e9e9e8;padding:.55rem;border:.12rem inset #bbb}
+.status-bar{display:flex;gap:.25rem;flex-wrap:wrap}
+.status-bar-field{flex:1 1 12rem;min-width:0;overflow-wrap:anywhere}
+footer{font-size:.71rem;color:#454a54;line-height:1.5}
+[hidden]{display:none!important}
+@media(max-width:54rem){
+.layout{grid-template-columns:minmax(0,1fr)}
+#orbit{height:clamp(18rem,65vw,27rem)}
+.column.right{grid-template-columns:repeat(2,minmax(0,1fr))}
+.column.right>.panel:first-child{grid-column:1/-1}
+}
+@media(max-width:37rem){
+body{padding:.35rem;padding-bottom:max(.35rem,env(safe-area-inset-bottom))}
+.window-body{margin:.4rem;gap:.6rem}
+.column.right{grid-template-columns:minmax(0,1fr)}
+.column.right>.panel:first-child{grid-column:auto}
+.dash{gap:.3rem}
+.stat{padding:.38rem .25rem}
+.form-grid{grid-template-columns:1fr 1fr}
+.archive-grid{grid-template-columns:1fr 1fr}
+#orbit{height:18rem}
+.digit-row{grid-template-columns:6ch minmax(0,1fr);gap:.35rem}
+.digit-panel{font-size:.77rem}
+.stamp{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main class="window shell">
+  <div class="title-bar">
+    <div class="title-bar-text">ARCHIWUM π.EXE — CHUDNOVSKY / BINARY SPLITTING / WERSJA 1.0</div>
+  </div>
+
+  <div class="window-body">
+    <header class="mast">
+      <div>
+        <h1>π / KOŁO BEZ KOŃCA</h1>
+        <p>Każdy etap wylicza więcej cyfr po przecinku. Procesor liczy w osobnym wątku, a przeglądarka pozostaje responsywna. Wyniki zapisują się na urządzeniu.</p>
+      </div>
+      <div class="stamp">3.1415926535...<br>LOKALNE ARCHIWUM</div>
+    </header>
+
+    <nav class="tabs" aria-label="Sekcje programu">
+      <button type="button" class="tab" data-tab="lab" aria-pressed="true">01 / LABORATORIUM</button>
+      <button type="button" class="tab" data-tab="archive" aria-pressed="false">02 / ARCHIWUM</button>
+      <button type="button" class="tab" data-tab="about" aria-pressed="false">03 / METODA</button>
+    </nav>
+
+    <section data-screen="lab">
+      <div class="layout">
+        <div class="column">
+          <fieldset class="panel">
+            <legend>Koło, średnica i rozwijany obwód</legend>
+            <div class="panel-inner">
+              <canvas id="orbit" role="img" aria-label="Animowane koło o średnicy D. Po obrocie jego obwód jest przedstawiony na linijce jako około 3,14159 średnicy."></canvas>
+              <div class="instrument-foot">
+                <span><span id="lamp" class="dot"></span><span id="wheelStatus">OCZEKIWANIE</span></span>
+                <span id="wheelRead">C / D = π</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="dash">
+            <div class="stat">
+              <small>Cyfr po przecinku</small>
+              <strong id="totalDigits">0</strong>
+            </div>
+            <div class="stat">
+              <small>Wyrazów szeregu</small>
+              <strong id="terms">0</strong>
+            </div>
+            <div class="stat">
+              <small>Ostatni etap</small>
+              <strong id="timeCost">—</strong>
+            </div>
+          </div>
+
+          <fieldset class="panel">
+            <legend>Obliczane cyfry — widok od wskazanej pozycji</legend>
+            <div class="panel-inner">
+              <div class="digit-bar">
+                <strong id="digitCaption">π = 3. · oczekiwanie na cyfry</strong>
+                <span id="digitRange">Pozycja 1</span>
+              </div>
+
+              <div id="digitGrid" class="digit-panel" tabindex="0" aria-label="Wyliczone cyfry liczby pi"></div>
+
+              <div class="help-row">
+                <span class="note">Numery z lewej oznaczają pozycję <strong>po przecinku</strong>. Bursztynowe cyfry są nowe.</span>
+                <div class="button-row">
+                  <button id="copyWindow" type="button">Kopiuj widoczne</button>
+                  <button id="copyAll" type="button">Kopiuj całość</button>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend>Historia wzrostu dokładności</legend>
+            <div class="panel-inner">
+              <canvas id="chart" role="img" aria-label="Wykres liczby obliczonych cyfr po kolejnych etapach"></canvas>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="column right">
+          <fieldset class="panel">
+            <legend>Sterowanie obliczeniami</legend>
+            <div class="panel-inner">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fromDigit">Start od cyfry po przecinku</label>
+                  <input id="fromDigit" type="number" min="1" max="250000" step="1" value="1" inputmode="numeric" title="Pozycja 1 oznacza pierwszą cyfrę po przecinku. Aby skoczyć do odległej pozycji, trzeba najpierw wyliczyć cyfry poprzedzające ją.">
+                </div>
+
+                <div class="field">
+                  <label for="windowLength">Cyfr widocznych naraz</label>
+                  <select id="windowLength">
+                    <option value="64">64</option>
+                    <option value="128" selected>128</option>
+                    <option value="256">256</option>
+                    <option value="512">512</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="limit">Limit obliczeń</label>
+                  <input id="limit" type="number" min="128" max="250000" step="1" value="100000" inputmode="numeric" title="Maksymalna liczba wyliczonych cyfr po przecinku. Chroni urządzenie przed wyczerpaniem pamięci.">
+                </div>
+
+                <div class="field">
+                  <label for="tempo">Przerwa pomiędzy etapami</label>
+                  <select id="tempo">
+                    <option value="0">Bez przerw</option>
+                    <option value="350">0,35 sekundy</option>
+                    <option value="1000" selected>1 sekunda</option>
+                    <option value="2000">2 sekundy</option>
+                    <option value="5000">5 sekund</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="rotation">Prędkość animacji koła</label>
+                  <input id="rotation" type="range" min="0" max="3" step="0.25" value="1">
+                </div>
+
+                <div class="field">
+                  <label for="rotateLabel">Obroty</label>
+                  <input id="rotateLabel" type="text" readonly value="1×" aria-label="Aktualny mnożnik prędkości koła">
+                </div>
+              </div>
+
+              <label class="option">
+                <input id="follow" type="checkbox">
+                Przesuwaj widok za ostatnią cyfrą
+              </label>
+
+              <label class="option">
+                <input id="autoResume" type="checkbox">
+                Wznów automatycznie po ponownym otwarciu
+              </label>
+
+              <div class="control-actions">
+                <button id="run" type="button" class="primary">START / WZNÓW</button>
+                <button id="step" type="button">JEDEN ETAP</button>
+                <button id="pause" type="button">PAUZA</button>
+                <button id="reset" type="button">WYCZYŚĆ WYNIKI</button>
+              </div>
+
+              <p class="note">Przeskok do cyfry np. 10 000 wymaga policzenia także wcześniejszych cyfr. Chudnovsky liczy je w tle. Po pauzie zachowujesz ostatni ukończony etap.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend>Postęp aktualnego etapu</legend>
+            <div class="panel-inner">
+              <div class="status-line">
+                <span id="phase">Bezczynny</span>
+                <strong id="percent">0%</strong>
+              </div>
+
+              <progress id="progress" value="0" max="100"></progress>
+
+              <div class="status-line">
+                <span id="targetInfo">Cel etapu: —</span>
+                <span id="workingTerms">Wyrazy: —</span>
+              </div>
+
+              <div id="message" role="status" aria-live="polite">Sprawdzanie archiwum…</div>
+            </div>
+          </fieldset>
+
+          <fieldset class="panel">
+            <legend>Zapis lokalny</legend>
+            <div class="panel-inner">
+              <div class="archive-grid">
+                <div>
+                  <small>Silnik zapisu</small>
+                  <strong id="storageEngine">—</strong>
+                </div>
+                <div>
+                  <small>Ostatnia kopia</small>
+                  <strong id="savedAt">—</strong>
+                </div>
+              </div>
+
+              <div class="button-row" style="margin-top:.6rem">
+                <button id="save" type="button">Zapisz teraz</button>
+                <button id="permanent" type="button">Chroń dane</button>
+              </div>
+
+              <p class="note">IndexedDB dla cyfr, localStorage dla ustawień. Na telefonie i komputerze historia jest osobna dla każdej przeglądarki.</p>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <section data-screen="archive" hidden>
+      <fieldset class="panel">
+        <legend>Eksport / import / kontrola integralności</legend>
+        <div class="panel-inner">
+          <p>Każdy etap zapisuje wszystkie dotąd wyliczone cyfry. Wyeksportuj je jako TXT lub zachowaj stan jako JSON, żeby przenieść obliczenia do innej przeglądarki.</p>
+
+          <div class="button-row">
+            <button id="downloadTxt" type="button">Pobierz wszystkie cyfry TXT</button>
+            <button id="downloadWindow" type="button">Pobierz zaznaczony zakres TXT</button>
+            <button id="downloadJson" type="button">Eksportuj punkt wznowienia JSON</button>
+          </div>
+
+          <div class="field" style="margin-top:.7rem">
+            <label for="importJson">Wczytaj stan JSON z tej aplikacji</label>
+            <input id="importJson" type="file" accept=".json,application/json">
+          </div>
+
+          <div class="archive-grid" style="margin-top:.65rem">
+            <div>
+              <small>Cyfr w archiwum</small>
+              <strong id="archiveDigits">0</strong>
+            </div>
+            <div>
+              <small>Łącznie etapów</small>
+              <strong id="stageCount">0</strong>
+            </div>
+            <div>
+              <small>CRC32 zapisu</small>
+              <strong id="checksum">—</strong>
+            </div>
+            <div>
+              <small>Zajęte miejsce (szac.)</small>
+              <strong id="storageEstimate">—</strong>
+            </div>
+          </div>
+
+          <p class="note">Przeglądarka może wyczyścić pamięć po usunięciu danych strony. Dlatego warto pobrać JSON. Import weryfikuje sumę CRC32, długość i pierwsze znane cyfry π.</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Dziennik etapów</legend>
+        <div id="log" role="log">Brak ukończonych etapów.</div>
+      </fieldset>
+    </section>
+
+    <section data-screen="about" hidden>
+      <fieldset class="panel">
+        <legend>Jak działa maszyna?</legend>
+        <div class="panel-inner">
+          <p><strong>Chudnovsky + binary splitting.</strong> Jeden wyraz szeregu wnosi około 14,18 poprawnych cyfr. Algorytm liczy na liczbach całkowitych <code>BigInt</code> i dodaje 20 cyfr ochronnych. Końcowe dzielenie i pierwiastek całkowity wykonują się wewnątrz Web Workera, więc nie blokują przewijania, przycisków ani animacji.</p>
+
+          <p>Wynik każdego etapu sprawdzany jest z pierwszymi znanymi cyframi π oraz z wcześniej zapisanym prefiksem. Tylko ukończony, poprawny wynik trafia do archiwum. Przerwanie ciężkiego etapu nie narusza zapisu.</p>
+
+          <p><strong>Nieprzerwany wzrost</strong> oznacza kolejne skończone etapy. Szybkość zależy od procesora. Nie da się obliczać kolejnych dowolnie odległych cyfr dziesiętnych bez kosztu obliczenia poprzednich tym algorytmem. Limit 250 000 cyfr chroni słabsze urządzenia przed nadmiernym obciążeniem.</p>
+
+          <p>Wyświetlane koło ilustruje definicję π jako stosunek obwodu koła do średnicy. Rysunek jest animacją geometryczną, a nie samym algorytmem liczenia.</p>
+
+          <div class="button-row">
+            <button id="testAlgorithm" type="button">Sprawdź algorytm na 100 cyfrach</button>
+            <button id="goLab" type="button">Wróć do laboratorium</button>
+          </div>
+        </div>
+      </fieldset>
+    </section>
+
+    <div class="status-bar">
+      <p class="status-bar-field" id="footerLeft">SILNIK: Web Worker / BigInt</p>
+      <p class="status-bar-field" id="footerRight">ZAPIS: oczekiwanie</p>
+    </div>
+
+    <footer>Archiwum π pracuje bez konta i bez przesyłania cyfr na serwer. Tylko zewnętrzny arkusz 98.css jest ładowany z CDN. Po jego zapisaniu w pamięci przeglądarki kod obliczeniowy działa bez sieci.</footer>
+  </div>
+</main>
+
+<script>
+(()=>{
+'use strict';
+
+const $=s=>document.getElementById(s);
+const CAP=250000;
+const DB_NAME='archiwum-pi-v1';
+const SETTINGS_KEY='archiwum-pi-ustawienia-v1';
+
+const KNOWN='31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679';
+
+const format=n=>new Intl.NumberFormat('pl-PL').format(n);
+
+let digits=0;
+let pi='3';
+let history=[];
+let db=null;
+let worker=null;
+let timer=null;
+let running=false;
+let single=false;
+let busy=false;
+let doneAt=0;
+let previousDigits=0;
+let stageTarget=0;
+let stageTerms=0;
+let stagePercent=0;
+let stagePhase='Bezczynny';
+let lastTime=0;
+let angle=0;
+let canvasW=0;
+let canvasH=0;
+let graphW=0;
+let graphH=0;
+let storageType='Oczekiwanie';
+let saving=false;
+
+const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const workerSource=String.raw`
+'use strict';
+
+function sqrt(n){
+  if(n<2n)return n;
+  let x=1n<<BigInt(Math.ceil(n.toString(2).length/2));
+
+  for(;;){
+    let y=(x+n/x)>>1n;
+    if(y>=x)return x;
+    x=y;
+  }
+}
+
+self.onmessage=async ev=>{
+  if(ev.data.type!=='compute')return;
+
+  const target=ev.data.target;
+  const guard=20;
+  const prec=target+guard;
+  const terms=Math.ceil(prec/14.181647462725477)+2;
+  const began=performance.now();
+
+  let count=0;
+  let report=began;
+
+  const note=(phase,pct)=>self.postMessage({
+    type:'progress',
+    phase,
+    pct,
+    done:count,
+    terms
+  });
+
+  async function split(a,b){
+    if(b-a===1){
+      let p,q,t;
+
+      if(a===0){
+        p=1n;
+        q=1n;
+        t=13591409n;
+      }else{
+        let k=BigInt(a);
+
+        p=(6n*k-5n)*(2n*k-1n)*(6n*k-1n);
+        q=k*k*k*10939058860032000n;
+        t=p*(13591409n+545140134n*k);
+
+        if(a%2)t=-t;
+      }
+
+      count++;
+
+      if(count%24===0&&performance.now()-report>55){
+        note('Suma szeregu',Math.min(82,3+79*count/terms));
+        report=performance.now();
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+
+      return [p,q,t];
+    }
+
+    const mid=Math.floor((a+b)/2);
+
+    const l=await split(a,mid);
+    const r=await split(mid,b);
+
+    return [
+      l[0]*r[0],
+      l[1]*r[1],
+      l[2]*r[1]+l[0]*r[2]
+    ];
+  }
+
+  try{
+    note('Rozdzielanie wyrazów',2);
+
+    const result=await split(0,terms);
+
+    note('Pierwiastek całkowity',86);
+
+    const scale=10n**BigInt(prec);
+    const root=sqrt(10005n*scale*scale);
+
+    note('Dzielenie i zapis cyfr',94);
+
+    const num=426880n*root*result[1]/result[2];
+    const s=num.toString().slice(0,target+1);
+
+    if(s.length!==target+1||s[0]!=='3'){
+      throw Error('Nieprawidłowy wynik obliczeń');
+    }
+
+    self.postMessage({
+      type:'done',
+      target,
+      terms,
+      text:s,
+      ms:Math.round(performance.now()-began)
+    });
+  }catch(err){
+    self.postMessage({
+      type:'error',
+      message:String(err&&err.message||err)
+    });
+  }
+};
+`;
+
+function msg(text,kind='info'){
+  $('message').textContent=text;
+  $('message').dataset.kind=kind;
+}
+
+function settings(){
+  return{
+    from:Number($('fromDigit').value)||1,
+    size:Number($('windowLength').value)||128,
+    limit:Number($('limit').value)||100000,
+    tempo:Number($('tempo').value)||0,
+    rotation:Number($('rotation').value)||0,
+    follow:$('follow').checked,
+    autoResume:$('autoResume').checked
+  };
+}
+
+function loadSettings(){
+  try{
+    const s=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null');
+    if(!s)return;
+
+    $('fromDigit').value=Math.max(1,Math.min(CAP,Number(s.from)||1));
+    $('windowLength').value=[64,128,256,512].includes(Number(s.size))?String(s.size):'128';
+    $('limit').value=Math.max(128,Math.min(CAP,Number(s.limit)||100000));
+    $('tempo').value=[0,350,1000,2000,5000].includes(Number(s.tempo))?String(s.tempo):'1000';
+
+    $('rotation').value=Number.isFinite(Number(s.rotation))
+      ?Math.max(0,Math.min(3,Number(s.rotation)))
+      :1;
+
+    $('follow').checked=!!s.follow;
+    $('autoResume').checked=!!s.autoResume;
+  }catch{}
+}
+
+function saveSettings(){
+  try{
+    localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings()));
+  }catch{}
+
+  $('rotateLabel').value=Number($('rotation').value).toLocaleString('pl-PL')+'×';
+}
+
+function crc32(text){
+  let c=0xffffffff;
+
+  for(let i=0;i<text.length;i++){
+    c^=text.charCodeAt(i);
+
+    for(let j=0;j<8;j++){
+      c=(c>>>1)^((c&1)?0xedb88320:0);
+    }
+  }
+
+  return((c^0xffffffff)>>>0).toString(16).padStart(8,'0').toUpperCase();
+}
+
+function validSnapshot(s){
+  return s
+    &&s.version===1
+    &&typeof s.pi==='string'
+    &&Number.isInteger(s.digits)
+    &&s.digits>=0
+    &&s.digits<=CAP
+    &&s.pi.length===s.digits+1
+    &&/^3[0-9]*$/.test(s.pi)
+    &&s.pi.slice(0,Math.min(KNOWN.length,s.pi.length))===KNOWN.slice(0,Math.min(KNOWN.length,s.pi.length))
+    &&s.crc32===crc32(s.pi);
+}
+
+function snapshot(){
+  return{
+    version:1,
+    pi,
+    digits,
+    history:history.slice(-300),
+    crc32:crc32(pi),
+    savedAt:new Date().toISOString()
+  };
+}
+
+function openDB(){
+  return new Promise(resolve=>{
+    if(!('indexedDB'in window)){
+      resolve(null);
+      return;
+    }
+
+    try{
+      const r=indexedDB.open(DB_NAME,1);
+
+      r.onupgradeneeded=()=>{
+        if(!r.result.objectStoreNames.contains('records')){
+          r.result.createObjectStore('records');
+        }
+      };
+
+      r.onsuccess=()=>resolve(r.result);
+      r.onerror=()=>resolve(null);
+      r.onblocked=()=>resolve(null);
+    }catch{
+      resolve(null);
+    }
+  });
+}
+
+function dbGet(){
+  return new Promise(resolve=>{
+    if(!db){
+      resolve(null);
+      return;
+    }
+
+    try{
+      const t=db.transaction('records','readonly');
+      const r=t.objectStore('records').get('latest');
+
+      r.onsuccess=()=>resolve(r.result||null);
+      r.onerror=()=>resolve(null);
+    }catch{
+      resolve(null);
+    }
+  });
+}
+
+function dbPut(s){
+  return new Promise(resolve=>{
+    if(!db){
+      resolve(false);
+      return;
+    }
+
+    try{
+      const t=db.transaction('records','readwrite');
+      t.objectStore('records').put(s,'latest');
+
+      t.oncomplete=()=>resolve(true);
+      t.onerror=()=>resolve(false);
+      t.onabort=()=>resolve(false);
+    }catch{
+      resolve(false);
+    }
+  });
+}
+
+function dbRemove(){
+  return new Promise(resolve=>{
+    if(!db){
+      resolve(false);
+      return;
+    }
+
+    try{
+      const t=db.transaction('records','readwrite');
+      t.objectStore('records').delete('latest');
+
+      t.oncomplete=()=>resolve(true);
+      t.onerror=()=>resolve(false);
+    }catch{
+      resolve(false);
+    }
+  });
+}
+
+async function store(){
+  if(saving)return false;
+
+  saving=true;
+
+  const s=snapshot();
+  let ok=await dbPut(s);
+
+  if(ok){
+    storageType='IndexedDB';
+  }else{
+    try{
+      localStorage.setItem(DB_NAME+'-fallback',JSON.stringify(s));
+      ok=true;
+      storageType='localStorage';
+    }catch{
+      storageType='Brak miejsca';
+    }
+  }
+
+  saving=false;
+  doneAt=Date.now();
+
+  $('savedAt').textContent=ok
+    ?new Date(doneAt).toLocaleTimeString('pl-PL')
+    :'Błąd';
+
+  $('storageEngine').textContent=storageType;
+  $('footerRight').textContent='ZAPIS: '+storageType;
+
+  refreshArchive();
+  return ok;
+}
+
+function bounded(el,min,max,fallback){
+  let n=Number(el.value);
+
+  if(!Number.isFinite(n))n=fallback;
+
+  n=Math.trunc(Math.min(max,Math.max(min,n)));
+  el.value=String(n);
+
+  return n;
+}
+
+function viewStart(){
+  return bounded($('fromDigit'),1,CAP,1);
+}
+
+function viewSize(){
+  return Number($('windowLength').value)||128;
+}
+
+function maxLimit(){
+  let limit=bounded($('limit'),128,CAP,100000);
+  let wanted=viewStart();
+
+  if(wanted>limit){
+    limit=wanted;
+    $('limit').value=String(limit);
+  }
+
+  return limit;
+}
+
+function renderDigits(){
+  let start=viewStart();
+  let end=Math.min(CAP,start+viewSize()-1);
+  let to=Math.min(digits,end);
+  let root=$('digitGrid');
+
+  root.replaceChildren();
+
+  $('digitRange').textContent='Pozycje '+format(start)+'–'+format(end);
+
+  $('digitCaption').textContent='π = 3.'
+    +(digits?pi.slice(1,Math.min(23,pi.length)):'')
+    +(digits>22?'…':'');
+
+  if(to<start){
+    const p=document.createElement('p');
+    p.className='empty';
+
+    p.textContent=digits
+      ?'Obliczono do pozycji '+format(digits)+'. Dalsze cyfry pojawią się po kolejnym etapie.'
+      :'Uruchom liczenie. Zapisane cyfry pojawią się w tym oknie.';
+
+    root.appendChild(p);
+    return;
+  }
+
+  for(let pos=start;pos<=to;pos+=48){
+    const line=document.createElement('div');
+    line.className='digit-row';
+
+    const index=document.createElement('span');
+    index.className='digit-index';
+    index.textContent=String(pos).padStart(6,'0');
+
+    const content=document.createElement('span');
+    content.className='digit-content';
+
+    const upper=Math.min(to,pos+47);
+
+    for(let j=pos;j<=upper;j+=8){
+      const chunk=document.createElement(j>previousDigits?'b':'span');
+
+      chunk.textContent=pi.slice(j,Math.min(j+8,upper+1));
+      content.appendChild(chunk);
+
+      if(j+8<=upper){
+        content.appendChild(document.createTextNode(' '));
+      }
+    }
+
+    line.append(index,content);
+    root.appendChild(line);
+  }
+
+  if(to<end){
+    const tail=document.createElement('p');
+    tail.className='empty';
+    tail.textContent='Oczekiwanie na '+format(end-to)+' dalszych cyfr.';
+    root.appendChild(tail);
+  }
+}
+
+function renderStats(){
+  $('totalDigits').textContent=format(digits);
+  $('terms').textContent=format(stageTerms||Math.ceil((digits+20)/14.181647462725477));
+  $('timeCost').textContent=lastTime?lastTime+' ms':'—';
+
+  $('archiveDigits').textContent=format(digits);
+  $('stageCount').textContent=format(history.length);
+  $('checksum').textContent=digits?crc32(pi):'—';
+
+  $('lamp').classList.toggle('run',running);
+  $('wheelStatus').textContent=running?'OBLICZANIE':'WSTRZYMANE';
+
+  $('wheelRead').textContent=digits>=6
+    ?'π ≈ 3,'+pi.slice(1,Math.min(pi.length,10))
+    :'C / D = π';
+
+  $('run').disabled=running;
+  $('step').disabled=busy;
+  $('pause').disabled=!running&&!busy;
+
+  $('copyAll').disabled=!digits;
+  $('copyWindow').disabled=!digits;
+  $('downloadTxt').disabled=!digits;
+  $('downloadWindow').disabled=!digits;
+  $('downloadJson').disabled=!digits;
+
+  $('targetInfo').textContent='Cel etapu: '+(stageTarget?format(stageTarget):'—');
+  $('workingTerms').textContent='Wyrazy: '+(stageTerms?format(stageTerms):'—');
+}
+
+function renderProgress(){
+  $('phase').textContent=stagePhase;
+  $('percent').textContent=Math.round(stagePercent)+'%';
+  $('progress').value=stagePercent;
+}
+
+function refreshArchive(){
+  const maxBytes=pi.length*2;
+
+  $('storageEstimate').textContent=maxBytes>=1048576
+    ?(maxBytes/1048576).toFixed(2)+' MiB'
+    :(maxBytes/1024).toFixed(1)+' KiB';
+
+  const lines=history.slice(-30).reverse().map(
+    x=>new Date(x.ts).toLocaleTimeString('pl-PL')
+      +' | '+format(x.digits)+' cyfr'
+      +' | '+(x.ms||0)+' ms'
+      +' | '+format(x.terms||0)+' wyrazów'
+  );
+
+  $('log').textContent=lines.join('\n')||'Brak ukończonych etapów.';
+}
+
+function showTab(key){
+  document.querySelectorAll('[data-screen]').forEach(
+    e=>e.hidden=e.dataset.screen!==key
+  );
+
+  document.querySelectorAll('[data-tab]').forEach(
+    e=>e.setAttribute('aria-pressed',String(e.dataset.tab===key))
+  );
+
+  if(key==='archive')refreshArchive();
+  if(key==='lab')resizeCanvas();
+}
+
+function stopWorker(){
+  if(timer){
+    clearTimeout(timer);
+    timer=null;
+  }
+
+  if(worker){
+    worker.terminate();
+    worker=null;
+  }
+
+  busy=false;
+  stagePercent=0;
+  stageTarget=0;
+  stagePhase='Wstrzymano';
+
+  renderProgress();
+  renderStats();
+}
+
+function pause(){
+  running=false;
+  single=false;
+
+  stopWorker();
+
+  msg('Wstrzymano. Ukończone '+format(digits)+' cyfr pozostało w archiwum.','ok');
+}
+
+function chooseTarget(){
+  let lim=maxLimit();
+  let need=Math.min(lim,viewStart()+viewSize()-1);
+
+  if(digits>=lim)return 0;
+
+  const add=digits===0
+    ?128
+    :Math.min(16384,Math.max(64,Math.ceil(digits*.42)));
+
+  return Math.min(lim,Math.max(digits+add,need));
+}
+
+function stage(){
+  if(busy)return;
+
+  const target=chooseTarget();
+
+  if(!target){
+    running=false;
+    single=false;
+
+    msg('Osiągnięto limit '+format(digits)+' cyfr. Możesz zwiększyć limit i wznowić.','ok');
+    renderStats();
+    return;
+  }
+
+  if(typeof Worker==='undefined'||typeof BigInt==='undefined'){
+    running=false;
+    msg('Ta przeglądarka nie obsługuje Web Worker lub BigInt.','error');
+    return;
+  }
+
+  busy=true;
+  stageTarget=target;
+  stagePercent=0;
+  stagePhase='Uruchamianie wyliczeń';
+
+  renderProgress();
+  renderStats();
+
+  let w;
+
+  try{
+    const u=URL.createObjectURL(
+      new Blob([workerSource],{type:'text/javascript'})
+    );
+
+    w=new Worker(u);
+    URL.revokeObjectURL(u);
+  }catch(err){
+    busy=false;
+    running=false;
+    msg('Nie udało się utworzyć wątku: '+err.message,'error');
+    return;
+  }
+
+  worker=w;
+
+  w.onmessage=async ev=>{
+    if(worker!==w)return;
+
+    const m=ev.data;
+
+    if(m.type==='progress'){
+      stagePercent=m.pct;
+      stagePhase=m.phase;
+      stageTerms=m.done;
+
+      renderProgress();
+
+      $('workingTerms').textContent='Wyrazy: '
+        +format(m.done)+'/'+format(m.terms);
+
+      return;
+    }
+
+    if(m.type==='error'){
+      w.terminate();
+      worker=null;
+      busy=false;
+      running=false;
+
+      stagePhase='Błąd';
+
+      renderProgress();
+      msg('Błąd liczenia: '+m.message,'error');
+      renderStats();
+
+      return;
+    }
+
+    if(m.type==='done'){
+      w.terminate();
+      worker=null;
+      busy=false;
+
+      try{
+        if(
+          m.text.length!==m.target+1
+          ||m.text.slice(0,Math.min(KNOWN.length,m.text.length))
+            !==KNOWN.slice(0,Math.min(KNOWN.length,m.text.length))
+          ||(digits>0&&m.text.slice(0,pi.length)!==pi)
+        ){
+          throw Error('Wynik nie zgadza się z wcześniejszymi cyframi lub testem kontrolnym.');
+        }
+
+        previousDigits=digits;
+        digits=m.target;
+        pi=m.text;
+        lastTime=m.ms;
+        stageTerms=m.terms;
+
+        history.push({
+          ts:Date.now(),
+          digits,
+          ms:m.ms,
+          terms:m.terms
+        });
+
+        history=history.slice(-300);
+
+        if($('follow').checked){
+          $('fromDigit').value=String(Math.max(1,digits-viewSize()+1));
+          saveSettings();
+        }
+
+        stagePercent=100;
+        stagePhase='Etap zakończony';
+
+        renderProgress();
+        renderDigits();
+        renderStats();
+        renderChart();
+
+        const saved=await store();
+
+        msg(
+          'Etap zakończony: '
+          +format(digits)+' cyfr, '
+          +format(m.terms)+' wyrazów, '
+          +m.ms+' ms. '
+          +(saved?'Zapis zabezpieczony.':'Uwaga: zapis nie powiódł się.'),
+          saved?'ok':'error'
+        );
+
+        if(worker||busy)return;
+
+        if(single){
+          running=false;
+          single=false;
+          renderStats();
+          return;
+        }
+
+        if(running){
+          const wait=Number($('tempo').value)||0;
+
+          stagePhase=wait
+            ?'Oczekiwanie na kolejny etap'
+            :'Następny etap';
+
+          renderProgress();
+
+          timer=setTimeout(()=>{
+            timer=null;
+            if(running)stage();
+          },wait);
+        }
+      }catch(err){
+        running=false;
+        single=false;
+
+        msg('Obliczenie odrzucone: '+err.message,'error');
+        renderStats();
+      }
+    }
+  };
+
+  w.onerror=e=>{
+    if(worker!==w)return;
+
+    w.terminate();
+    worker=null;
+    busy=false;
+    running=false;
+
+    stagePhase='Błąd wątku';
+
+    renderProgress();
+    renderStats();
+
+    msg('Błąd wątku obliczeniowego: '+(e.message||'nieznany'),'error');
+  };
+}
+
+function start(){
+  if(running)return;
+
+  single=false;
+  running=true;
+
+  saveSettings();
+  renderStats();
+
+  msg('Liczenie uruchomione. Każdy ukończony etap zapisze nowy prefiks π.');
+
+  stage();
+}
+
+function step(){
+  if(busy)return;
+
+  running=false;
+  single=true;
+
+  saveSettings();
+  stage();
+}
+
+function download(name,data,type){
+  const blob=data instanceof Blob
+    ?data
+    :new Blob([data],{type});
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+
+  a.href=url;
+  a.download=name;
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+async function copy(text){
+  try{
+    if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(text);
+    }else{
+      const t=document.createElement('textarea');
+
+      t.value=text;
+      t.style.position='fixed';
+      t.style.left='-100vw';
+
+      document.body.appendChild(t);
+      t.select();
+
+      const ok=document.execCommand('copy');
+      t.remove();
+
+      if(!ok)throw Error('Schowek odmówił dostępu');
+    }
+
+    msg('Skopiowano '+format(text.length)+' znaków.','ok');
+  }catch(e){
+    msg('Nie udało się skopiować: '+e.message,'error');
+  }
+}
+
+function currentSlice(){
+  const a=viewStart();
+  return pi.slice(a,Math.min(pi.length,a+viewSize()));
+}
+
+function allDigits(){
+  return '3.'+pi.slice(1);
+}
+
+async function importState(file){
+  if(!file)return;
+
+  try{
+    if(file.size>2*1024*1024){
+      throw Error('Plik stanu jest zbyt duży.');
+    }
+
+    const obj=JSON.parse(await file.text());
+
+    if(!validSnapshot(obj)){
+      throw Error('Niezgodna wersja, cyfry albo CRC32.');
+    }
+
+    if(!confirm(
+      'Wczytanie stanu zastąpi aktualnie obliczone '
+      +format(digits)+' cyfr. Kontynuować?'
+    ))return;
+
+    pause();
+
+    pi=obj.pi;
+    digits=obj.digits;
+    previousDigits=0;
+
+    history=Array.isArray(obj.history)
+      ?obj.history.filter(
+        x=>x&&Number.isInteger(x.digits)&&x.digits>=0&&x.digits<=digits
+      ).slice(-300)
+      :[];
+
+    stageTerms=Math.ceil((digits+20)/14.181647462725477)+2;
+    lastTime=0;
+    stagePercent=0;
+    stagePhase='Zaimportowano';
+
+    renderStats();
+    renderDigits();
+    renderProgress();
+    renderChart();
+
+    const saved=await store();
+
+    msg(
+      'Wczytano '+format(digits)+' cyfr. '
+      +(saved?'Zapisano na urządzeniu.':'Nie udało się zapisać.'),
+      saved?'ok':'error'
+    );
+  }catch(e){
+    msg('Import nieudany: '+e.message,'error');
+  }finally{
+    $('importJson').value='';
+  }
+}
+
+function resizeOne(c){
+  const r=c.getBoundingClientRect();
+
+  if(!r.width||!r.height)return[0,0];
+
+  const dpr=Math.min(window.devicePixelRatio||1,1.75);
+  const w=Math.round(r.width*dpr);
+  const h=Math.round(r.height*dpr);
+
+  if(c.width!==w||c.height!==h){
+    c.width=w;
+    c.height=h;
+  }
+
+  const ctx=c.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  return[r.width,r.height];
+}
+
+function resizeCanvas(){
+  [canvasW,canvasH]=resizeOne($('orbit'));
+  [graphW,graphH]=resizeOne($('chart'));
+
+  renderChart();
+}
+
+function drawWheel(){
+  if(!canvasW||!canvasH)return;
+
+  const c=$('orbit').getContext('2d');
+  const w=canvasW;
+  const h=canvasH;
+
+  c.clearRect(0,0,w,h);
+  c.fillStyle='#131923';
+  c.fillRect(0,0,w,h);
+
+  c.strokeStyle='#242d3b';
+  c.lineWidth=.75;
+
+  for(let x=0;x<w;x+=w/16){
+    c.beginPath();
+    c.moveTo(x,0);
+    c.lineTo(x,h);
+    c.stroke();
+  }
+
+  for(let y=0;y<h;y+=h/10){
+    c.beginPath();
+    c.moveTo(0,y);
+    c.lineTo(w,y);
+    c.stroke();
+  }
+
+  const small=w<480;
+  const cx=small?w*.5:w*.33;
+  const cy=h*.39;
+  const r=Math.min(small?w*.27:w*.21,h*.27);
+  const top=cy-r;
+  const railY=h*.8;
+  const pad=Math.max(15,w*.075);
+  const railW=w-2*pad;
+
+  c.lineWidth=1;
+  c.strokeStyle='#465368';
+  c.setLineDash([3,5]);
+
+  c.beginPath();
+  c.moveTo(cx,top-18);
+  c.lineTo(cx,h*.7);
+  c.moveTo(cx-r-12,cy);
+  c.lineTo(cx+r+12,cy);
+  c.stroke();
+
+  c.setLineDash([]);
+
+  c.beginPath();
+  c.arc(cx,cy,r,0,Math.PI*2);
+  c.lineWidth=Math.max(3,r*.045);
+  c.strokeStyle='#efc17f';
+  c.shadowBlur=18;
+  c.shadowColor='rgba(239,193,127,.3)';
+  c.stroke();
+  c.shadowBlur=0;
+
+  c.beginPath();
+  c.arc(cx,cy,r*.87,0,Math.PI*2);
+  c.lineWidth=1;
+  c.strokeStyle='#69788d';
+  c.stroke();
+
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12;
+
+    c.beginPath();
+    c.moveTo(cx+Math.cos(a)*r*.92,cy+Math.sin(a)*r*.92);
+    c.lineTo(cx+Math.cos(a)*r*.99,cy+Math.sin(a)*r*.99);
+
+    c.lineWidth=1;
+    c.strokeStyle=i%6===0?'#ffda9b':'#69788d';
+    c.stroke();
+  }
+
+  const a=angle-Math.PI/2;
+
+  c.strokeStyle='#fff0d1';
+  c.lineWidth=2;
+
+  c.beginPath();
+  c.moveTo(cx,cy);
+  c.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
+  c.stroke();
+
+  c.fillStyle='#efc17f';
+  c.beginPath();
+  c.arc(
+    cx+Math.cos(a)*r,
+    cy+Math.sin(a)*r,
+    Math.max(4,r*.065),
+    0,
+    Math.PI*2
+  );
+  c.fill();
+
+  c.fillStyle='#fff';
+  c.beginPath();
+  c.arc(cx,cy,3.5,0,Math.PI*2);
+  c.fill();
+
+  c.lineWidth=2;
+  c.strokeStyle='#a1b4d0';
+
+  c.beginPath();
+  c.moveTo(cx-r,cy);
+  c.lineTo(cx+r,cy);
+  c.stroke();
+
+  c.fillStyle='#dbe5f4';
+  c.font='bold '+Math.max(12,Math.min(17,w*.025))+'px Tahoma, sans-serif';
+  c.textAlign='center';
+  c.fillText('D',cx,cy+Math.max(17,r*.25));
+
+  c.fillStyle='#efc17f';
+  c.font='bold '+Math.max(17,Math.min(28,w*.047))+'px Georgia,serif';
+  c.fillText('π',cx,cy-r*.37);
+
+  c.font=Math.max(10,Math.min(14,w*.021))+'px Tahoma,sans-serif';
+  c.fillStyle='#d3d6df';
+  c.fillText('OBWÓD / ŚREDNICA',cx,Math.max(18,top-20));
+
+  c.lineWidth=2;
+  c.strokeStyle='#70829a';
+
+  c.beginPath();
+  c.moveTo(pad,railY);
+  c.lineTo(pad+railW,railY);
+  c.stroke();
+
+  const scale=railW/3.5;
+
+  for(let k=0;k<=3;k++){
+    const x=pad+k*scale;
+
+    c.beginPath();
+    c.moveTo(x,railY-7);
+    c.lineTo(x,railY+7);
+
+    c.strokeStyle='#d1d7e4';
+    c.lineWidth=1;
+    c.stroke();
+
+    c.textAlign='center';
+    c.fillStyle='#d1d7e4';
+    c.font=Math.max(10,Math.min(13,w*.025))+'px Tahoma,sans-serif';
+    c.fillText(k+' D',x,railY+24);
+  }
+
+  const finalX=pad+Math.PI*scale;
+  const glow=c.createLinearGradient(pad,railY,finalX,railY);
+
+  glow.addColorStop(0,'#bd7e42');
+  glow.addColorStop(1,'#f9d293');
+
+  c.beginPath();
+  c.moveTo(pad,railY);
+  c.lineTo(finalX,railY);
+  c.strokeStyle=glow;
+  c.lineWidth=5;
+  c.stroke();
+
+  c.beginPath();
+  c.arc(finalX,railY,4,0,Math.PI*2);
+  c.fillStyle='#f9d293';
+  c.fill();
+
+  c.textAlign='center';
+  c.font='bold '+Math.max(11,Math.min(15,w*.032))+'px Tahoma,sans-serif';
+  c.fillText('π D',Math.min(finalX,w-30),railY-14);
+
+  const wander=pad+(angle%(Math.PI*2))/(Math.PI*2)*(Math.PI*scale);
+
+  c.beginPath();
+  c.arc(wander,railY,3.2,0,Math.PI*2);
+  c.fillStyle='#f7f8ff';
+  c.fill();
+
+  const label=digits
+    ?'WYLICZONE CYFRY: '+format(digits)
+    :'OCZEKIWANIE NA OBLICZENIA';
+
+  c.fillStyle='#aebbd0';
+  c.font=Math.max(10,Math.min(13,w*.022))+'px Courier New,monospace';
+  c.textAlign='center';
+  c.fillText(label,w/2,h*.96);
+}
+
+function renderChart(){
+  if(!graphW||!graphH)return;
+
+  const c=$('chart').getContext('2d');
+  const w=graphW;
+  const h=graphH;
+
+  c.clearRect(0,0,w,h);
+  c.fillStyle='#171d27';
+  c.fillRect(0,0,w,h);
+
+  const pad=22;
+
+  for(let k=0;k<5;k++){
+    const y=12+k*(h-24)/4;
+
+    c.beginPath();
+    c.strokeStyle='#3b4654';
+    c.moveTo(pad,y);
+    c.lineTo(w-10,y);
+    c.stroke();
+  }
+
+  c.font='11px Courier New,monospace';
+  c.fillStyle='#a9b5c6';
+  c.fillText('CYFRY / ETAPY',pad,13);
+
+  const data=history.slice(-180);
+
+  if(!data.length){
+    c.fillText(
+      'Pierwszy punkt pojawi się po ukończeniu etapu.',
+      pad,
+      Math.max(38,h/2)
+    );
+    return;
+  }
+
+  const max=Math.max(1,...data.map(x=>x.digits));
+  const logMax=Math.log10(max+1);
+
+  c.beginPath();
+
+  for(let i=0;i<data.length;i++){
+    const x=pad+(w-pad-12)*(data.length===1?0.5:i/(data.length-1));
+    const y=h-12-(h-36)*Math.log10(data[i].digits+1)/logMax;
+
+    if(i===0)c.moveTo(x,y);
+    else c.lineTo(x,y);
+  }
+
+  c.strokeStyle='#f0ba72';
+  c.lineWidth=2;
+  c.stroke();
+
+  const last=data[data.length-1];
+  const x=pad+(w-pad-12)*(data.length===1?0.5:1);
+  const y=h-12-(h-36)*Math.log10(last.digits+1)/logMax;
+
+  c.fillStyle='#ffd39b';
+  c.beginPath();
+  c.arc(x,y,3.5,0,Math.PI*2);
+  c.fill();
+}
+
+function animate(now){
+  const wait=running&&!reduced?34:125;
+
+  if(now-(animate.drawAt||0)>=wait){
+    if(!document.hidden){
+      if(running&&!reduced){
+        const dt=Math.min(80,Math.max(0,now-(animate.last||now)));
+
+        angle=(angle+dt*.0011*Number($('rotation').value))%(Math.PI*2);
+      }
+
+      drawWheel();
+    }
+
+    animate.last=now;
+    animate.drawAt=now;
+  }
+
+  requestAnimationFrame(animate);
+}
+
+async function init(){
+  loadSettings();
+  saveSettings();
+
+  db=await openDB();
+
+  storageType=db?'IndexedDB':'localStorage (rezerwa)';
+
+  let state=await dbGet();
+
+  if(!validSnapshot(state)){
+    try{
+      state=JSON.parse(localStorage.getItem(DB_NAME+'-fallback')||'null');
+    }catch{
+      state=null;
+    }
+  }
+
+  if(validSnapshot(state)){
+    pi=state.pi;
+    digits=state.digits;
+
+    history=Array.isArray(state.history)
+      ?state.history.slice(-300)
+      :[];
+
+    doneAt=Date.parse(state.savedAt)||0;
+    stageTerms=Math.ceil((digits+20)/14.181647462725477)+2;
+
+    msg(
+      'Wczytano archiwum: '+format(digits)
+      +' cyfr. Możesz wznowić od kolejnego etapu.',
+      'ok'
+    );
+  }else{
+    msg('Pusta historia. Naciśnij START, aby rozpocząć obliczenia.');
+  }
+
+  $('storageEngine').textContent=storageType;
+
+  $('savedAt').textContent=doneAt
+    ?new Date(doneAt).toLocaleString('pl-PL')
+    :'—';
+
+  $('footerRight').textContent='ZAPIS: '+storageType;
+
+  renderStats();
+  renderDigits();
+  renderProgress();
+  resizeCanvas();
+
+  requestAnimationFrame(animate);
+
+  if($('autoResume').checked)start();
+}
+
+for(const b of document.querySelectorAll('[data-tab]')){
+  b.addEventListener('click',()=>showTab(b.dataset.tab));
+}
+
+$('goLab').addEventListener('click',()=>showTab('lab'));
+
+for(const id of [
+  'fromDigit',
+  'windowLength',
+  'limit',
+  'tempo',
+  'rotation',
+  'follow',
+  'autoResume'
+]){
+  $(id).addEventListener('change',()=>{
+    if(id==='fromDigit')viewStart();
+    if(id==='limit')maxLimit();
+
+    saveSettings();
+    renderDigits();
+    renderStats();
+  });
+}
+
+$('fromDigit').addEventListener('input',()=>{
+  const n=Number($('fromDigit').value);
+
+  if(Number.isInteger(n)&&n>=1&&n<=CAP){
+    renderDigits();
+  }
+});
+
+$('rotation').addEventListener('input',saveSettings);
+
+$('run').addEventListener('click',start);
+$('pause').addEventListener('click',pause);
+$('step').addEventListener('click',step);
+
+$('reset').addEventListener('click',async()=>{
+  if(!confirm(
+    'Usunąć wszystkie wyliczone cyfry i historię? Ustawienia pozostaną.'
+  ))return;
+
+  pause();
+
+  digits=0;
+  pi='3';
+  previousDigits=0;
+  history=[];
+  stageTerms=0;
+  lastTime=0;
+  doneAt=0;
+
+  await dbRemove();
+
+  try{
+    localStorage.removeItem(DB_NAME+'-fallback');
+  }catch{}
+
+  $('savedAt').textContent='—';
+
+  renderStats();
+  renderDigits();
+  renderChart();
+  refreshArchive();
+
+  msg('Archiwum wyczyszczone.','ok');
+});
+
+$('save').addEventListener('click',async()=>{
+  const ok=await store();
+  msg(ok?'Zapisano ręcznie.':'Błąd zapisu.',ok?'ok':'error');
+});
+
+$('permanent').addEventListener('click',async()=>{
+  if(!navigator.storage?.persist){
+    msg('Przeglądarka nie udostępnia ochrony pamięci trwałej.','error');
+    return;
+  }
+
+  try{
+    const ok=await navigator.storage.persist();
+
+    msg(
+      ok
+        ?'Pamięć trwała przyznana.'
+        :'Przeglądarka nie przyznała pamięci trwałej; eksportuj kopię JSON.',
+      ok?'ok':'error'
+    );
+  }catch(e){
+    msg('Błąd uprawnień pamięci: '+e.message,'error');
+  }
+});
+
+$('copyWindow').addEventListener('click',()=>copy(currentSlice()));
+$('copyAll').addEventListener('click',()=>copy(allDigits()));
+
+$('downloadTxt').addEventListener('click',()=>{
+  download(
+    'pi_'+digits+'_cyfr.txt',
+    allDigits()+'\n',
+    'text/plain;charset=utf-8'
+  );
+});
+
+$('downloadWindow').addEventListener('click',()=>{
+  download(
+    'pi_od_'+viewStart()+'.txt',
+    currentSlice()+'\n',
+    'text/plain;charset=utf-8'
+  );
+});
+
+$('downloadJson').addEventListener('click',()=>{
+  download(
+    'pi_checkpoint_'+digits+'.json',
+    JSON.stringify(snapshot()),
+    'application/json;charset=utf-8'
+  );
+});
+
+$('importJson').addEventListener('change',e=>{
+  importState(e.target.files[0]);
+});
+
+$('testAlgorithm').addEventListener('click',()=>{
+  const blob=URL.createObjectURL(
+    new Blob([workerSource],{type:'text/javascript'})
+  );
+
+  const w=new Worker(blob);
+  URL.revokeObjectURL(blob);
+
+  $('testAlgorithm').disabled=true;
+
+  msg('Testuję pierwsze 100 cyfr π niezależnie od bieżących obliczeń…');
+
+  w.onmessage=e=>{
+    if(e.data.type==='done'){
+      const s=e.data.text;
+
+      const ok=s.slice(0,KNOWN.length)===KNOWN.slice(0,s.length)
+        &&s.length===101;
+
+      msg(
+        ok
+          ?'TEST ZALICZONY — 100 cyfr zgadza się z wzorcem.'
+          :'TEST NIEUDANY — błędne cyfry.',
+        ok?'ok':'error'
+      );
+
+      w.terminate();
+      $('testAlgorithm').disabled=false;
+    }
+
+    if(e.data.type==='error'){
+      msg('Test: '+e.data.message,'error');
+      w.terminate();
+      $('testAlgorithm').disabled=false;
+    }
+  };
+
+  w.onerror=()=>{
+    msg('Test nie powiódł się.','error');
+    w.terminate();
+    $('testAlgorithm').disabled=false;
+  };
+
+  w.postMessage({
+    type:'compute',
+    target:100
+  });
+});
+
+window.addEventListener('resize',resizeCanvas);
+
+if('ResizeObserver'in window){
+  const ro=new ResizeObserver(resizeCanvas);
+  ro.observe($('orbit'));
+  ro.observe($('chart'));
+}
+
+window.addEventListener('beforeunload',saveSettings);
+
+init().catch(e=>{
+  msg('Błąd uruchamiania: '+e.message,'error');
+});
+
+})();
+</script>
+</body>
+</html>
