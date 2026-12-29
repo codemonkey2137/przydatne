@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>MP4 → GIF ≤10MB (mobile) + konsola + promile + ETA + auto-ostrzeżenia</title>
+<style>
+  :root{
+    --bg:#0b0d0f; --card:#12161b; --line:#1f2630;
+    --txt:#e8eef6; --muted:#a9b6c6; --acc:#9BAC1F;
+    --bad:#ff5c5c; --ok:#5cff9b;
+    --r:14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+    --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:14px;
+    background:
+      radial-gradient(900px 600px at 20% -10%, rgba(155,172,31,.18), transparent 60%),
+      radial-gradient(700px 500px at 110% 10%, rgba(64,98,64,.18), transparent 55%),
+      var(--bg);
+    color:var(--txt); font-family:var(--font);
+  }
+  .wrap{max-width:1100px;margin:0 auto}
+  .grid{display:grid; gap:12px; grid-template-columns: 1fr}
+  @media (min-width: 980px){ .grid{grid-template-columns: 1.05fr .95fr} }
+
+  .card{
+    background:rgba(18,22,27,.88);
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    padding:14px;
+    box-shadow:0 12px 40px rgba(0,0,0,.25);
+    backdrop-filter: blur(6px);
+  }
+  h1{
+    margin:0 0 8px 0;
+    font-size:15px; font-weight:900; letter-spacing:.2px;
+  }
+  .sub{
+    margin:0 0 12px 0;
+    color:var(--muted);
+    font-size:12px; line-height:1.35;
+  }
+  .row{display:grid; gap:10px; grid-template-columns: 1fr}
+  @media (min-width:560px){ .row{grid-template-columns: 1fr 1fr} }
+  @media (min-width:860px){ .row{grid-template-columns: 1fr 1fr 1fr} }
+
+  label{display:block; font-size:12px; color:var(--muted); margin:0 0 6px 0}
+  input[type="file"], input[type="number"], select, button{
+    width:100%;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:#0f1318;
+    color:var(--txt);
+    padding:12px 12px;
+    font-size:14px;
+    outline:none;
+  }
+  input[type="file"]{padding:10px}
+  input[type="number"]{appearance:textfield}
+  button{
+    cursor:pointer;
+    font-weight:850;
+    background:linear-gradient(180deg, rgba(155,172,31,.18), rgba(15,19,24,.8));
+    border-color: rgba(155,172,31,.35);
+  }
+  button:disabled{opacity:.55; cursor:not-allowed}
+
+  .actions{display:grid; gap:10px; grid-template-columns: 1fr 1fr}
+  .pillbar{
+    display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;
+  }
+  .pill{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:7px 10px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:rgba(15,19,24,.75);
+    color:var(--muted);
+    font-size:12px;
+    user-select:none;
+  }
+  .dot{width:9px;height:9px;border-radius:50%; background:var(--acc); box-shadow:0 0 16px rgba(155,172,31,.35)}
+  .dot.bad{background:var(--bad); box-shadow:0 0 16px rgba(255,92,92,.25)}
+  .dot.ok{background:var(--ok); box-shadow:0 0 16px rgba(92,255,155,.2)}
+
+  .progwrap{margin-top:12px}
+  progress{width:100%; height:16px}
+  .nums{margin-top:8px; display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:12px}
+  .big{
+    font-family:var(--mono);
+    color:var(--txt);
+  }
+
+  details{margin-top:10px}
+  summary{
+    cursor:pointer;
+    user-select:none;
+    color:var(--muted);
+    font-size:12px;
+  }
+  pre{
+    margin:10px 0 0 0;
+    padding:10px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:#000;
+    color:#d7e3f4;
+    font-family:var(--mono);
+    font-size:12px;
+    line-height:1.35;
+    max-height:320px;
+    overflow:auto;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  a{
+    color:var(--acc);
+    font-weight:850;
+    text-decoration:none;
+  }
+  .dl{
+    margin-top:10px;
+    padding:12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:rgba(15,19,24,.65);
+    color:var(--muted);
+    font-size:12px;
+  }
+  .warn{
+    border-color: rgba(255,92,92,.35);
+    background: rgba(255,92,92,.06);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>MP4 → GIF ≤10MB (mobile) — promile + ETA + logi + abort + ustawienia przed startem</h1>
+    <p class="sub">
+      Ta wersja NIE używa workerów (żeby nie było Twojego błędu z dostępem do gif.worker.js). Jest wolniej, ale działa na telefonie i na Twojej domenie.
+      Postęp pokazuję w promilach (0–1000). Jak stanie: zobacz logi i „Heartbeat”.
+    </p>
+  </div>
+
+  <div class="grid" style="margin-top:12px">
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Plik wideo (MP4 itd.)</label>
+          <input id="file" type="file" accept="video/*" />
+        </div>
+
+        <div>
+          <label>Cel: szerokość GIF (px)</label>
+          <input id="w" type="number" min="120" step="40" value="480" />
+        </div>
+
+        <div>
+          <label>Długość klipu (sekundy)</label>
+          <input id="sec" type="number" min="1" step="1" value="6" />
+        </div>
+
+        <div>
+          <label>FPS</label>
+          <input id="fps" type="number" min="6" step="1" value="24" />
+        </div>
+
+        <div>
+          <label>Start klipu (sekunda)</label>
+          <input id="startAt" type="number" min="0" step="1" value="0" />
+        </div>
+
+        <div>
+          <label>Kompresja (quality)</label>
+          <select id="quality">
+            <option value="15">15 (lepsza jakość)</option>
+            <option value="18" selected>18 (balans)</option>
+            <option value="22">22 (mniejszy plik)</option>
+            <option value="26">26 (jeszcze mniejszy)</option>
+            <option value="30">30 (ratunkowo)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:10px">
+        <button id="go" disabled>START</button>
+        <button id="abort" disabled style="border-color:rgba(255,92,92,.45); background:linear-gradient(180deg, rgba(255,92,92,.10), rgba(15,19,24,.8));">ABORT</button>
+      </div>
+
+      <div class="pillbar">
+        <span class="pill"><span id="hbDot" class="dot"></span><span id="hbTxt">Heartbeat: —</span></span>
+        <span class="pill"><span class="dot ok"></span><span id="stage">Etap: —</span></span>
+        <span class="pill"><span class="dot"></span><span id="eta">ETA: —</span></span>
+        <span class="pill"><span class="dot"></span><span id="sizeEst">Szacunek: —</span></span>
+      </div>
+
+      <div class="progwrap">
+        <progress id="bar" value="0" max="1000"></progress>
+        <div class="nums">
+          <div>Postęp: <span class="big"><span id="permille">0</span>/1000</span></div>
+          <div><span id="detail">—</span></div>
+        </div>
+      </div>
+
+      <div id="dl" class="dl" style="display:none"></div>
+
+      <details open>
+        <summary>Logi / konsola (kliknij żeby zwinąć)</summary>
+        <pre id="log"></pre>
+      </details>
+    </div>
+
+    <div class="card">
+      <h1>Auto-tryb ≤10MB (zjeżdżanie rozdzielczością)</h1>
+      <p class="sub">
+        Jak wynik wyjdzie >10MB: automat schodzi szerokością (i dopiero potem sekundami). FPS trzymamy jak ustawisz (domyślnie 24).
+      </p>
+
+      <div class="row">
+        <div>
+          <label>Limit (MB)</label>
+          <input id="limit" type="number" min="1" step="1" value="10" />
+        </div>
+        <div>
+          <label>Priorytet ratunkowy</label>
+          <select id="priority">
+            <option value="resThenTime" selected>Najpierw rozdzielczość, potem czas</option>
+            <option value="timeThenRes">Najpierw czas, potem rozdzielczość</option>
+          </select>
+        </div>
+        <div>
+          <label>Max prób</label>
+          <input id="tries" type="number" min="1" step="1" value="12" />
+        </div>
+      </div>
+
+      <div class="dl warn" style="margin-top:12px">
+        Jeśli render “mieli” długo na końcu: to normalne bez workerów. Ale jak heartbeat stoi > 8s i log nie rośnie, to znaczy RAM/GC/kill i trzeba zejść szerokością albo sekundami.
+      </div>
+
+      <div class="dl" style="margin-top:12px">
+        Szybkie ustawienia na telefon:
+        360px, 4–6s, 24fps. Jeśli dalej ciężko: 320px albo 3–4s.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gif.js.optimized/dist/gif.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  const logEl = $("log");
+  const barEl = $("bar");
+  const permilleEl = $("permille");
+  const detailEl = $("detail");
+  const stageEl = $("stage");
+  const etaEl = $("eta");
+  const sizeEstEl = $("sizeEst");
+  const hbDot = $("hbDot");
+  const hbTxt = $("hbTxt");
+  const dlEl = $("dl");
+
+  const fileEl = $("file");
+  const goEl = $("go");
+  const abortEl = $("abort");
+
+  const wEl = $("w");
+  const secEl = $("sec");
+  const fpsEl = $("fps");
+  const startEl = $("startAt");
+  const qualityEl = $("quality");
+
+  const limitEl = $("limit");
+  const priorityEl = $("priority");
+  const triesEl = $("tries");
+
+  let lastURL = null;
+  let abortFlag = false;
+  let currentGif = null;
+
+  const nowStamp = () => new Date().toISOString().slice(11,23);
+  const log = (msg) => {
+    logEl.textContent += `[${nowStamp()}] ${msg}\n`;
+    logEl.scrollTop = logEl.scrollHeight;
+  };
+
+  const setStage = (s) => stageEl.textContent = "Etap: " + s;
+  const setPermille = (p) => {
+    const v = Math.max(0, Math.min(1000, Math.floor(p)));
+    barEl.value = v;
+    permilleEl.textContent = String(v);
+  };
+  const setDetail = (t) => detailEl.textContent = t || "—";
+  const fmt = (n) => isFinite(n) ? n.toFixed(2) : "—";
+  const fmtMB = (b) => (b/1024/1024).toFixed(2) + "MB";
+
+  // Heartbeat: pokazuje, że UI żyje, plus wykrywa „ciszę”
+  let hb = 0;
+  let lastTick = performance.now();
+  let lastLogTime = performance.now();
+  const heartbeat = () => {
+    hb++;
+    const t = performance.now();
+    const dt = t - lastTick;
+    lastTick = t;
+
+    // miganie kropki
+    hbDot.classList.toggle("ok");
+    hbTxt.textContent = "Heartbeat: " + hb + " (Δ " + Math.round(dt) + "ms)";
+
+    // proste wykrycie „ciszy”: jeśli nic nie loguje 8s, ostrzeż
+    const silent = (t - lastLogTime) > 8000;
+    if (silent) {
+      hbDot.classList.add("bad");
+    } else {
+      hbDot.classList.remove("bad");
+    }
+
+    requestAnimationFrame(heartbeat);
+  };
+  requestAnimationFrame(heartbeat);
+
+  function markLogActivity(){ lastLogTime = performance.now(); }
+
+  fileEl.addEventListener("change", () => {
+    goEl.disabled = !(fileEl.files && fileEl.files[0]);
+    dlEl.style.display = "none";
+    dlEl.textContent = "";
+    setPermille(0);
+    setStage("—");
+    setDetail("—");
+    etaEl.textContent = "ETA: —";
+    sizeEstEl.textContent = "Szacunek: —";
+    logEl.textContent = "";
+    log("Gotowe. Kliknij START.");
+    markLogActivity();
+  });
+
+  function waitEvent(el, name) {
+    return new Promise((resolve, reject) => {
+      const on = () => { cleanup(); resolve(); };
+      const onErr = () => { cleanup(); reject(new Error("Błąd: " + name)); };
+      const cleanup = () => {
+        el.removeEventListener(name, on);
+        el.removeEventListener("error", onErr);
+      };
+      el.addEventListener(name, on, { once:true });
+      el.addEventListener("error", onErr, { once:true });
+    });
+  }
+
+  function seekTo(video, t) {
+    return new Promise((resolve, reject) => {
+      const onSeeked = () => { cleanup(); resolve(); };
+      const onErr = () => { cleanup(); reject(new Error("Błąd seek")); };
+      const cleanup = () => {
+        video.removeEventListener("seeked", onSeeked);
+        video.removeEventListener("error", onErr);
+      };
+      video.addEventListener("seeked", onSeeked, { once:true });
+      video.addEventListener("error", onErr, { once:true });
+      try {
+        video.currentTime = Math.max(0, Math.min(video.duration || 0, t));
+      } catch (e) {
+        cleanup();
+        reject(e);
+      }
+    });
+  }
+
+  function estimateSizeMB(width, height, fps, seconds, q){
+    // prymitywny estymator (GIF jest nieprzewidywalny), ale daje „czy to będzie kosmos”.
+    // im większe q (bardziej kompresuje) tym mniejszy.
+    const px = width * height;
+    const frames = fps * seconds;
+    const base = (px * frames) / 1e8; // czysto heurystyczne
+    const qFactor = 18 / Math.max(10, q);
+    return base * qFactor * 10; // też heurystyka
+  }
+
+  function calcOutputDims(videoW, videoH, targetW){
+    const scale = Math.min(1, targetW / videoW);
+    const outW = Math.max(16, Math.round(videoW * scale));
+    const outH = Math.max(16, Math.round(videoH * scale));
+    return { outW, outH };
+  }
+
+  function nextOptions(opts){
+    // fps stałe (jak user ustawił). Zjeżdżanie rozdzielczością, potem czas (albo odwrotnie).
+    const widthSteps = [960, 840, 720, 640, 560, 480, 420, 360, 320, 280, 240, 200, 160, 140, 120];
+
+    const o = { ...opts };
+    const priority = priorityEl.value;
+
+    const decWidth = () => {
+      const idx = widthSteps.indexOf(o.width);
+      if (idx >= 0 && idx < widthSteps.length - 1) { o.width = widthSteps[idx+1]; return true; }
+      // jak nietypowe, znajdź najbliższy niższy
+      const lower = widthSteps.filter(w => w < o.width);
+      if (lower.length) { o.width = lower[0]; return true; }
+      return false;
+    };
+    const decTime = () => {
+      if (o.seconds > 6) { o.seconds -= 2; return true; }
+      if (o.seconds > 3) { o.seconds -= 1; return true; }
+      if (o.seconds > 1) { o.seconds -= 1; return true; }
+      return false;
+    };
+
+    if (priority === "timeThenRes") {
+      if (decTime()) return o;
+      if (decWidth()) return o;
+      // ratunek: zwiększ quality (mniejszy plik)
+      if (o.quality < 35) { o.quality += 5; return o; }
+      return o;
+    } else {
+      if (decWidth()) return o;
+      if (decTime()) return o;
+      if (o.quality < 35) { o.quality += 5; return o; }
+      return o;
+    }
+  }
+
+  abortEl.addEventListener("click", () => {
+    abortFlag = true;
+    if (currentGif && typeof currentGif.abort === "function") {
+      try { currentGif.abort(); } catch(e) {}
+    }
+    log("ABORT: prosisz o przerwanie. Kończę najszybciej jak się da.");
+    markLogActivity();
+    setStage("przerywanie…");
+    abortEl.disabled = true;
+  });
+
+  async function renderOnce(file, opts, meta){
+    abortFlag = false;
+    currentGif = null;
+
+    const video = document.createElement("video");
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = "auto";
+
+    if (lastURL) URL.revokeObjectURL(lastURL);
+    lastURL = URL.createObjectURL(file);
+    video.src = lastURL;
+
+    setStage("wczytywanie wideo");
+    log("START renderOnce");
+    markLogActivity();
+
+    await waitEvent(video, "loadedmetadata");
+    markLogActivity();
+
+    const dur = video.duration || 0;
+    const startAt = Math.max(0, Math.min(opts.startAt, Math.max(0, dur - 0.01)));
+    const seconds = Math.max(1, Math.min(opts.seconds, Math.floor(dur - startAt) || 1));
+    const fps = Math.max(6, opts.fps|0);
+    const frames = Math.max(1, Math.floor(seconds * fps));
+
+    const { outW, outH } = calcOutputDims(video.videoWidth || 1280, video.videoHeight || 720, opts.width);
+
+    sizeEstEl.textContent = "Szacunek: ~" + fmt(estimateSizeMB(outW, outH, fps, seconds, opts.quality)) + "MB (heurystyka)";
+    markLogActivity();
+
+    setStage("przygotowanie canvas");
+    const canvas = document.createElement("canvas");
+    canvas.width = outW;
+    canvas.height = outH;
+    const ctx = canvas.getContext("2d");
+
+    // ETA: oparta o średni czas klatki + średni czas renderu
+    const t0 = performance.now();
+    let frameTimes = [];
+    let encodeStart = null;
+
+    setStage("zgrywanie klatek");
+    log(`VIDEO: ${video.videoWidth}x${video.videoHeight}, duration=${dur.toFixed(2)}s`);
+    log(`OUTPUT: ${outW}x${outH}, fps=${fps}, seconds=${seconds}, frames=${frames}, quality=${opts.quality}`);
+    markLogActivity();
+
+    const gif = new GIF({
+      workers: 0,            // bez workerów => brak cross-origin problemów
+      width: outW,
+      height: outH,
+      quality: opts.quality
+    });
+    currentGif = gif;
+
+    gif.on("progress", (p) => {
+      // 700–1000
+      const val = 700 + Math.floor(p * 300);
+      setPermille(val);
+      setStage("kodowanie gif");
+      setDetail(`ENCODE ${(p*100).toFixed(3)}%`);
+      markLogActivity();
+
+      // ETA dla kodowania (bardzo przybliżone)
+      if (encodeStart == null) encodeStart = performance.now();
+      const elapsed = (performance.now() - encodeStart) / 1000;
+      const done = Math.max(0.0001, p);
+      const total = elapsed / done;
+      const left = Math.max(0, total - elapsed);
+      etaEl.textContent = "ETA: ~" + left.toFixed(1) + "s (encode)";
+    });
+
+    // capture frames 0–700
+    for (let i = 0; i < frames; i++){
+      if (abortFlag) throw new Error("Przerwano przez ABORT.");
+
+      const tFrame0 = performance.now();
+      const t = startAt + (i / fps);
+      await seekTo(video, t);
+
+      ctx.drawImage(video, 0, 0, outW, outH);
+      gif.addFrame(ctx, { copy:true, delay: Math.round(1000 / fps) });
+
+      const tFrame1 = performance.now();
+      const dt = tFrame1 - tFrame0;
+      frameTimes.push(dt);
+      if (frameTimes.length > 30) frameTimes.shift();
+
+      const avg = frameTimes.reduce((a,b)=>a+b,0) / frameTimes.length;
+      const remaining = (frames - (i+1)) * (avg/1000);
+      etaEl.textContent = "ETA: ~" + remaining.toFixed(1) + "s (frames)";
+
+      const val = Math.floor(((i+1) / frames) * 700);
+      setPermille(val);
+      setDetail(`FRAME ${i+1}/${frames} | seek+draw ~${Math.round(dt)}ms`);
+
+      // log co 10 klatek
+      if ((i % 10) === 0){
+        log(`FRAME ${i+1}/${frames} (avg ${Math.round(avg)}ms)`);
+        markLogActivity();
+      }
+    }
+
+    setStage("render gif");
+    setDetail("Render start…");
+    log("RENDER START");
+    markLogActivity();
+
+    const blob = await new Promise((resolve, reject) => {
+      gif.on("finished", (b) => resolve(b));
+      gif.on("abort", () => reject(new Error("Render przerwany (abort).")));
+      try { gif.render(); } catch(e){ reject(e); }
+    });
+
+    setPermille(1000);
+    setStage("gotowe");
+    setDetail("DONE");
+    markLogActivity();
+
+    const totalS = (performance.now() - t0) / 1000;
+    log(`DONE in ${totalS.toFixed(2)}s, size=${fmtMB(blob.size)}`);
+
+    return { blob, outW, outH, fps, seconds, startAt, quality: opts.quality };
+  }
+
+  async function runAuto(){
+    const file = fileEl.files && fileEl.files[0];
+    if (!file) return;
+
+    dlEl.style.display = "none";
+    dlEl.textContent = "";
+
+    goEl.disabled = true;
+    abortEl.disabled = false;
+
+    setPermille(0);
+    setStage("start");
+    setDetail("—");
+    logEl.textContent = "";
+    log("AUTO MODE START");
+    markLogActivity();
+
+    const limitMB = Math.max(1, +limitEl.value || 10);
+    const limitBytes = limitMB * 1024 * 1024;
+    const maxTries = Math.max(1, +triesEl.value || 12);
+
+    let opts = {
+      width: Math.max(120, +wEl.value || 480),
+      seconds: Math.max(1, +secEl.value || 6),
+      fps: Math.max(6, +fpsEl.value || 24),
+      startAt: Math.max(0, +startEl.value || 0),
+      quality: Math.max(10, +qualityEl.value || 18)
+    };
+
+    try{
+      let last = null;
+
+      for (let attempt = 1; attempt <= maxTries; attempt++){
+        if (abortFlag) throw new Error("Przerwano przez ABORT.");
+
+        setStage("próba " + attempt);
+        log(`TRY ${attempt}: width=${opts.width}, sec=${opts.seconds}, fps=${opts.fps}, startAt=${opts.startAt}, quality=${opts.quality}`);
+        markLogActivity();
+
+        const res = await renderOnce(file, opts);
+        last = res;
+
+        if (res.blob.size <= limitBytes){
+          log(`OK: ${fmtMB(res.blob.size)} <= ${limitMB}MB`);
+          markLogActivity();
+          break;
+        }
+
+        log(`ZA DUŻY: ${fmtMB(res.blob.size)} > ${limitMB}MB -> zjeżdżam parametry`);
+        markLogActivity();
+        opts = nextOptions(opts);
+      }
+
+      if (!last) throw new Error("Nie udało się wygenerować.");
+
+      // Download link
+      const url = URL.createObjectURL(last.blob);
+      const nameBase
