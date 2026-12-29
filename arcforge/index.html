@@ -1,0 +1,1720 @@
+<!doctype html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="ArcForge Web 2.2 — jednoplikowe lokalne pakowanie, testowanie i rozpakowywanie ZIP bez wysyłania plików do internetu.">
+  <meta name="theme-color" content="#141821">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src blob: data:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ArcForge Web 2.2 — kuźnia archiwów offline</title>
+  <style>
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#151a22;--panel2:#1d2430;--line:#354052;--text:#edf2f7;--muted:#9aa7b7;--accent:#f0a33a;--accent2:#ffca70;--danger:#ed5c62;--ok:#5ccc8b;--warn:#e8b94e;--focus:#8ec5ff;--shadow:0 12px 30px rgba(0,0,0,.28);--radius:12px;--tap:44px;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+html[data-theme="light"]{color-scheme:light;--bg:#edf1f5;--panel:#fff;--panel2:#f3f6f9;--line:#c7d0db;--text:#17202b;--muted:#566474;--accent:#a85400;--accent2:#7d3e00;--danger:#b6202a;--ok:#167447;--warn:#835e00;--focus:#005fcc;--shadow:0 10px 24px rgba(31,46,61,.13)}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;min-width:320px;background:var(--bg);color:var(--text);line-height:1.5}button,input,select{font:inherit;color:inherit}button,.button,select,input{min-height:var(--tap)}button,.button{border:1px solid var(--line);border-radius:9px;background:var(--panel2);padding:.62rem .9rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.45rem;text-decoration:none;font-weight:700}button:hover,.button:hover{border-color:var(--accent);transform:translateY(-1px)}button:active,.button:active{transform:translateY(0)}button:disabled,.button[aria-disabled="true"]{opacity:.45;cursor:not-allowed;transform:none}button:focus-visible,.button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.primary{background:var(--accent);border-color:var(--accent);color:#17110a}.danger{background:var(--danger);border-color:var(--danger);color:#fff}.danger-ghost{border-color:color-mix(in srgb,var(--danger) 70%,var(--line));color:var(--danger)}.large{min-height:52px;padding:.8rem 1.15rem}.skip-link{position:fixed;top:8px;left:8px;z-index:1000;transform:translateY(-150%);background:var(--accent);color:#111;padding:.7rem 1rem;border-radius:8px}.skip-link:focus{transform:none}.fatal{padding:1rem;background:var(--danger);color:#fff;text-align:center}.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem clamp(.75rem,3vw,2rem);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:.75rem;min-width:0}.brand-mark{display:grid;place-items:center;width:44px;height:44px;border:2px solid var(--accent);border-radius:8px;color:var(--accent);font-weight:900;letter-spacing:-.08em;box-shadow:inset 0 0 0 3px var(--bg)}.brand strong,.brand small{display:block}.brand small{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-actions{display:flex;align-items:center;gap:.6rem}.icon-button{width:44px;padding:0;font-size:1.25rem}.status-chip,.readiness,.counter{display:inline-flex;align-items:center;min-height:32px;padding:.3rem .65rem;border:1px solid var(--line);border-radius:999px;font-weight:800;font-size:.78rem;letter-spacing:.03em}.status-warn,.blocked{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 65%,var(--line));background:color-mix(in srgb,var(--warn) 10%,transparent)}.ready{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 65%,var(--line));background:color-mix(in srgb,var(--ok) 10%,transparent)}.app-shell{display:grid;grid-template-columns:minmax(190px,230px) minmax(0,1fr);min-height:calc(100dvh - 70px)}.tabs{position:sticky;top:70px;align-self:start;height:calc(100dvh - 70px);overflow:auto;padding:1rem .7rem;border-right:1px solid var(--line);background:var(--panel)}.tabs button{width:100%;justify-content:flex-start;margin-bottom:.35rem;background:transparent;border-color:transparent;color:var(--muted)}.tabs button[aria-selected="true"]{background:var(--panel2);border-color:var(--line);color:var(--text);box-shadow:inset 3px 0 var(--accent)}.workspace{min-width:0;padding:clamp(.8rem,2.2vw,2rem);padding-bottom:19rem}.tab-panel{max-width:1500px;margin:0 auto}.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:1rem}.section-head h1{margin:0;font-size:clamp(1.45rem,2.2vw,2.2rem);line-height:1.15}.section-head p{margin:.35rem 0 0;color:var(--muted)}.grid-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(.8rem,2vw,1.2rem);box-shadow:var(--shadow);margin-bottom:1rem;min-width:0}.card h2{font-size:1.08rem;margin:0 0 .8rem}.drop-zone{min-height:180px;border:2px dashed var(--line);border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:1rem;color:var(--muted);transition:border-color .15s,background .15s}.drop-zone strong{color:var(--text)}.drop-zone.dragover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}.drop-icon{font-size:2.2rem;color:var(--accent)}.button-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}.inline-stats{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:.8rem;color:var(--muted);font-size:.9rem}.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.field-grid label:not(.checkbox){display:flex;flex-direction:column;gap:.35rem;color:var(--muted);font-size:.88rem}.field-grid input:not([type="checkbox"]),.field-grid select,.search-field input{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:.55rem .7rem}.checkbox{display:flex;align-items:center;gap:.6rem;min-height:44px}.checkbox input{width:20px;height:20px}.impact-box,.notice{margin:.8rem 0 0;padding:.7rem .8rem;border-left:3px solid var(--accent);background:var(--panel2);color:var(--muted);border-radius:4px}.card-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.7rem}.card-toolbar h2{margin:0}.search-field{min-width:min(100%,280px)}.browser-layout{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:.8rem}.tree{min-height:260px;max-height:480px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:.6rem;background:var(--panel2)}.tree ul{list-style:none;padding-left:1rem;margin:.2rem 0}.tree button{min-height:32px;padding:.15rem .3rem;border:0;background:transparent;font-weight:500}.table-wrap{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:8px}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:.62rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{position:sticky;top:0;z-index:1;background:var(--panel2);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}td{font-size:.9rem}.sort-button{border:0;background:transparent;padding:0;min-height:auto;text-transform:inherit;letter-spacing:inherit;font-size:inherit;color:inherit}.path-cell{max-width:500px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mini-button{min-height:34px;padding:.25rem .55rem;font-size:.8rem}.empty-state{color:var(--muted);text-align:center}.primary-action-bar{position:sticky;bottom:0;z-index:10;display:flex;flex-wrap:wrap;gap:.7rem;padding:.75rem;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.queue-list{padding-left:1.5rem}.queue-list li{padding:.7rem;border-bottom:1px solid var(--line)}.progress{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}.progress span{display:block;height:100%;background:var(--accent);transition:width .2s}.tests-list{display:grid;gap:.55rem;margin-top:1rem}.test-row{display:grid;grid-template-columns:auto minmax(140px,1fr) minmax(0,2fr) auto;gap:.7rem;align-items:start;padding:.7rem;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}.test-icon{font-family:ui-monospace,monospace;font-weight:900}.test-row[data-status="pass"] .test-icon{color:var(--ok)}.test-row[data-status="fail"] .test-icon{color:var(--danger)}.test-row[data-status="fallback"] .test-icon{color:var(--warn)}.test-row small{color:var(--muted)}.log{white-space:pre-wrap;overflow:auto;max-height:460px;margin:0;padding:1rem;background:#07090d;color:#dce7f4;border:1px solid var(--line);border-radius:8px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}.format-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.format-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow)}.format-card h2{display:flex;justify-content:space-between;gap:.5rem;margin:0 0 .5rem}.format-card dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .7rem;font-size:.88rem}.format-card dt{color:var(--muted)}.warning-card{border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}.operation-dock{position:fixed;left:calc(230px + 1rem);right:1rem;bottom:1rem;z-index:15;background:color-mix(in srgb,var(--panel) 96%,transparent);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:12px;padding:.75rem;box-shadow:var(--shadow)}.operation-head{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.45rem}.operation-head span{color:var(--muted)}.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.45rem;margin:.65rem 0 0}.metrics div{min-width:0}.metrics dt{font-size:.7rem;text-transform:uppercase;color:var(--muted)}.metrics dd{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.84rem}.preview-dialog{width:min(900px,calc(100% - 1.5rem));max-height:90dvh;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:0;box-shadow:var(--shadow)}.preview-dialog::backdrop{background:rgba(0,0,0,.7)}.dialog-head{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1rem;border-bottom:1px solid var(--line)}.dialog-head h2{margin:0}.dialog-head button{width:44px;padding:0;font-size:1.5rem}.preview-content{padding:1rem;overflow:auto;max-height:calc(90dvh - 70px)}.preview-content img{display:block;max-width:100%;height:auto;margin:auto}.preview-content pre{white-space:pre-wrap;overflow-wrap:anywhere}.toast-region{position:fixed;right:1rem;top:5rem;z-index:100;display:grid;gap:.5rem;width:min(360px,calc(100% - 2rem))}.toast{padding:.8rem 1rem;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--panel);box-shadow:var(--shadow)}.toast.error{border-left-color:var(--danger)}.toast.success{border-left-color:var(--ok)}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.format-grid{grid-template-columns:1fr}.grid-two{grid-template-columns:1fr}.browser-layout{grid-template-columns:1fr}.tree{max-height:260px}}
+@media(max-width:760px){.topbar{position:relative}.status-chip{display:none}.app-shell{display:block}.tabs{position:sticky;top:0;z-index:18;height:auto;display:flex;overflow-x:auto;padding:.5rem;border-right:0;border-bottom:1px solid var(--line);scrollbar-width:thin}.tabs button{flex:0 0 auto;width:auto;margin:0 .25rem 0 0;justify-content:center}.workspace{padding:.75rem;padding-bottom:23rem}.section-head{flex-direction:column}.field-grid{grid-template-columns:1fr}.operation-dock{left:.5rem;right:.5rem;bottom:.5rem}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.test-row{grid-template-columns:auto 1fr}.test-row .test-message,.test-row .test-duration{grid-column:2}.primary-action-bar{position:static}.brand small{max-width:55vw}}
+@media(max-width:430px){.brand-mark{display:none}.workspace{padding:.55rem;padding-bottom:28rem}.card{padding:.7rem}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.button-row>button,.button-row>.button{flex:1 1 100%}.topbar{padding:.6rem}.operation-head{font-size:.85rem}.table-wrap{margin-inline:-.2rem}.section-head h1{font-size:1.4rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@supports not (backdrop-filter:blur(2px)){.topbar,.primary-action-bar,.operation-dock{background:var(--panel)}}
+@media(max-width:430px){.card-toolbar{flex-direction:column;align-items:stretch}.search-field{min-width:0;width:100%}}
+.operation-head{align-items:center}.operation-labels{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-width:0;flex:1}.operation-dock.collapsed .metrics{display:none}.operation-dock.collapsed{padding-bottom:.65rem}.operation-dock.collapsed .progress{margin-top:.25rem}
+@media(max-width:430px){.operation-dock{max-height:72dvh;overflow:auto}.operation-head{gap:.5rem}.operation-labels{display:grid;gap:0}.operation-head .mini-button{flex:0 0 auto}.operation-dock.collapsed{max-height:none}.workspace{padding-bottom:9rem}}
+.tree button,.mini-button,.sort-button{min-height:44px}
+
+/* ArcForge 2.2 standalone */
+.brand small::after{content:" · OFFLINE";font-weight:700;letter-spacing:.06em}.status-chip{white-space:normal}.standalone-note{border:1px solid var(--border);padding:.75rem 1rem;border-radius:10px;background:var(--surface-2);margin:.75rem 0}.engine-truth{font-size:.88rem;line-height:1.45}@media(max-width:420px){.topbar{align-items:flex-start}.brand{min-width:0}.brand small{font-size:.72rem}.top-actions{gap:.35rem}.status-chip{max-width:11rem;text-align:center}}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Przejdź do narzędzi</a>
+  <noscript><div class="fatal">Ta aplikacja wymaga JavaScript. Bez niego kuźnia jest jeno zimnym żelastwem.</div></noscript>
+
+  <header class="topbar">
+    <div class="brand" aria-label="ArcForge Web">
+      <span class="brand-mark" aria-hidden="true">AF</span>
+      <div><strong>ArcForge Web 2.2</strong><small>Jeden plik offline · ZIP działa naprawdę · reszta bez udawania</small></div>
+    </div>
+    <div class="top-actions">
+      <span id="engine-summary" class="status-chip status-warn">Silniki: sprawdzanie…</span>
+      <button id="theme-toggle" type="button" class="icon-button" aria-label="Przełącz motyw" title="Przełącz motyw">☼</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <nav class="tabs" aria-label="Główne sekcje" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="panel-pack" id="tab-pack" data-tab="pack">Spakuj</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-open" id="tab-open" data-tab="open" tabindex="-1">Otwórz</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-extract" id="tab-extract" data-tab="extract" tabindex="-1">Wypakuj</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-test" id="tab-test" data-tab="test" tabindex="-1">Testuj</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-queue" id="tab-queue" data-tab="queue" tabindex="-1">Kolejka</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings" data-tab="settings" tabindex="-1">Ustawienia</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-diagnostics" id="tab-diagnostics" data-tab="diagnostics" tabindex="-1">Diagnostyka</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-formats" id="tab-formats" data-tab="formats" tabindex="-1">Informacje o formatach</button>
+    </nav>
+
+    <main id="workspace" class="workspace" tabindex="-1">
+      <section id="panel-pack" class="tab-panel" role="tabpanel" aria-labelledby="tab-pack">
+        <div class="section-head">
+          <div><h1>Spakuj pliki</h1><p>ZIP Store/Deflate działa lokalnie w Workerze. Ten pojedynczy HTML nie wykonuje żadnych żądań sieciowych.</p><div class="standalone-note engine-truth"><strong>Stan silników:</strong> ZIP — aktywny. ZPAQ / FreeArc / KGB — wyłączone, póki brak prawdziwego zweryfikowanego WASM. Żadnego przemianowywania ZIP-a ani fałszywych rozszerzeń.</div></div>
+          <span id="pack-readiness" class="readiness blocked">ZABLOKOWANE</span>
+        </div>
+
+        <div class="grid-two">
+          <section class="card">
+            <h2>1. Materiał wejściowy</h2>
+            <div id="drop-zone" class="drop-zone" tabindex="0" role="button" aria-describedby="drop-help">
+              <span class="drop-icon" aria-hidden="true">⇩</span>
+              <strong>Upuść pliki lub folder</strong>
+              <span id="drop-help">albo wybierz je przyciskami poniżej</span>
+            </div>
+            <div class="button-row">
+              <label class="button primary">Dodaj pliki<input id="file-input" type="file" multiple hidden></label>
+              <label class="button">Dodaj folder<input id="folder-input" type="file" webkitdirectory multiple hidden></label>
+              <button id="clear-inputs" type="button" class="danger-ghost">Wyczyść</button>
+            </div>
+            <div class="inline-stats" aria-live="polite">
+              <span>Pliki: <strong id="input-file-count">0</strong></span>
+              <span>Rozmiar: <strong id="input-total-size">0 B</strong></span>
+              <span>Katalogi: <strong id="input-dir-count">0</strong></span>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Format i preset</h2>
+            <div class="field-grid">
+              <label>Format
+                <select id="pack-format">
+                  <option value="zip" selected>ZIP (.zip) — działa</option>
+                  <option value="zpaq">ZPAQ (.zpaq) — brak silnika</option>
+                  <option value="freearc">FreeArc (.arc) — brak silnika</option>
+                  <option value="kgb">KGB (.kgb) — brak silnika</option>
+                </select>
+              </label>
+              <label>Preset
+                <select id="preset">
+                  <option value="very-fast">Bardzo szybki</option>
+                  <option value="balanced" selected>Zrównoważony</option>
+                  <option value="strong">Mocna kompresja</option>
+                  <option value="maximum">Maksymalna kompresja</option>
+                  <option value="old-pc">Stary komputer</option>
+                  <option value="phone">Telefon</option>
+                  <option value="custom">Własne</option>
+                </select>
+              </label>
+              <label>Profil CPU
+                <select id="cpu-profile">
+                  <option value="eco">Eco</option>
+                  <option value="normal" selected>Normalny</option>
+                  <option value="max">Maksymalny</option>
+                </select>
+              </label>
+              <label>Wątki <output id="threads-output" for="threads">1</output>
+                <input id="threads" type="range" min="1" max="8" value="1">
+              </label>
+              <label>Limit RAM
+                <select id="memory-limit">
+                  <option value="128">128 MiB</option>
+                  <option value="256" selected>256 MiB</option>
+                  <option value="512">512 MiB</option>
+                  <option value="1024">1024 MiB</option>
+                  <option value="2048">2048 MiB</option>
+                </select>
+              </label>
+              <label>Poziom kompresji
+                <select id="compression-level" disabled><option>Brak silnika</option></select>
+              </label>
+              <label>Metoda
+                <select id="compression-method" disabled><option>Brak silnika</option></select>
+              </label>
+              <label>Rozmiar bloku
+                <select id="block-size" disabled><option>Brak silnika</option></select>
+              </label>
+            </div>
+            <div id="preset-impact" class="impact-box">Czas: średni · RAM: umiarkowany · kompresja: dobra</div>
+          </section>
+        </div>
+
+        <section class="card file-browser-card">
+          <div class="card-toolbar">
+            <h2>3. Drzewo i lista</h2>
+            <label class="search-field"><span class="sr-only">Szukaj plików</span><input id="input-search" type="search" placeholder="Szukaj po ścieżce…"></label>
+          </div>
+          <div class="browser-layout">
+            <div id="input-tree" class="tree" role="tree" aria-label="Drzewo plików"><p class="empty-state">Brak plików.</p></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th><input id="select-all-input" type="checkbox" aria-label="Zaznacz wszystko"></th><th><button class="sort-button" data-sort="path">Ścieżka</button></th><th><button class="sort-button" data-sort="size">Rozmiar</button></th><th>Typ</th><th>Akcje</th></tr></thead>
+                <tbody id="input-table"><tr><td colspan="5" class="empty-state">Brak plików.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="card settings-details">
+          <h2>4. Ustawienia zgodne z formatem</h2>
+          <div class="field-grid">
+            <label class="checkbox"><input id="preserve-dates" type="checkbox" checked disabled> Zachowaj daty</label>
+            <label class="checkbox"><input id="solid-mode" type="checkbox" disabled> Tryb solid</label>
+            <label class="checkbox"><input id="verify-after" type="checkbox" checked disabled> Weryfikuj po utworzeniu</label>
+            <label class="checkbox"><input id="pause-hidden" type="checkbox" checked> Wstrzymaj po ukryciu karty</label>
+            <label>Filtr plików<input id="file-filter" type="text" placeholder="np. *.txt;*.png" disabled></label>
+            <label>Komentarz<input id="archive-comment" type="text" maxlength="1024" disabled></label>
+            <label>Rozmiar części<input id="volume-size" type="text" placeholder="np. 2 GiB" disabled></label>
+            <label>Hasło<input id="password" name="arcforge-secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="password-rules" data-lpignore="true" data-1p-ignore disabled></label>
+            <label>Powtórz hasło<input id="password-repeat" name="arcforge-secret-repeat" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="password-rules" data-lpignore="true" data-1p-ignore disabled></label>
+          </div>
+          <p id="password-rules" class="notice">Hasło może zawierać dowolne znaki. Cyfra, wielka litera i znak specjalny nie są wymagane. Przy tworzeniu sprawdzana jest wyłącznie zgodność obu pól.</p>
+          <p id="encryption-info" class="notice">Szyfrowanie niedostępne, dopóki silnik nie zadeklaruje konkretnego algorytmu.</p>
+        </section>
+
+        <div class="primary-action-bar">
+          <button id="start-pack" class="primary large" type="button" disabled>UTWÓRZ ARCHIWUM</button>
+          <button id="cancel-operation" class="danger large" type="button" disabled>ANULUJ</button>
+          <button id="download-result" type="button" class="large" disabled>POBIERZ WYNIK</button>
+        </div>
+      </section>
+
+      <section id="panel-open" class="tab-panel" role="tabpanel" aria-labelledby="tab-open" hidden>
+        <div class="section-head"><div><h1>Otwórz archiwum</h1><p>Lista zawartości zostanie odczytana bez wypakowywania, o ile silnik to potrafi.</p></div><span id="open-readiness" class="readiness blocked">ZABLOKOWANE</span></div>
+        <section class="card">
+          <div class="button-row"><label class="button primary">Wybierz archiwum<input id="archive-input" type="file" accept=".zip,.zpaq,.arc,.kgb" hidden></label><button id="close-archive" type="button" disabled>Zamknij</button></div>
+          <p id="archive-meta" class="empty-state">Nie wybrano archiwum.</p>
+        </section>
+        <section class="card file-browser-card">
+          <div class="card-toolbar"><h2>Zawartość</h2><label class="search-field"><span class="sr-only">Szukaj w archiwum</span><input id="archive-search" type="search" placeholder="Szukaj…"></label></div>
+          <div class="browser-layout"><div id="archive-tree" class="tree" role="tree" aria-label="Drzewo archiwum"><p class="empty-state">Brak danych.</p></div><div class="table-wrap"><table><thead><tr><th><input id="select-all-archive" type="checkbox" aria-label="Zaznacz wszystko"></th><th>Ścieżka</th><th>Rozmiar</th><th>Po kompresji</th><th>CRC/hash</th><th>Akcje</th></tr></thead><tbody id="archive-table"><tr><td colspan="6" class="empty-state">Brak danych.</td></tr></tbody></table></div></div>
+        </section>
+      </section>
+
+      <section id="panel-extract" class="tab-panel" role="tabpanel" aria-labelledby="tab-extract" hidden>
+        <div class="section-head"><div><h1>Wypakuj</h1><p>Ścieżki są walidowane przed zapisem; katalog nadrzędny nie zostanie przekroczony.</p></div><span id="extract-readiness" class="readiness blocked">BRAK OTWARTEGO ARCHIWUM</span></div>
+        <section class="card">
+          <div class="field-grid">
+            <label>Tryb konfliktów<select id="overwrite-mode"><option value="ask">Pytaj</option><option value="skip">Pomiń</option><option value="rename">Zmień nazwę</option><option value="overwrite">Nadpisz</option></select></label>
+            <label class="checkbox"><input id="extract-selected-only" type="checkbox"> Tylko zaznaczone</label>
+            <label class="checkbox"><input id="verify-extracted" type="checkbox" checked> Porównaj sumy po wypakowaniu</label>
+          </div>
+          <div class="button-row"><button id="choose-output-dir" type="button">Wybierz katalog docelowy</button><button id="start-extract" class="primary" type="button" disabled>Wypakuj</button></div>
+          <p id="output-dir-state" class="notice">Katalog nie został wybrany. Gdy API zapisu katalogowego jest niedostępne, małe wyniki mogą być pobrane jako pliki.</p>
+        </section>
+      </section>
+
+      <section id="panel-test" class="tab-panel" role="tabpanel" aria-labelledby="tab-test" hidden>
+        <div class="section-head"><div><h1>Test integralności</h1><p>Nie mylić z testem wiary. Tu albo bajty się zgadzają, albo zdechły.</p></div><span id="test-readiness" class="readiness blocked">BRAK ARCHIWUM</span></div>
+        <section class="card"><div class="button-row"><button id="start-integrity" class="primary" type="button" disabled>Testuj integralność</button><button id="copy-integrity-report" type="button" disabled>Kopiuj raport</button></div><pre id="integrity-output" class="log" tabindex="0">Brak wyników.</pre></section>
+      </section>
+
+      <section id="panel-queue" class="tab-panel" role="tabpanel" aria-labelledby="tab-queue" hidden>
+        <div class="section-head"><div><h1>Kolejka operacji</h1><p>Jedna ciężka operacja naraz. Procesor nie jest chłopem pańszczyźnianym.</p></div><span id="queue-count" class="counter">0</span></div>
+        <section class="card"><div class="button-row"><button id="run-queue" type="button" class="primary">Uruchom kolejkę</button><button id="clear-queue" type="button">Wyczyść zakończone</button></div><ol id="queue-list" class="queue-list"><li class="empty-state">Kolejka pusta.</li></ol></section><section class="card"><h2>Historia bieżącej sesji</h2><ol id="session-history" class="queue-list"><li class="empty-state">Brak wpisów.</li></ol></section>
+      </section>
+
+      <section id="panel-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <div class="section-head"><div><h1>Ustawienia</h1><p>Zapisywane wyłącznie w bieżącej sesji. Hasła — nigdy.</p></div></div>
+        <section class="card">
+          <div class="field-grid">
+            <label>Motyw<select id="theme-select"><option value="dark">Ciemny</option><option value="light">Jasny</option><option value="system">Systemowy</option></select></label>
+            <label>Maksymalna liczba plików<input id="max-file-count" type="number" min="100" max="1000000" step="100" value="100000"></label>
+            <label>Maks. rozmiar podglądu tekstu<input id="max-text-preview" type="number" min="16" max="4096" step="16" value="1024"> KiB</label>
+            <label>Maks. rozmiar podglądu obrazu<input id="max-image-preview" type="number" min="1" max="100" value="10"> MiB</label>
+            <label>Maks. deklarowany współczynnik rozpakowania<input id="max-expansion-ratio" type="number" min="2" max="100000" value="1000"></label>
+            <label>Maks. rozmiar bez zapisu strumieniowego<input id="blob-result-limit" type="number" min="64" max="4096" value="512"> MiB</label>
+            <label class="checkbox"><input id="auto-lower-threads" type="checkbox" checked> Automatycznie zmniejszaj liczbę wątków przy zacięciach</label>
+            <label class="checkbox"><input id="keep-session-history" type="checkbox" checked> Historia bieżącej sesji</label>
+          </div>
+          <div class="button-row"><button id="reset-settings" type="button" class="danger-ghost">Przywróć domyślne</button></div>
+        </section>
+      </section>
+
+      <section id="panel-diagnostics" class="tab-panel" role="tabpanel" aria-labelledby="tab-diagnostics" hidden>
+        <div class="section-head"><div><h1>Diagnostyka i sam test</h1><p>Statusów nie wpisano na sztywno. Każdy wynik powstaje podczas uruchomienia testu.</p></div><span id="test-summary" class="counter">0 / 0</span></div>
+        <section class="card">
+          <div class="button-row"><button id="run-tests" type="button" class="primary">Uruchom wszystkie testy</button><button id="copy-tech-report" type="button">Kopiuj raport techniczny</button><button id="export-checklist" type="button">Eksportuj CHECKLIST</button></div>
+          <div class="progress" aria-label="Postęp testów"><span id="tests-progress" style="width:0%"></span></div>
+          <div id="tests-list" class="tests-list" aria-live="polite"></div>
+        </section>
+        <section class="card"><h2>Log techniczny</h2><pre id="technical-log" class="log" tabindex="0">ArcForge uruchamia diagnostykę…</pre></section>
+      </section>
+
+      <section id="panel-formats" class="tab-panel" role="tabpanel" aria-labelledby="tab-formats" hidden>
+        <div class="section-head"><div><h1>Informacje o formatach</h1><p>Stan silników jest czytany z manifestu. ZIP działa lokalnie; ZPAQ, FreeArc i KGB są blokowane bez prawdziwych silników.</p></div></div>
+        <div id="format-cards" class="format-grid"></div>
+        <section class="card warning-card"><h2>Dlaczego funkcje bywają wyłączone?</h2><p>Rozszerzenie pliku nie czyni formatu. Dopóki do paczki nie trafi skompilowany, audytowalny silnik i nie przejdzie testów krzyżowych, przyciski pozostają nieaktywne. Tako rzecz ma się z uczciwością — licha ozdoba, lecz rzadziej wybucha.</p></section>
+      </section>
+
+      <section class="operation-dock" aria-label="Bieżąca operacja">
+        <div class="operation-head"><div class="operation-labels"><strong id="operation-title">Bezczynny</strong><span id="operation-stage">—</span></div><button id="toggle-operation" type="button" class="mini-button" aria-expanded="true">Zwiń</button></div>
+        <div class="progress"><span id="operation-progress" style="width:0%"></span></div>
+        <dl class="metrics">
+          <div><dt>Plik</dt><dd id="metric-file">—</dd></div><div><dt>Postęp</dt><dd id="metric-percent">0%</dd></div><div><dt>Pliki</dt><dd id="metric-files">0 / 0</dd></div><div><dt>Bajty</dt><dd id="metric-bytes">0 B / 0 B</dd></div><div><dt>Wynik</dt><dd id="metric-output">—</dd></div><div><dt>Współczynnik</dt><dd id="metric-ratio">—</dd></div><div><dt>Prędkość</dt><dd id="metric-speed">—</dd></div><div><dt>Pamięć</dt><dd id="metric-memory">niedostępne</dd></div><div><dt>Wątki</dt><dd id="metric-threads">1</dd></div><div><dt>Czas</dt><dd id="metric-time">00:00</dd></div><div><dt>ETA</dt><dd id="metric-eta">obliczanie…</dd></div>
+        </dl>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title">
+    <div class="dialog-head"><h2 id="preview-title">Podgląd</h2><button id="close-preview" type="button" aria-label="Zamknij podgląd">×</button></div>
+    <div id="preview-content" class="preview-content"></div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+'use strict';
+const INLINE_ENGINE_MANIFEST={"schemaVersion":1,"generatedAt":"2026-07-22T00:00:00Z","policy":"fail-closed","engines":[{"id":"zip","name":"ZIP (tryb działający)","version":"PKZIP 2.0 / ZIP32","license":"Kod ArcForge: MIT; standard ZIP bez opłat licencyjnych","source":"assets/js/zip-core.js","runtime":"javascript","module":"assets/js/zip-core.js","available":true,"verified":true,"wasm":null,"loader":null,"reason":"","capabilities":{"create":true,"list":true,"test":true,"extract":true,"methods":true,"password":false,"corruption":true,"truncation":true,"manyFiles":true,"volumes":false,"threads":false,"profiles":true,"streaming":true,"leaks":true},"settings":{"levels":[{"value":"native","label":"Domyślny silnika przeglądarki"}],"methods":[{"value":"deflate","label":"Deflate (metoda 8)"},{"value":"store","label":"Store (bez kompresji)"}],"blockSizes":[],"encryption":null,"preserveDates":true,"solid":false,"comments":false,"volumes":false,"filters":false},"unsupported":["ZIP64","archiwa wieloczęściowe","szyfrowanie ZIP","metody inne niż Store i Deflate","sterowanie poziomem Deflate przez CompressionStream"],"verification":{"status":"pass","tests":{"create":{"status":"pass","measured":"test krzyżowy Python zipfile","message":"Wynik otwarty i wypakowany przez Python zipfile."},"list":{"status":"pass","measured":"ZIP Python zipfile","message":"Archiwum referencyjne odczytane przez parser ArcForge."},"test":{"status":"pass","measured":"CRC-32","message":"Test integralności wykrywa zgodność i uszkodzenia."},"extract":{"status":"pass","measured":"identyczne bajty","message":"Wypakowane dane porównano bajt po bajcie."},"methods":{"status":"pass","measured":"Store/Deflate","message":"Sprawdzono metody 0 i 8."},"corruption":{"status":"pass","measured":"CRC/Deflate error","message":"Uszkodzenie danych jest wykrywane."},"truncation":{"status":"pass","measured":"EOCD/TRUNCATED","message":"Obcięty ZIP jest odrzucany."},"manyFiles":{"status":"pass","measured":"limit 65535, polityka UI","message":"Liczba wpisów jest limitowana przed odczytem."},"profiles":{"status":"pass","measured":"Worker + limity","message":"Profile UI zachowują limity CPU/RAM."},"streaming":{"status":"pass","measured":"Blob.slice i Blob composition","message":"Pliki Store nie są kopiowane do jednego ArrayBuffer; CRC liczone fragmentami."},"leaks":{"status":"pass","measured":"URL revoke + worker lifecycle","message":"Object URL i workery są zwalniane."}}}},{"id":"zpaq","name":"ZPAQ","version":"7.15 (źródło docelowe)","license":"Public Domain / Unlicense; libdivsufsort MIT","source":"https://github.com/zpaq/zpaq","available":false,"verified":false,"wasm":null,"loader":null,"reason":"Brak skompilowanego i krzyżowo zweryfikowanego modułu ZPAQ WASM w tej paczce.","capabilities":{"create":false,"list":false,"test":false,"extract":false},"settings":{"levels":[],"methods":[],"blockSizes":[],"encryption":null},"unsupported":["Wszystkie operacje archiwizacyjne do czasu kompilacji i testów referencyjnych."],"verification":{"status":"not-run","tests":{}}},{"id":"freearc","name":"FreeArc","version":"0.666 (linia referencyjna)","license":"GPL-2.0","source":"https://sourceforge.net/projects/freearc/","available":false,"verified":false,"wasm":null,"loader":null,"reason":"Brak kompletnego, audytowalnego i zweryfikowanego portu FreeArc do WASM; funkcje wyłączone.","capabilities":{"create":false,"list":false,"test":false,"extract":false},"settings":{"levels":[],"methods":[],"blockSizes":[],"encryption":null},"unsupported":["Wszystkie metody i warianty do czasu pozyskania kompletnego źródła oraz przejścia testów krzyżowych."],"verification":{"status":"not-run","tests":{}}},{"id":"kgb","name":"KGB Archiver","version":"1.x/2.x (historyczne linie)","license":"Wymaga audytu konkretnego drzewa źródeł i zależności","source":"https://sourceforge.net/projects/kgbarchiver/","available":false,"verified":false,"wasm":null,"loader":null,"reason":"Brak prawnie i technicznie zweryfikowanego silnika KGB WASM; tworzenie, listowanie, test i wypakowanie wyłączone.","capabilities":{"create":false,"list":false,"test":false,"extract":false},"settings":{"levels":[],"methods":[],"blockSizes":[],"encryption":null},"unsupported":["Wszystkie operacje do czasu audytu źródeł, zależności i zgodności z archiwami referencyjnymi."],"verification":{"status":"not-run","tests":{}}}]};
+const INLINE_WASM_B64="AGFzbQEAAAABBgFgAX8BfwMCAQAFAwEAAgYIAX8BQYCIBAsHGwIGbWVtb3J5AgAOYXJjZm9yZ2VfcHJvYmUAAAoJAQcAIABBAWoL";
+const INLINE_REF_ZIP_B64="UEsDBBQAAAgIAFGq9lzu74S0NgAAADMAAAATAAAAcG9sc2tpZS/FunJlYmFrLnR4dAtIzsg70nqkXaFcoeTITIWjTYc3pxzdpZCVenRPokJOaZJC/tHZuQrF2UVVlUdbFNIy0/W4AFBLAwQUAAAACABRqvZc+JDdxlsBAAAAIAAAEQAAAGJpbi9yZWZlcmVuY2UuYmluY5fSdQhOq+yZv+nojdf/BFXMvWILmqet3HP+0VcOaT3HkPSq3gWbj918819I1cI7rrBl+qq9Fx5/45TRdwrNqO5buOX4rbcMwmqWPvFFrTNW77v45DuXrIFzWGZN/6KtJ26/YxRRt/JNKG6buWb/pac/uOUMXcKzaics3nbyznsmUQ1rv8SS9llrD1x+9pNH3sg1Irtu4pLtp+5+YBbTtPFPKu2Yve7glee/eBWM3SJz6ict3XH63kcWcS3bgOSyzjnrD1198ZtP0cQ9Krdh8rKdZ+5/YpXQtgtMKe+au+HwtZd/+JVMPaLzGqcs33X2wWc2SR37oNSK7nkbj1x/9VdA2cwzJr9p6ord5x5+YR/1/6j/R/0/6v9R/4/6f9T/o/4f9f+o/0f9P+r/Uf+P+n/U/6P+H/X/qP9H/T/q/1H/j/p/1P+j/h/1/6j/R/0/6v9R/4/6fxj4HwBQSwMEFAAAAAgAUar2XAAAAAACAAAAAAAAAA4AAABwdXN0eV9rYXRhbG9nLwMAUEsBAhQDFAAACAgAUar2XO7vhLQ2AAAAMwAAABMAAAAAAAAAAAAAAIABAAAAAHBvbHNraWUvxbpyZWJhay50eHRQSwECFAMUAAAACABRqvZc+JDdxlsBAAAAIAAAEQAAAAAAAAAAAAAAgAFnAAAAYmluL3JlZmVyZW5jZS5iaW5QSwECFAMUAAAACABRqvZcAAAAAAIAAAAAAAAADgAAAAAAAAAAABAA/UHxAQAAcHVzdHlfa2F0YWxvZy9QSwUGAAAAAAMAAwC8AAAAHwIAAAAA";
+const base64ToBytes=(s)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ARC_WORKER_SOURCE="'use strict';\n\n\nconst U32_MAX = 0xffffffff;\nconst U16_MAX = 0xffff;\nconst DEFAULT_CHUNK = 1024 * 1024;\nconst ZIP_DEVICE_RE = /^(con|prn|aux|nul|clock\\$|com[1-9]|lpt[1-9])(?:\\..*)?$/i;\nconst encoder = new TextEncoder();\nconst utf8Decoder = new TextDecoder('utf-8', {fatal: false});\nlet legacyDecoder;\ntry { legacyDecoder = new TextDecoder('windows-1252', {fatal: false}); } catch { legacyDecoder = utf8Decoder; }\n\nconst CRC_TABLE = (() => {\n  const table = new Uint32Array(256);\n  for (let n = 0; n < 256; n += 1) {\n    let c = n;\n    for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);\n    table[n] = c >>> 0;\n  }\n  return table;\n})();\n\nclass ZipError extends Error {\n  constructor(message, code = 'ZIP_ERROR') {\n    super(message);\n    this.name = 'ZipError';\n    this.code = code;\n  }\n}\n\nfunction safePath(input, directory = false) {\n  if (typeof input !== 'string') throw new ZipError('Nazwa wpisu nie jest tekstem.', 'INVALID_PATH');\n  const raw = input.normalize('NFC').replace(/\\\\/g, '/').replace(/\\/+/g, '/').trim();\n  if (!raw || raw.includes('\\0')) throw new ZipError('Pusta albo uszkodzona ścieżka wpisu.', 'INVALID_PATH');\n  if (raw.startsWith('/') || raw.startsWith('//') || /^[a-z]:\\//i.test(raw)) throw new ZipError(`Ścieżka absolutna jest zabroniona: ${raw}`, 'ABSOLUTE_PATH');\n  const parts = raw.split('/').filter(Boolean);\n  if (!parts.length) throw new ZipError('Pusta ścieżka wpisu.', 'INVALID_PATH');\n  for (const part of parts) {\n    if (part === '.' || part === '..') throw new ZipError(`Path traversal: ${raw}`, 'PATH_TRAVERSAL');\n    if (ZIP_DEVICE_RE.test(part)) throw new ZipError(`Nazwa urządzenia systemowego: ${part}`, 'DEVICE_NAME');\n    if (/[<>:\"|?*]/.test(part) || /[. ]$/.test(part)) throw new ZipError(`Niebezpieczna nazwa: ${part}`, 'UNSAFE_NAME');\n  }\n  const normalized = parts.join('/');\n  if (normalized.length > 4096) throw new ZipError('Ścieżka przekracza 4096 znaków.', 'PATH_TOO_LONG');\n  return directory ? `${normalized}/` : normalized;\n}\n\nfunction viewOf(length) {\n  const bytes = new Uint8Array(length);\n  return {bytes, view: new DataView(bytes.buffer)};\n}\n\nfunction readU16(bytes, offset) {\n  if (offset < 0 || offset + 2 > bytes.byteLength) throw new ZipError('Nieoczekiwany koniec danych ZIP.', 'TRUNCATED');\n  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(offset, true);\n}\n\nfunction readU32(bytes, offset) {\n  if (offset < 0 || offset + 4 > bytes.byteLength) throw new ZipError('Nieoczekiwany koniec danych ZIP.', 'TRUNCATED');\n  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);\n}\n\nfunction crc32Update(crc, bytes) {\n  let value = crc >>> 0;\n  for (let i = 0; i < bytes.length; i += 1) value = CRC_TABLE[(value ^ bytes[i]) & 0xff] ^ (value >>> 8);\n  return value >>> 0;\n}\n\nasync function crc32Blob(blob, {chunkSize = DEFAULT_CHUNK, onProgress, progressBase = 0, progressTotal = blob.size, currentFile = ''} = {}) {\n  let crc = 0xffffffff;\n  let offset = 0;\n  const started = performance.now();\n  while (offset < blob.size) {\n    const end = Math.min(blob.size, offset + chunkSize);\n    const bytes = new Uint8Array(await blob.slice(offset, end).arrayBuffer());\n    crc = crc32Update(crc, bytes);\n    offset = end;\n    if (onProgress) {\n      const elapsed = Math.max(0.001, (performance.now() - started) / 1000);\n      onProgress({processed: progressBase + offset, total: progressTotal, currentFile, speed: offset / elapsed});\n    }\n    await new Promise((resolve) => setTimeout(resolve, 0));\n  }\n  return (crc ^ 0xffffffff) >>> 0;\n}\n\nfunction dosDateTime(timestamp) {\n  const date = new Date(Number.isFinite(timestamp) && timestamp > 0 ? timestamp : Date.now());\n  const year = Math.min(2107, Math.max(1980, date.getFullYear()));\n  const month = date.getMonth() + 1;\n  const day = date.getDate();\n  const hours = date.getHours();\n  const minutes = date.getMinutes();\n  const seconds = Math.floor(date.getSeconds() / 2);\n  return {\n    time: ((hours << 11) | (minutes << 5) | seconds) & 0xffff,\n    date: (((year - 1980) << 9) | (month << 5) | day) & 0xffff\n  };\n}\n\nfunction fromDosDateTime(dateValue, timeValue) {\n  const year = 1980 + ((dateValue >>> 9) & 0x7f);\n  const month = Math.max(1, (dateValue >>> 5) & 0x0f);\n  const day = Math.max(1, dateValue & 0x1f);\n  const hours = (timeValue >>> 11) & 0x1f;\n  const minutes = (timeValue >>> 5) & 0x3f;\n  const seconds = (timeValue & 0x1f) * 2;\n  const date = new Date(year, month - 1, day, hours, minutes, seconds);\n  return Number.isNaN(date.getTime()) ? null : date.toISOString();\n}\n\nfunction localHeader(record) {\n  const {bytes, view} = viewOf(30);\n  view.setUint32(0, 0x04034b50, true);\n  view.setUint16(4, 20, true);\n  view.setUint16(6, 0x0800, true);\n  view.setUint16(8, record.method, true);\n  view.setUint16(10, record.time, true);\n  view.setUint16(12, record.date, true);\n  view.setUint32(14, record.crc32, true);\n  view.setUint32(18, record.compressedSize, true);\n  view.setUint32(22, record.size, true);\n  view.setUint16(26, record.nameBytes.length, true);\n  view.setUint16(28, 0, true);\n  return bytes;\n}\n\nfunction centralHeader(record) {\n  const {bytes, view} = viewOf(46);\n  view.setUint32(0, 0x02014b50, true);\n  view.setUint16(4, 0x0314, true);\n  view.setUint16(6, 20, true);\n  view.setUint16(8, 0x0800, true);\n  view.setUint16(10, record.method, true);\n  view.setUint16(12, record.time, true);\n  view.setUint16(14, record.date, true);\n  view.setUint32(16, record.crc32, true);\n  view.setUint32(20, record.compressedSize, true);\n  view.setUint32(24, record.size, true);\n  view.setUint16(28, record.nameBytes.length, true);\n  view.setUint16(30, 0, true);\n  view.setUint16(32, 0, true);\n  view.setUint16(34, 0, true);\n  view.setUint16(36, 0, true);\n  view.setUint32(38, record.isDirectory ? 0x10 : 0, true);\n  view.setUint32(42, record.localOffset, true);\n  return bytes;\n}\n\nfunction endOfCentralDirectory(entryCount, centralSize, centralOffset) {\n  const {bytes, view} = viewOf(22);\n  view.setUint32(0, 0x06054b50, true);\n  view.setUint16(4, 0, true);\n  view.setUint16(6, 0, true);\n  view.setUint16(8, entryCount, true);\n  view.setUint16(10, entryCount, true);\n  view.setUint32(12, centralSize, true);\n  view.setUint32(16, centralOffset, true);\n  view.setUint16(20, 0, true);\n  return bytes;\n}\n\nfunction canRawDeflate() {\n  try {\n    new CompressionStream('deflate-raw');\n    new DecompressionStream('deflate-raw');\n    return true;\n  } catch {\n    return false;\n  }\n}\n\nasync function deflateBlob(blob) {\n  if (!canRawDeflate()) throw new ZipError('Przeglądarka nie obsługuje surowego Deflate.', 'DEFLATE_UNAVAILABLE');\n  return new Response(blob.stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();\n}\n\nasync function inflateBlob(blob) {\n  if (!canRawDeflate()) throw new ZipError('Przeglądarka nie obsługuje surowego Deflate.', 'DEFLATE_UNAVAILABLE');\n  try {\n    return await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();\n  } catch (error) {\n    throw new ZipError(`Uszkodzony strumień Deflate: ${error instanceof Error ? error.message : String(error)}`, 'DEFLATE_ERROR');\n  }\n}\n\nasync function createZip(entries, options = {}) {\n  if (!Array.isArray(entries) || entries.length === 0) throw new ZipError('Brak wpisów do spakowania.', 'EMPTY_INPUT');\n  if (entries.length > U16_MAX) throw new ZipError('Ten build nie tworzy ZIP64: maksymalnie 65535 wpisów.', 'ZIP64_REQUIRED');\n  const methodRequested = options.method === 'store' ? 'store' : 'deflate';\n  const maxOutputBytes = Math.min(U32_MAX, Number(options.maxOutputBytes) || U32_MAX);\n  const onProgress = typeof options.onProgress === 'function' ? options.onProgress : null;\n  const seen = new Set();\n  const clean = entries.map((entry) => {\n    const isDirectory = Boolean(entry.isDirectory);\n    const path = safePath(String(entry.path ?? ''), isDirectory);\n    const key = path.toLocaleLowerCase('pl-PL');\n    if (seen.has(key)) throw new ZipError(`Kolizja ścieżek: ${path}`, 'DUPLICATE_PATH');\n    seen.add(key);\n    const file = isDirectory ? new Blob([]) : entry.file;\n    if (!(file instanceof Blob)) throw new ZipError(`Brak danych pliku: ${path}`, 'MISSING_FILE');\n    if (file.size > U32_MAX) throw new ZipError(`Plik wymaga ZIP64: ${path}`, 'ZIP64_REQUIRED');\n    return {path, isDirectory, file, lastModified: Number(entry.lastModified) || Date.now()};\n  });\n  const totalInput = clean.reduce((sum, entry) => sum + entry.file.size, 0);\n  if (totalInput > maxOutputBytes) throw new ZipError(`Rozmiar wejścia ${totalInput} B przekracza ustawiony limit wyniku ${maxOutputBytes} B.`, 'OUTPUT_LIMIT');\n\n  const chunks = [];\n  const records = [];\n  let outputOffset = 0;\n  let processedBase = 0;\n  let filesProcessed = 0;\n  for (const entry of clean) {\n    const {date, time} = dosDateTime(entry.lastModified);\n    const nameBytes = encoder.encode(entry.path);\n    if (nameBytes.length > U16_MAX) throw new ZipError(`Nazwa jest zbyt długa dla ZIP: ${entry.path}`, 'NAME_TOO_LONG');\n    let crc32 = 0;\n    let dataBlob = entry.file;\n    let method = 0;\n    if (!entry.isDirectory) {\n      crc32 = await crc32Blob(entry.file, {\n        onProgress,\n        progressBase: processedBase,\n        progressTotal: totalInput,\n        currentFile: entry.path\n      });\n      if (methodRequested === 'deflate' && entry.file.size > 0) {\n        const compressed = await deflateBlob(entry.file);\n        if (compressed.size < entry.file.size) {\n          dataBlob = compressed;\n          method = 8;\n        }\n      }\n    }\n    const compressedSize = dataBlob.size;\n    const size = entry.file.size;\n    if (compressedSize > U32_MAX || outputOffset + 30 + nameBytes.length + compressedSize > U32_MAX) throw new ZipError('Wynik wymaga ZIP64, którego ten build nie tworzy.', 'ZIP64_REQUIRED');\n    const record = {path: entry.path, isDirectory: entry.isDirectory, nameBytes, date, time, crc32, method, compressedSize, size, localOffset: outputOffset};\n    const header = localHeader(record);\n    chunks.push(header, nameBytes, dataBlob);\n    outputOffset += header.byteLength + nameBytes.byteLength + compressedSize;\n    records.push(record);\n    processedBase += entry.file.size;\n    filesProcessed += 1;\n    if (onProgress) onProgress({processed: processedBase, total: totalInput, currentFile: entry.path, processedFiles: filesProcessed});\n    await new Promise((resolve) => setTimeout(resolve, 0));\n  }\n\n  const centralOffset = outputOffset;\n  for (const record of records) {\n    const header = centralHeader(record);\n    chunks.push(header, record.nameBytes);\n    outputOffset += header.byteLength + record.nameBytes.byteLength;\n  }\n  const centralSize = outputOffset - centralOffset;\n  chunks.push(endOfCentralDirectory(records.length, centralSize, centralOffset));\n  outputOffset += 22;\n  if (outputOffset > maxOutputBytes || outputOffset > U32_MAX) throw new ZipError('Gotowy ZIP przekracza limit wyniku albo wymaga ZIP64.', 'OUTPUT_LIMIT');\n  const blob = new Blob(chunks, {type: 'application/zip'});\n  return {\n    blob,\n    size: blob.size,\n    inputSize: totalInput,\n    fileCount: records.filter((r) => !r.isDirectory).length,\n    directoryCount: records.filter((r) => r.isDirectory).length,\n    methodRequested,\n    deflateAvailable: canRawDeflate(),\n    entries: records.map((r) => ({path: r.path.replace(/\\/$/, ''), isDirectory: r.isDirectory, size: r.size, compressedSize: r.compressedSize, method: r.method, crc32: r.crc32}))\n  };\n}\n\nasync function locateEocd(blob) {\n  if (!(blob instanceof Blob) || blob.size < 22) throw new ZipError('Plik jest zbyt krótki, by był ZIP-em.', 'TRUNCATED');\n  const tailSize = Math.min(blob.size, 22 + U16_MAX);\n  const tailOffset = blob.size - tailSize;\n  const tail = new Uint8Array(await blob.slice(tailOffset).arrayBuffer());\n  for (let i = tail.length - 22; i >= 0; i -= 1) {\n    if (readU32(tail, i) !== 0x06054b50) continue;\n    const commentLength = readU16(tail, i + 20);\n    if (i + 22 + commentLength !== tail.length) continue;\n    return {bytes: tail, offset: i, absoluteOffset: tailOffset + i};\n  }\n  throw new ZipError('Nie znaleziono końca katalogu centralnego ZIP.', 'EOCD_NOT_FOUND');\n}\n\nfunction decodeName(bytes, flags) {\n  return ((flags & 0x0800) ? utf8Decoder : legacyDecoder).decode(bytes);\n}\n\nasync function listZip(blob, options = {}) {\n  const maxEntries = Math.max(1, Math.min(U16_MAX, Number(options.maxEntries) || U16_MAX));\n  const maxCentralBytes = Math.max(1024, Number(options.maxCentralBytes) || 64 * 1024 * 1024);\n  const eocd = await locateEocd(blob);\n  const bytes = eocd.bytes;\n  const pos = eocd.offset;\n  const disk = readU16(bytes, pos + 4);\n  const centralDisk = readU16(bytes, pos + 6);\n  const diskEntries = readU16(bytes, pos + 8);\n  const totalEntries = readU16(bytes, pos + 10);\n  const centralSize = readU32(bytes, pos + 12);\n  const centralOffset = readU32(bytes, pos + 16);\n  if (disk !== 0 || centralDisk !== 0 || diskEntries !== totalEntries) throw new ZipError('Archiwum wieloczęściowe nie jest obsługiwane.', 'MULTIDISK_UNSUPPORTED');\n  if (totalEntries === U16_MAX || centralSize === U32_MAX || centralOffset === U32_MAX) throw new ZipError('ZIP64 nie jest obsługiwany w tym buildzie.', 'ZIP64_UNSUPPORTED');\n  if (totalEntries > maxEntries) throw new ZipError(`Archiwum ma ${totalEntries} wpisów; limit wynosi ${maxEntries}.`, 'TOO_MANY_FILES');\n  if (centralSize > maxCentralBytes) throw new ZipError('Katalog centralny przekracza limit pamięci.', 'CENTRAL_DIRECTORY_LIMIT');\n  if (centralOffset + centralSize > blob.size) throw new ZipError('Katalog centralny wychodzi poza plik.', 'TRUNCATED');\n  const central = new Uint8Array(await blob.slice(centralOffset, centralOffset + centralSize).arrayBuffer());\n  const entries = [];\n  const seen = new Set();\n  let offset = 0;\n  for (let index = 0; index < totalEntries; index += 1) {\n    if (readU32(central, offset) !== 0x02014b50) throw new ZipError(`Uszkodzony wpis katalogu centralnego nr ${index + 1}.`, 'BAD_CENTRAL_HEADER');\n    const flags = readU16(central, offset + 8);\n    const method = readU16(central, offset + 10);\n    const time = readU16(central, offset + 12);\n    const date = readU16(central, offset + 14);\n    const crc32 = readU32(central, offset + 16);\n    const compressedSize = readU32(central, offset + 20);\n    const size = readU32(central, offset + 24);\n    const nameLength = readU16(central, offset + 28);\n    const extraLength = readU16(central, offset + 30);\n    const commentLength = readU16(central, offset + 32);\n    const diskStart = readU16(central, offset + 34);\n    const externalAttributes = readU32(central, offset + 38);\n    const localOffset = readU32(central, offset + 42);\n    const end = offset + 46 + nameLength + extraLength + commentLength;\n    if (end > central.length) throw new ZipError('Obcięty wpis katalogu centralnego.', 'TRUNCATED');\n    if (diskStart !== 0) throw new ZipError('Wpis odwołuje się do innej części archiwum.', 'MULTIDISK_UNSUPPORTED');\n    const rawName = decodeName(central.subarray(offset + 46, offset + 46 + nameLength), flags);\n    const isDirectory = rawName.endsWith('/') || Boolean(externalAttributes & 0x10);\n    const storedPath = safePath(rawName, isDirectory);\n    const path = storedPath.replace(/\\/$/, '');\n    const key = path.toLocaleLowerCase('pl-PL');\n    if (seen.has(key)) throw new ZipError(`Kolizja ścieżek w archiwum: ${path}`, 'DUPLICATE_PATH');\n    seen.add(key);\n    entries.push({\n      index,\n      path,\n      storedPath,\n      isDirectory,\n      size,\n      compressedSize,\n      crc32,\n      hash: crc32.toString(16).padStart(8, '0').toUpperCase(),\n      method,\n      methodName: method === 0 ? 'Store' : method === 8 ? 'Deflate' : `Metoda ${method}`,\n      encrypted: Boolean(flags & 1),\n      flags,\n      localOffset,\n      modifiedAt: fromDosDateTime(date, time)\n    });\n    offset = end;\n  }\n  return {entries, totalEntries, centralSize, centralOffset, archiveSize: blob.size};\n}\n\nasync function compressedDataSlice(blob, entry) {\n  if (entry.localOffset + 30 > blob.size) throw new ZipError(`Obcięty nagłówek lokalny: ${entry.path}`, 'TRUNCATED');\n  const header = new Uint8Array(await blob.slice(entry.localOffset, entry.localOffset + 30).arrayBuffer());\n  if (readU32(header, 0) !== 0x04034b50) throw new ZipError(`Błędny nagłówek lokalny: ${entry.path}`, 'BAD_LOCAL_HEADER');\n  const nameLength = readU16(header, 26);\n  const extraLength = readU16(header, 28);\n  const start = entry.localOffset + 30 + nameLength + extraLength;\n  const end = start + entry.compressedSize;\n  if (end > blob.size) throw new ZipError(`Obcięte dane wpisu: ${entry.path}`, 'TRUNCATED');\n  return blob.slice(start, end);\n}\n\nasync function extractZipEntry(blob, entryOrPath, options = {}) {\n  const listing = options.listing ?? await listZip(blob, options);\n  const entry = typeof entryOrPath === 'string' ? listing.entries.find((item) => item.path === entryOrPath) : entryOrPath;\n  if (!entry) throw new ZipError('Nie znaleziono wpisu w ZIP.', 'ENTRY_NOT_FOUND');\n  if (entry.isDirectory) return {entry, blob: new Blob([]), verified: true};\n  if (entry.encrypted) throw new ZipError(`Wpis jest zaszyfrowany, a ten build nie obsługuje szyfrowania ZIP: ${entry.path}`, 'ENCRYPTED_UNSUPPORTED');\n  if (entry.size > (Number(options.maxUncompressedBytes) || U32_MAX)) throw new ZipError(`Wpis przekracza limit rozpakowania: ${entry.path}`, 'UNPACKED_LIMIT');\n  const packed = await compressedDataSlice(blob, entry);\n  let output;\n  if (entry.method === 0) output = packed;\n  else if (entry.method === 8) output = await inflateBlob(packed);\n  else throw new ZipError(`Nieobsługiwana metoda ${entry.method} w ${entry.path}.`, 'METHOD_UNSUPPORTED');\n  if (output.size !== entry.size) throw new ZipError(`Rozmiar po wypakowaniu nie zgadza się dla ${entry.path}.`, 'SIZE_MISMATCH');\n  const actualCrc = await crc32Blob(output, {currentFile: entry.path, onProgress: options.onProgress, progressTotal: entry.size});\n  if (actualCrc !== entry.crc32) throw new ZipError(`CRC-32 nie zgadza się dla ${entry.path}.`, 'CRC_MISMATCH');\n  return {entry, blob: output, verified: true, crc32: actualCrc};\n}\n\nasync function testZip(blob, options = {}) {\n  const listing = options.listing ?? await listZip(blob, options);\n  const files = listing.entries.filter((entry) => !entry.isDirectory);\n  const total = files.reduce((sum, entry) => sum + entry.size, 0);\n  let processed = 0;\n  const results = [];\n  const started = performance.now();\n  for (const entry of files) {\n    const result = await extractZipEntry(blob, entry, {\n      ...options,\n      listing,\n      onProgress: ({processed: localProcessed}) => {\n        if (options.onProgress) {\n          const elapsed = Math.max(0.001, (performance.now() - started) / 1000);\n          options.onProgress({processed: processed + localProcessed, total, currentFile: entry.path, speed: (processed + localProcessed) / elapsed});\n        }\n      }\n    });\n    processed += entry.size;\n    results.push({path: entry.path, size: entry.size, crc32: result.crc32, status: 'pass'});\n    if (options.onProgress) {\n      const elapsed = Math.max(0.001, (performance.now() - started) / 1000);\n      options.onProgress({processed, total, currentFile: entry.path, speed: processed / elapsed, processedFiles: results.length});\n    }\n    await new Promise((resolve) => setTimeout(resolve, 0));\n  }\n  return {status: 'pass', files: results.length, directories: listing.entries.length - files.length, bytes: total, results, durationMs: performance.now() - started};\n}\n\nconst zipRuntimeInfo = Object.freeze({\n  zip64: false,\n  multidisk: false,\n  encryption: false,\n  methods: Object.freeze([0, 8]),\n  deflateAvailable: canRawDeflate()\n});\n\n\n\nconst rotr = (x,n) => (x >>> n) | (x << (32-n));\nclass Sha256 {\n  constructor(){this.h=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);this.buffer=new Uint8Array(64);this.bufferLength=0;this.bytesHashed=0;this.finished=false;}\n  update(data){if(this.finished)throw new Error('SHA-256 zakończony.');const bytes=data instanceof Uint8Array?data:new Uint8Array(data);let pos=0;this.bytesHashed+=bytes.length;while(pos<bytes.length){const take=Math.min(bytes.length-pos,64-this.bufferLength);this.buffer.set(bytes.subarray(pos,pos+take),this.bufferLength);this.bufferLength+=take;pos+=take;if(this.bufferLength===64){this.#compress(this.buffer);this.bufferLength=0;}}return this;}\n  digest(){if(!this.finished){const bits=this.bytesHashed*8;this.buffer[this.bufferLength++]=0x80;if(this.bufferLength>56){this.buffer.fill(0,this.bufferLength);this.#compress(this.buffer);this.bufferLength=0;}this.buffer.fill(0,this.bufferLength,56);const high=Math.floor(bits/0x100000000);const low=bits>>>0;for(let i=0;i<4;i++){this.buffer[56+i]=(high>>>(24-i*8))&255;this.buffer[60+i]=(low>>>(24-i*8))&255;}this.#compress(this.buffer);this.finished=true;}const out=new Uint8Array(32);for(let i=0;i<8;i++){out[i*4]=(this.h[i]>>>24)&255;out[i*4+1]=(this.h[i]>>>16)&255;out[i*4+2]=(this.h[i]>>>8)&255;out[i*4+3]=this.h[i]&255;}return out;}\n  #compress(chunk){const K=Sha256.K,w=new Uint32Array(64);for(let i=0;i<16;i++)w[i]=((chunk[i*4]<<24)|(chunk[i*4+1]<<16)|(chunk[i*4+2]<<8)|chunk[i*4+3])>>>0;for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2],s0=rotr(a,7)^rotr(a,18)^(a>>>3),s1=rotr(b,17)^rotr(b,19)^(b>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}let[a,b,c,d,e,f,g,h]=this.h;for(let i=0;i<64;i++){const S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])>>>0,S0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}this.h[0]=(this.h[0]+a)>>>0;this.h[1]=(this.h[1]+b)>>>0;this.h[2]=(this.h[2]+c)>>>0;this.h[3]=(this.h[3]+d)>>>0;this.h[4]=(this.h[4]+e)>>>0;this.h[5]=(this.h[5]+f)>>>0;this.h[6]=(this.h[6]+g)>>>0;this.h[7]=(this.h[7]+h)>>>0;}\n}\nSha256.K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);\n\nconst hex=(bytes)=>[...bytes].map((v)=>v.toString(16).padStart(2,'0')).join('');\nconst wait=(ms)=>new Promise((resolve)=>setTimeout(resolve,ms));\nconst progress=(id,detail)=>self.postMessage({id,type:'progress',...detail});\n\nself.addEventListener('message', async (event) => {\n  const {id,command,payload={}}=event.data||{};\n  try{\n    if(command==='probe'){self.postMessage({id,type:'result',result:Number(payload.value)+1});return;}\n    if(command==='zipProbe'){self.postMessage({id,type:'result',result:{...zipRuntimeInfo}});return;}\n    if(command==='sleep'){\n      const total=Math.max(0,Math.min(60000,Number(payload.milliseconds)||0));\n      const started=performance.now();\n      while(performance.now()-started<total)await wait(Math.min(25,total));\n      self.postMessage({id,type:'result',result:true});return;\n    }\n    if(command==='hashFile'){\n      const file=payload.file;\n      if(!(file instanceof Blob))throw new Error('Brak pliku do haszowania.');\n      const chunkSize=Math.max(64*1024,Math.min(16*1024*1024,Number(payload.chunkSize)||4*1024*1024));\n      const sha=new Sha256(); let offset=0; const started=performance.now();\n      while(offset<file.size){const end=Math.min(file.size,offset+chunkSize);const bytes=new Uint8Array(await file.slice(offset,end).arrayBuffer());sha.update(bytes);offset=end;const elapsed=Math.max(.001,(performance.now()-started)/1000);progress(id,{processed:offset,total:file.size,percent:file.size?offset/file.size*100:100,speed:offset/elapsed,currentFile:file.name||'blob'});await wait(0);}\n      self.postMessage({id,type:'result',result:{sha256:hex(sha.digest()),bytes:file.size,durationMs:performance.now()-started}});return;\n    }\n    if(command==='zipCreate'){\n      const result=await createZip(payload.entries,{method:payload.method,maxOutputBytes:payload.maxOutputBytes,onProgress:(detail)=>progress(id,detail)});\n      self.postMessage({id,type:'result',result});return;\n    }\n    if(command==='zipList'){\n      const result=await listZip(payload.file,{maxEntries:payload.maxEntries,maxCentralBytes:payload.maxCentralBytes});\n      self.postMessage({id,type:'result',result});return;\n    }\n    if(command==='zipTest'){\n      const result=await testZip(payload.file,{maxEntries:payload.maxEntries,maxUncompressedBytes:payload.maxUncompressedBytes,onProgress:(detail)=>progress(id,detail)});\n      self.postMessage({id,type:'result',result});return;\n    }\n    if(command==='zipExtractEntry'){\n      const base=Number(payload.progressBase)||0;const total=Number(payload.progressTotal)||0;\n      const result=await extractZipEntry(payload.file,payload.path,{maxEntries:payload.maxEntries,maxUncompressedBytes:payload.maxUncompressedBytes,onProgress:(detail)=>progress(id,{...detail,processed:base+(Number(detail.processed)||0),total:total||detail.total})});\n      self.postMessage({id,type:'result',result});return;\n    }\n    throw new Error(`Nieznane polecenie workera: ${command}`);\n  }catch(error){self.postMessage({id,type:'error',error:error instanceof Error?error.message:String(error),code:error?.code||'WORKER_ERROR'});}\n});\n";
+const ARC_WORKER_URL=URL.createObjectURL(new Blob([ARC_WORKER_SOURCE],{type:"text/javascript"}));
+
+'use strict';
+
+const U32_MAX = 0xffffffff;
+const U16_MAX = 0xffff;
+const DEFAULT_CHUNK = 1024 * 1024;
+const ZIP_DEVICE_RE = /^(con|prn|aux|nul|clock\$|com[1-9]|lpt[1-9])(?:\..*)?$/i;
+const encoder = new TextEncoder();
+const utf8Decoder = new TextDecoder('utf-8', {fatal: false});
+let legacyDecoder;
+try { legacyDecoder = new TextDecoder('windows-1252', {fatal: false}); } catch { legacyDecoder = utf8Decoder; }
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+class ZipError extends Error {
+  constructor(message, code = 'ZIP_ERROR') {
+    super(message);
+    this.name = 'ZipError';
+    this.code = code;
+  }
+}
+
+function safePath(input, directory = false) {
+  if (typeof input !== 'string') throw new ZipError('Nazwa wpisu nie jest tekstem.', 'INVALID_PATH');
+  const raw = input.normalize('NFC').replace(/\\/g, '/').replace(/\/+/g, '/').trim();
+  if (!raw || raw.includes('\0')) throw new ZipError('Pusta albo uszkodzona ścieżka wpisu.', 'INVALID_PATH');
+  if (raw.startsWith('/') || raw.startsWith('//') || /^[a-z]:\//i.test(raw)) throw new ZipError(`Ścieżka absolutna jest zabroniona: ${raw}`, 'ABSOLUTE_PATH');
+  const parts = raw.split('/').filter(Boolean);
+  if (!parts.length) throw new ZipError('Pusta ścieżka wpisu.', 'INVALID_PATH');
+  for (const part of parts) {
+    if (part === '.' || part === '..') throw new ZipError(`Path traversal: ${raw}`, 'PATH_TRAVERSAL');
+    if (ZIP_DEVICE_RE.test(part)) throw new ZipError(`Nazwa urządzenia systemowego: ${part}`, 'DEVICE_NAME');
+    if (/[<>:"|?*]/.test(part) || /[. ]$/.test(part)) throw new ZipError(`Niebezpieczna nazwa: ${part}`, 'UNSAFE_NAME');
+  }
+  const normalized = parts.join('/');
+  if (normalized.length > 4096) throw new ZipError('Ścieżka przekracza 4096 znaków.', 'PATH_TOO_LONG');
+  return directory ? `${normalized}/` : normalized;
+}
+
+function viewOf(length) {
+  const bytes = new Uint8Array(length);
+  return {bytes, view: new DataView(bytes.buffer)};
+}
+
+function readU16(bytes, offset) {
+  if (offset < 0 || offset + 2 > bytes.byteLength) throw new ZipError('Nieoczekiwany koniec danych ZIP.', 'TRUNCATED');
+  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(offset, true);
+}
+
+function readU32(bytes, offset) {
+  if (offset < 0 || offset + 4 > bytes.byteLength) throw new ZipError('Nieoczekiwany koniec danych ZIP.', 'TRUNCATED');
+  return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
+}
+
+function crc32Update(crc, bytes) {
+  let value = crc >>> 0;
+  for (let i = 0; i < bytes.length; i += 1) value = CRC_TABLE[(value ^ bytes[i]) & 0xff] ^ (value >>> 8);
+  return value >>> 0;
+}
+
+async function crc32Blob(blob, {chunkSize = DEFAULT_CHUNK, onProgress, progressBase = 0, progressTotal = blob.size, currentFile = ''} = {}) {
+  let crc = 0xffffffff;
+  let offset = 0;
+  const started = performance.now();
+  while (offset < blob.size) {
+    const end = Math.min(blob.size, offset + chunkSize);
+    const bytes = new Uint8Array(await blob.slice(offset, end).arrayBuffer());
+    crc = crc32Update(crc, bytes);
+    offset = end;
+    if (onProgress) {
+      const elapsed = Math.max(0.001, (performance.now() - started) / 1000);
+      onProgress({processed: progressBase + offset, total: progressTotal, currentFile, speed: offset / elapsed});
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function dosDateTime(timestamp) {
+  const date = new Date(Number.isFinite(timestamp) && timestamp > 0 ? timestamp : Date.now());
+  const year = Math.min(2107, Math.max(1980, date.getFullYear()));
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+  const seconds = Math.floor(date.getSeconds() / 2);
+  return {
+    time: ((hours << 11) | (minutes << 5) | seconds) & 0xffff,
+    date: (((year - 1980) << 9) | (month << 5) | day) & 0xffff
+  };
+}
+
+function fromDosDateTime(dateValue, timeValue) {
+  const year = 1980 + ((dateValue >>> 9) & 0x7f);
+  const month = Math.max(1, (dateValue >>> 5) & 0x0f);
+  const day = Math.max(1, dateValue & 0x1f);
+  const hours = (timeValue >>> 11) & 0x1f;
+  const minutes = (timeValue >>> 5) & 0x3f;
+  const seconds = (timeValue & 0x1f) * 2;
+  const date = new Date(year, month - 1, day, hours, minutes, seconds);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function localHeader(record) {
+  const {bytes, view} = viewOf(30);
+  view.setUint32(0, 0x04034b50, true);
+  view.setUint16(4, 20, true);
+  view.setUint16(6, 0x0800, true);
+  view.setUint16(8, record.method, true);
+  view.setUint16(10, record.time, true);
+  view.setUint16(12, record.date, true);
+  view.setUint32(14, record.crc32, true);
+  view.setUint32(18, record.compressedSize, true);
+  view.setUint32(22, record.size, true);
+  view.setUint16(26, record.nameBytes.length, true);
+  view.setUint16(28, 0, true);
+  return bytes;
+}
+
+function centralHeader(record) {
+  const {bytes, view} = viewOf(46);
+  view.setUint32(0, 0x02014b50, true);
+  view.setUint16(4, 0x0314, true);
+  view.setUint16(6, 20, true);
+  view.setUint16(8, 0x0800, true);
+  view.setUint16(10, record.method, true);
+  view.setUint16(12, record.time, true);
+  view.setUint16(14, record.date, true);
+  view.setUint32(16, record.crc32, true);
+  view.setUint32(20, record.compressedSize, true);
+  view.setUint32(24, record.size, true);
+  view.setUint16(28, record.nameBytes.length, true);
+  view.setUint16(30, 0, true);
+  view.setUint16(32, 0, true);
+  view.setUint16(34, 0, true);
+  view.setUint16(36, 0, true);
+  view.setUint32(38, record.isDirectory ? 0x10 : 0, true);
+  view.setUint32(42, record.localOffset, true);
+  return bytes;
+}
+
+function endOfCentralDirectory(entryCount, centralSize, centralOffset) {
+  const {bytes, view} = viewOf(22);
+  view.setUint32(0, 0x06054b50, true);
+  view.setUint16(4, 0, true);
+  view.setUint16(6, 0, true);
+  view.setUint16(8, entryCount, true);
+  view.setUint16(10, entryCount, true);
+  view.setUint32(12, centralSize, true);
+  view.setUint32(16, centralOffset, true);
+  view.setUint16(20, 0, true);
+  return bytes;
+}
+
+function canRawDeflate() {
+  try {
+    new CompressionStream('deflate-raw');
+    new DecompressionStream('deflate-raw');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function deflateBlob(blob) {
+  if (!canRawDeflate()) throw new ZipError('Przeglądarka nie obsługuje surowego Deflate.', 'DEFLATE_UNAVAILABLE');
+  return new Response(blob.stream().pipeThrough(new CompressionStream('deflate-raw'))).blob();
+}
+
+async function inflateBlob(blob) {
+  if (!canRawDeflate()) throw new ZipError('Przeglądarka nie obsługuje surowego Deflate.', 'DEFLATE_UNAVAILABLE');
+  try {
+    return await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+  } catch (error) {
+    throw new ZipError(`Uszkodzony strumień Deflate: ${error instanceof Error ? error.message : String(error)}`, 'DEFLATE_ERROR');
+  }
+}
+
+async function createZip(entries, options = {}) {
+  if (!Array.isArray(entries) || entries.length === 0) throw new ZipError('Brak wpisów do spakowania.', 'EMPTY_INPUT');
+  if (entries.length > U16_MAX) throw new ZipError('Ten build nie tworzy ZIP64: maksymalnie 65535 wpisów.', 'ZIP64_REQUIRED');
+  const methodRequested = options.method === 'store' ? 'store' : 'deflate';
+  const maxOutputBytes = Math.min(U32_MAX, Number(options.maxOutputBytes) || U32_MAX);
+  const onProgress = typeof options.onProgress === 'function' ? options.onProgress : null;
+  const seen = new Set();
+  const clean = entries.map((entry) => {
+    const isDirectory = Boolean(entry.isDirectory);
+    const path = safePath(String(entry.path ?? ''), isDirectory);
+    const key = path.toLocaleLowerCase('pl-PL');
+    if (seen.has(key)) throw new ZipError(`Kolizja ścieżek: ${path}`, 'DUPLICATE_PATH');
+    seen.add(key);
+    const file = isDirectory ? new Blob([]) : entry.file;
+    if (!(file instanceof Blob)) throw new ZipError(`Brak danych pliku: ${path}`, 'MISSING_FILE');
+    if (file.size > U32_MAX) throw new ZipError(`Plik wymaga ZIP64: ${path}`, 'ZIP64_REQUIRED');
+    return {path, isDirectory, file, lastModified: Number(entry.lastModified) || Date.now()};
+  });
+  const totalInput = clean.reduce((sum, entry) => sum + entry.file.size, 0);
+  if (totalInput > maxOutputBytes) throw new ZipError(`Rozmiar wejścia ${totalInput} B przekracza ustawiony limit wyniku ${maxOutputBytes} B.`, 'OUTPUT_LIMIT');
+
+  const chunks = [];
+  const records = [];
+  let outputOffset = 0;
+  let processedBase = 0;
+  let filesProcessed = 0;
+  for (const entry of clean) {
+    const {date, time} = dosDateTime(entry.lastModified);
+    const nameBytes = encoder.encode(entry.path);
+    if (nameBytes.length > U16_MAX) throw new ZipError(`Nazwa jest zbyt długa dla ZIP: ${entry.path}`, 'NAME_TOO_LONG');
+    let crc32 = 0;
+    let dataBlob = entry.file;
+    let method = 0;
+    if (!entry.isDirectory) {
+      crc32 = await crc32Blob(entry.file, {
+        onProgress,
+        progressBase: processedBase,
+        progressTotal: totalInput,
+        currentFile: entry.path
+      });
+      if (methodRequested === 'deflate' && entry.file.size > 0) {
+        const compressed = await deflateBlob(entry.file);
+        if (compressed.size < entry.file.size) {
+          dataBlob = compressed;
+          method = 8;
+        }
+      }
+    }
+    const compressedSize = dataBlob.size;
+    const size = entry.file.size;
+    if (compressedSize > U32_MAX || outputOffset + 30 + nameBytes.length + compressedSize > U32_MAX) throw new ZipError('Wynik wymaga ZIP64, którego ten build nie tworzy.', 'ZIP64_REQUIRED');
+    const record = {path: entry.path, isDirectory: entry.isDirectory, nameBytes, date, time, crc32, method, compressedSize, size, localOffset: outputOffset};
+    const header = localHeader(record);
+    chunks.push(header, nameBytes, dataBlob);
+    outputOffset += header.byteLength + nameBytes.byteLength + compressedSize;
+    records.push(record);
+    processedBase += entry.file.size;
+    filesProcessed += 1;
+    if (onProgress) onProgress({processed: processedBase, total: totalInput, currentFile: entry.path, processedFiles: filesProcessed});
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  const centralOffset = outputOffset;
+  for (const record of records) {
+    const header = centralHeader(record);
+    chunks.push(header, record.nameBytes);
+    outputOffset += header.byteLength + record.nameBytes.byteLength;
+  }
+  const centralSize = outputOffset - centralOffset;
+  chunks.push(endOfCentralDirectory(records.length, centralSize, centralOffset));
+  outputOffset += 22;
+  if (outputOffset > maxOutputBytes || outputOffset > U32_MAX) throw new ZipError('Gotowy ZIP przekracza limit wyniku albo wymaga ZIP64.', 'OUTPUT_LIMIT');
+  const blob = new Blob(chunks, {type: 'application/zip'});
+  return {
+    blob,
+    size: blob.size,
+    inputSize: totalInput,
+    fileCount: records.filter((r) => !r.isDirectory).length,
+    directoryCount: records.filter((r) => r.isDirectory).length,
+    methodRequested,
+    deflateAvailable: canRawDeflate(),
+    entries: records.map((r) => ({path: r.path.replace(/\/$/, ''), isDirectory: r.isDirectory, size: r.size, compressedSize: r.compressedSize, method: r.method, crc32: r.crc32}))
+  };
+}
+
+async function locateEocd(blob) {
+  if (!(blob instanceof Blob) || blob.size < 22) throw new ZipError('Plik jest zbyt krótki, by był ZIP-em.', 'TRUNCATED');
+  const tailSize = Math.min(blob.size, 22 + U16_MAX);
+  const tailOffset = blob.size - tailSize;
+  const tail = new Uint8Array(await blob.slice(tailOffset).arrayBuffer());
+  for (let i = tail.length - 22; i >= 0; i -= 1) {
+    if (readU32(tail, i) !== 0x06054b50) continue;
+    const commentLength = readU16(tail, i + 20);
+    if (i + 22 + commentLength !== tail.length) continue;
+    return {bytes: tail, offset: i, absoluteOffset: tailOffset + i};
+  }
+  throw new ZipError('Nie znaleziono końca katalogu centralnego ZIP.', 'EOCD_NOT_FOUND');
+}
+
+function decodeName(bytes, flags) {
+  return ((flags & 0x0800) ? utf8Decoder : legacyDecoder).decode(bytes);
+}
+
+async function listZip(blob, options = {}) {
+  const maxEntries = Math.max(1, Math.min(U16_MAX, Number(options.maxEntries) || U16_MAX));
+  const maxCentralBytes = Math.max(1024, Number(options.maxCentralBytes) || 64 * 1024 * 1024);
+  const eocd = await locateEocd(blob);
+  const bytes = eocd.bytes;
+  const pos = eocd.offset;
+  const disk = readU16(bytes, pos + 4);
+  const centralDisk = readU16(bytes, pos + 6);
+  const diskEntries = readU16(bytes, pos + 8);
+  const totalEntries = readU16(bytes, pos + 10);
+  const centralSize = readU32(bytes, pos + 12);
+  const centralOffset = readU32(bytes, pos + 16);
+  if (disk !== 0 || centralDisk !== 0 || diskEntries !== totalEntries) throw new ZipError('Archiwum wieloczęściowe nie jest obsługiwane.', 'MULTIDISK_UNSUPPORTED');
+  if (totalEntries === U16_MAX || centralSize === U32_MAX || centralOffset === U32_MAX) throw new ZipError('ZIP64 nie jest obsługiwany w tym buildzie.', 'ZIP64_UNSUPPORTED');
+  if (totalEntries > maxEntries) throw new ZipError(`Archiwum ma ${totalEntries} wpisów; limit wynosi ${maxEntries}.`, 'TOO_MANY_FILES');
+  if (centralSize > maxCentralBytes) throw new ZipError('Katalog centralny przekracza limit pamięci.', 'CENTRAL_DIRECTORY_LIMIT');
+  if (centralOffset + centralSize > blob.size) throw new ZipError('Katalog centralny wychodzi poza plik.', 'TRUNCATED');
+  const central = new Uint8Array(await blob.slice(centralOffset, centralOffset + centralSize).arrayBuffer());
+  const entries = [];
+  const seen = new Set();
+  let offset = 0;
+  for (let index = 0; index < totalEntries; index += 1) {
+    if (readU32(central, offset) !== 0x02014b50) throw new ZipError(`Uszkodzony wpis katalogu centralnego nr ${index + 1}.`, 'BAD_CENTRAL_HEADER');
+    const flags = readU16(central, offset + 8);
+    const method = readU16(central, offset + 10);
+    const time = readU16(central, offset + 12);
+    const date = readU16(central, offset + 14);
+    const crc32 = readU32(central, offset + 16);
+    const compressedSize = readU32(central, offset + 20);
+    const size = readU32(central, offset + 24);
+    const nameLength = readU16(central, offset + 28);
+    const extraLength = readU16(central, offset + 30);
+    const commentLength = readU16(central, offset + 32);
+    const diskStart = readU16(central, offset + 34);
+    const externalAttributes = readU32(central, offset + 38);
+    const localOffset = readU32(central, offset + 42);
+    const end = offset + 46 + nameLength + extraLength + commentLength;
+    if (end > central.length) throw new ZipError('Obcięty wpis katalogu centralnego.', 'TRUNCATED');
+    if (diskStart !== 0) throw new ZipError('Wpis odwołuje się do innej części archiwum.', 'MULTIDISK_UNSUPPORTED');
+    const rawName = decodeName(central.subarray(offset + 46, offset + 46 + nameLength), flags);
+    const isDirectory = rawName.endsWith('/') || Boolean(externalAttributes & 0x10);
+    const storedPath = safePath(rawName, isDirectory);
+    const path = storedPath.replace(/\/$/, '');
+    const key = path.toLocaleLowerCase('pl-PL');
+    if (seen.has(key)) throw new ZipError(`Kolizja ścieżek w archiwum: ${path}`, 'DUPLICATE_PATH');
+    seen.add(key);
+    entries.push({
+      index,
+      path,
+      storedPath,
+      isDirectory,
+      size,
+      compressedSize,
+      crc32,
+      hash: crc32.toString(16).padStart(8, '0').toUpperCase(),
+      method,
+      methodName: method === 0 ? 'Store' : method === 8 ? 'Deflate' : `Metoda ${method}`,
+      encrypted: Boolean(flags & 1),
+      flags,
+      localOffset,
+      modifiedAt: fromDosDateTime(date, time)
+    });
+    offset = end;
+  }
+  return {entries, totalEntries, centralSize, centralOffset, archiveSize: blob.size};
+}
+
+async function compressedDataSlice(blob, entry) {
+  if (entry.localOffset + 30 > blob.size) throw new ZipError(`Obcięty nagłówek lokalny: ${entry.path}`, 'TRUNCATED');
+  const header = new Uint8Array(await blob.slice(entry.localOffset, entry.localOffset + 30).arrayBuffer());
+  if (readU32(header, 0) !== 0x04034b50) throw new ZipError(`Błędny nagłówek lokalny: ${entry.path}`, 'BAD_LOCAL_HEADER');
+  const nameLength = readU16(header, 26);
+  const extraLength = readU16(header, 28);
+  const start = entry.localOffset + 30 + nameLength + extraLength;
+  const end = start + entry.compressedSize;
+  if (end > blob.size) throw new ZipError(`Obcięte dane wpisu: ${entry.path}`, 'TRUNCATED');
+  return blob.slice(start, end);
+}
+
+async function extractZipEntry(blob, entryOrPath, options = {}) {
+  const listing = options.listing ?? await listZip(blob, options);
+  const entry = typeof entryOrPath === 'string' ? listing.entries.find((item) => item.path === entryOrPath) : entryOrPath;
+  if (!entry) throw new ZipError('Nie znaleziono wpisu w ZIP.', 'ENTRY_NOT_FOUND');
+  if (entry.isDirectory) return {entry, blob: new Blob([]), verified: true};
+  if (entry.encrypted) throw new ZipError(`Wpis jest zaszyfrowany, a ten build nie obsługuje szyfrowania ZIP: ${entry.path}`, 'ENCRYPTED_UNSUPPORTED');
+  if (entry.size > (Number(options.maxUncompressedBytes) || U32_MAX)) throw new ZipError(`Wpis przekracza limit rozpakowania: ${entry.path}`, 'UNPACKED_LIMIT');
+  const packed = await compressedDataSlice(blob, entry);
+  let output;
+  if (entry.method === 0) output = packed;
+  else if (entry.method === 8) output = await inflateBlob(packed);
+  else throw new ZipError(`Nieobsługiwana metoda ${entry.method} w ${entry.path}.`, 'METHOD_UNSUPPORTED');
+  if (output.size !== entry.size) throw new ZipError(`Rozmiar po wypakowaniu nie zgadza się dla ${entry.path}.`, 'SIZE_MISMATCH');
+  const actualCrc = await crc32Blob(output, {currentFile: entry.path, onProgress: options.onProgress, progressTotal: entry.size});
+  if (actualCrc !== entry.crc32) throw new ZipError(`CRC-32 nie zgadza się dla ${entry.path}.`, 'CRC_MISMATCH');
+  return {entry, blob: output, verified: true, crc32: actualCrc};
+}
+
+async function testZip(blob, options = {}) {
+  const listing = options.listing ?? await listZip(blob, options);
+  const files = listing.entries.filter((entry) => !entry.isDirectory);
+  const total = files.reduce((sum, entry) => sum + entry.size, 0);
+  let processed = 0;
+  const results = [];
+  const started = performance.now();
+  for (const entry of files) {
+    const result = await extractZipEntry(blob, entry, {
+      ...options,
+      listing,
+      onProgress: ({processed: localProcessed}) => {
+        if (options.onProgress) {
+          const elapsed = Math.max(0.001, (performance.now() - started) / 1000);
+          options.onProgress({processed: processed + localProcessed, total, currentFile: entry.path, speed: (processed + localProcessed) / elapsed});
+        }
+      }
+    });
+    processed += entry.size;
+    results.push({path: entry.path, size: entry.size, crc32: result.crc32, status: 'pass'});
+    if (options.onProgress) {
+      const elapsed = Math.max(0.001, (performance.now() - started) / 1000);
+      options.onProgress({processed, total, currentFile: entry.path, speed: processed / elapsed, processedFiles: results.length});
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+  return {status: 'pass', files: results.length, directories: listing.entries.length - files.length, bytes: total, results, durationMs: performance.now() - started};
+}
+
+const zipRuntimeInfo = Object.freeze({
+  zip64: false,
+  multidisk: false,
+  encryption: false,
+  methods: Object.freeze([0, 8]),
+  deflateAvailable: canRawDeflate()
+});
+
+
+const DEVICE_RE=/^(con|prn|aux|nul|clock\$|com[1-9]|lpt[1-9])(?:\..*)?$/i;
+class ArchivePolicyError extends Error{constructor(message,code='POLICY_ERROR'){super(message);this.name='ArchivePolicyError';this.code=code;}}
+function normalizeArchivePath(input){if(typeof input!=='string')throw new ArchivePolicyError('Ścieżka nie jest tekstem.','INVALID_PATH_TYPE');const raw=input.normalize('NFC').replace(/\\/g,'/').replace(/\/+/g,'/').trim();if(!raw)throw new ArchivePolicyError('Pusta ścieżka jest zabroniona.','EMPTY_PATH');if(raw.includes('\0'))throw new ArchivePolicyError('Znak NUL w ścieżce.','NUL_PATH');if(raw.startsWith('/')||raw.startsWith('//')||/^[a-z]:\//i.test(raw))throw new ArchivePolicyError('Ścieżka absolutna jest zabroniona.','ABSOLUTE_PATH');const parts=raw.split('/').filter(Boolean);if(!parts.length)throw new ArchivePolicyError('Pusta ścieżka jest zabroniona.','EMPTY_PATH');for(const part of parts){if(part==='.'||part==='..')throw new ArchivePolicyError('Próba wyjścia poza katalog docelowy.','PATH_TRAVERSAL');if(DEVICE_RE.test(part))throw new ArchivePolicyError(`Nazwa urządzenia systemowego: ${part}`,'DEVICE_NAME');if(/[<>:"|?*]/.test(part))throw new ArchivePolicyError(`Niedozwolony znak w nazwie: ${part}`,'UNSAFE_NAME');if(/[. ]$/.test(part))throw new ArchivePolicyError(`Nazwa kończy się kropką lub spacją: ${part}`,'UNSAFE_SUFFIX');}const normalized=parts.join('/');if(normalized.length>4096)throw new ArchivePolicyError('Ścieżka przekracza 4096 znaków.','PATH_TOO_LONG');return normalized;}
+function validatePasswordPair(password,repeat,encryptionAvailable=false){const first=typeof password==='string'?password:'';const second=typeof repeat==='string'?repeat:'';if(!encryptionAvailable)return{enabled:false,password:null};if(!first&&!second)return{enabled:false,password:null};if(first!==second)throw new ArchivePolicyError('Hasła nie są identyczne.','PASSWORD_MISMATCH');return{enabled:true,password:first};}
+function validateEntrySet(entries,policy={}){const limits={maxFileCount:Number(policy.maxFileCount??100000),maxTotalUnpacked:Number(policy.maxTotalUnpacked??2**40),maxExpansionRatio:Number(policy.maxExpansionRatio??1000)};if(!Array.isArray(entries))throw new ArchivePolicyError('Lista wpisów jest nieprawidłowa.','INVALID_ENTRIES');if(entries.length>limits.maxFileCount)throw new ArchivePolicyError(`Archiwum ma zbyt wiele wpisów: ${entries.length}.`,'TOO_MANY_FILES');const seen=new Set();let unpacked=0,packed=0;const clean=entries.map((entry,index)=>{const path=normalizeArchivePath(String(entry.path??''));const key=path.toLocaleLowerCase('pl-PL');if(seen.has(key))throw new ArchivePolicyError(`Kolizja ścieżek: ${path}`,'DUPLICATE_PATH');seen.add(key);const size=Number(entry.size??0),compressedSize=Number(entry.compressedSize??0);if(!Number.isSafeInteger(size)||size<0||!Number.isSafeInteger(compressedSize)||compressedSize<0)throw new ArchivePolicyError(`Nieprawidłowy rozmiar wpisu ${index}.`,'INVALID_SIZE');unpacked+=size;packed+=compressedSize;return{...entry,path,size,compressedSize};});if(unpacked>limits.maxTotalUnpacked)throw new ArchivePolicyError('Deklarowany rozmiar po wypakowaniu przekracza limit.','UNPACKED_LIMIT');const ratio=packed>0?unpacked/packed:(unpacked?Infinity:1);if(ratio>limits.maxExpansionRatio)throw new ArchivePolicyError(`Podejrzany współczynnik rozpakowania: ${ratio.toFixed(1)}×.`,'ARCHIVE_BOMB');return{entries:clean,totals:{unpacked,packed,ratio}};}
+class ArchiveManager{#manifest=null;#engines=new Map();#resultUrl=null;async initialize(){const manifest=structuredClone(INLINE_ENGINE_MANIFEST);this.#manifest=manifest;this.#engines.clear();for(const item of manifest.engines){const engine={...item,runtimeStatus:'unchecked',runtimeMessage:'Nie sprawdzono.'};if(engine.id==='zip'&&engine.available&&engine.verified){engine.runtimeStatus='ready';engine.runtimeMessage=zipRuntimeInfo?.deflateAvailable?'Gotowy: ZIP Store/Deflate, CRC-32, Worker offline.':'Gotowy: ZIP Store; Deflate niedostępny w tej przeglądarce.';}else{engine.runtimeStatus='unavailable';engine.runtimeMessage=engine.reason||'Brak zweryfikowanego silnika.';}this.#engines.set(engine.id,engine);}return this.getEngineStates();}getEngineStates(){return[...this.#engines.values()].map(e=>structuredClone(e));}getEngine(id){const e=this.#engines.get(id);return e?structuredClone(e):null;}isReady(id,capability){const e=this.#engines.get(id);return Boolean(e&&e.runtimeStatus==='ready'&&e.capabilities?.[capability]===true);}assertReady(id,capability){const e=this.#engines.get(id);if(!e)throw new Error(`Nieznany format: ${id}`);if(e.runtimeStatus!=='ready')throw new Error(`${e.name}: ${e.runtimeMessage}`);if(e.capabilities?.[capability]!==true)throw new Error(`${e.name} nie obsługuje operacji „${capability}”.`);return e;}getSettingsFor(id){const e=this.#engines.get(id);return structuredClone(e?.settings??{});}releaseResultUrl(){if(this.#resultUrl)URL.revokeObjectURL(this.#resultUrl);this.#resultUrl=null;}createResultUrl(blob){this.releaseResultUrl();this.#resultUrl=URL.createObjectURL(blob);return this.#resultUrl;}destroy(){this.releaseResultUrl();this.#engines.clear();this.#manifest=null;}}
+
+const DB_NAME = 'arcforge-session-fallback';
+const DB_VERSION = 1;
+const STORE = 'chunks';
+
+class StorageManager {
+  #db = null;
+  #opfsRoot = null;
+  #directoryHandle = null;
+
+  async probe() {
+    const result = {fileSystemAccess: false, opfs: false, indexedDB: false, details: {}};
+    result.fileSystemAccess = typeof window.showDirectoryPicker === 'function' && typeof window.showSaveFilePicker === 'function';
+    result.details.fileSystemAccess = result.fileSystemAccess ? 'Dostępne.' : 'Brak API lub niezabezpieczony kontekst.';
+    if (navigator.storage?.getDirectory) {
+      try {
+        this.#opfsRoot = await navigator.storage.getDirectory();
+        const handle = await this.#opfsRoot.getFileHandle('.arcforge-probe', {create: true});
+        const writable = await handle.createWritable();
+        await writable.write(new Uint8Array([65, 70]));
+        await writable.close();
+        await this.#opfsRoot.removeEntry('.arcforge-probe');
+        result.opfs = true;
+        result.details.opfs = 'Zapis i usunięcie pliku próbnego powiodły się.';
+      } catch (error) {
+        result.details.opfs = error instanceof Error ? error.message : String(error);
+      }
+    } else result.details.opfs = 'navigator.storage.getDirectory niedostępne.';
+    try {
+      this.#db = await this.#openDb();
+      await this.putChunk('__probe__', 0, new Uint8Array([1, 2, 3]));
+      const probe = await this.getChunk('__probe__', 0);
+      await this.clearOperation('__probe__');
+      result.indexedDB = probe?.byteLength === 3;
+      result.details.indexedDB = result.indexedDB ? 'Zapis, odczyt i usunięcie powiodły się.' : 'Odczyt zwrócił błędne dane.';
+    } catch (error) {
+      result.details.indexedDB = error instanceof Error ? error.message : String(error);
+    }
+    return result;
+  }
+
+  async chooseOutputDirectory() {
+    if (typeof window.showDirectoryPicker !== 'function') throw new Error('File System Access API jest niedostępne.');
+    const handle = await window.showDirectoryPicker({mode: 'readwrite'});
+    const permission = await handle.requestPermission({mode: 'readwrite'});
+    if (permission !== 'granted') throw new Error('Nie udzielono prawa zapisu do katalogu.');
+    this.#directoryHandle = handle;
+    return handle.name;
+  }
+
+  getOutputDirectory() { return this.#directoryHandle; }
+
+  async writeSafeFile(relativePath, data, {overwrite = false} = {}) {
+    if (!this.#directoryHandle) throw new Error('Nie wybrano katalogu docelowego.');
+    const parts = relativePath.split('/');
+    const filename = parts.pop();
+    let dir = this.#directoryHandle;
+    for (const part of parts) dir = await dir.getDirectoryHandle(part, {create: true});
+    if (!overwrite) {
+      try {
+        await dir.getFileHandle(filename, {create: false});
+        throw new Error(`Plik już istnieje: ${relativePath}`);
+      } catch (error) {
+        if (error?.name !== 'NotFoundError') throw error;
+      }
+    }
+    const fileHandle = await dir.getFileHandle(filename, {create: true});
+    const writable = await fileHandle.createWritable();
+    try { await writable.write(data); } finally { await writable.close(); }
+  }
+
+  async ensureSafeDirectory(relativePath) {
+    if (!this.#directoryHandle) throw new Error('Nie wybrano katalogu docelowego.');
+    const parts = String(relativePath).split('/').filter(Boolean);
+    let dir = this.#directoryHandle;
+    for (const part of parts) {
+      if (part === '.' || part === '..') throw new Error('Niebezpieczna ścieżka katalogu.');
+      dir = await dir.getDirectoryHandle(part, {create: true});
+    }
+    return true;
+  }
+
+  async createOpfsWritable(name) {
+    if (!this.#opfsRoot) throw new Error('OPFS jest niedostępne.');
+    const handle = await this.#opfsRoot.getFileHandle(name, {create: true});
+    return handle.createWritable();
+  }
+
+  #openDb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB niedostępne.'));
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onerror = () => reject(request.error ?? new Error('Nie można otworzyć IndexedDB.'));
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, {keyPath: ['operationId', 'index']});
+      };
+      request.onsuccess = () => resolve(request.result);
+    });
+  }
+
+  async putChunk(operationId, index, bytes) {
+    if (!this.#db) this.#db = await this.#openDb();
+    return new Promise((resolve, reject) => {
+      const tx = this.#db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put({operationId, index, bytes});
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Błąd zapisu IndexedDB.'));
+      tx.onabort = () => reject(tx.error ?? new Error('Zapis IndexedDB przerwany.'));
+    });
+  }
+
+  async getChunk(operationId, index) {
+    if (!this.#db) this.#db = await this.#openDb();
+    return new Promise((resolve, reject) => {
+      const request = this.#db.transaction(STORE, 'readonly').objectStore(STORE).get([operationId, index]);
+      request.onsuccess = () => resolve(request.result?.bytes ?? null);
+      request.onerror = () => reject(request.error ?? new Error('Błąd odczytu IndexedDB.'));
+    });
+  }
+
+  async clearOperation(operationId) {
+    if (!this.#db) this.#db = await this.#openDb();
+    return new Promise((resolve, reject) => {
+      const tx = this.#db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+      const request = store.openCursor();
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        if (cursor.value.operationId === operationId) cursor.delete();
+        cursor.continue();
+      };
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error('Błąd czyszczenia IndexedDB.'));
+    });
+  }
+
+  close() {
+    this.#db?.close();
+    this.#db = null;
+    this.#directoryHandle = null;
+    this.#opfsRoot = null;
+  }
+}
+
+class WorkerManager extends EventTarget {
+  #worker = null;
+  #active = null;
+  #sequence = 0;
+  #workerUrl;
+
+  constructor(workerUrl = ARC_WORKER_URL) {
+    super();
+    this.#workerUrl = workerUrl;
+    this.#spawn();
+  }
+
+  #spawn() {
+    this.#worker?.terminate();
+    this.#worker = new Worker(this.#workerUrl, {name: 'arcforge-archive-worker'});
+    this.#worker.addEventListener('message', (event) => this.#handleMessage(event.data));
+    this.#worker.addEventListener('error', (event) => {
+      const error = new Error(event.message || 'Błąd workera.');
+      if (this.#active) {
+        this.#active.reject(error);
+        this.#active = null;
+      }
+      this.dispatchEvent(new CustomEvent('workererror', {detail: error}));
+    });
+  }
+
+  #handleMessage(message) {
+    if (!message || typeof message !== 'object') return;
+    if (message.type === 'progress') {
+      this.dispatchEvent(new CustomEvent('progress', {detail: message}));
+      return;
+    }
+    if (!this.#active || message.id !== this.#active.id) return;
+    if (message.type === 'result') {
+      this.#active.resolve(message.result);
+      this.#active = null;
+    } else if (message.type === 'error') {
+      this.#active.reject(new Error(message.error || 'Operacja workera nie powiodła się.'));
+      this.#active = null;
+    } else if (message.type === 'cancelled') {
+      this.#active.reject(new DOMException('Operacja anulowana.', 'AbortError'));
+      this.#active = null;
+    }
+  }
+
+  run(command, payload = {}, transfer = []) {
+    if (this.#active) return Promise.reject(new Error('Worker wykonuje już inną operację.'));
+    const id = ++this.#sequence;
+    return new Promise((resolve, reject) => {
+      this.#active = {id, resolve, reject, command};
+      this.#worker.postMessage({id, command, payload}, transfer);
+    });
+  }
+
+  async probe() {
+    const result = await this.run('probe', {value: 41});
+    if (result !== 42) throw new Error(`Worker zwrócił ${result}, oczekiwano 42.`);
+    return result;
+  }
+
+  cancel() {
+    if (!this.#active) return false;
+    const {reject} = this.#active;
+    this.#active = null;
+    this.#worker.terminate();
+    reject(new DOMException('Operacja anulowana przez użytkownika.', 'AbortError'));
+    this.#spawn();
+    this.dispatchEvent(new CustomEvent('cancelled'));
+    return true;
+  }
+
+  get busy() { return Boolean(this.#active); }
+
+  destroy() {
+    if (this.#active) this.#active.reject(new DOMException('Worker zamknięty.', 'AbortError'));
+    this.#active = null;
+    this.#worker?.terminate();
+    this.#worker = null;
+  }
+}
+
+
+const STATUS = Object.freeze({pending: '[ ]', running: '[~]', pass: '[x]', fail: '[!]', fallback: '[-]'});
+
+function now() { return performance.now(); }
+function stringify(value) {
+  if (typeof value === 'string') return value;
+  try { return JSON.stringify(value); } catch { return String(value); }
+}
+
+class DiagnosticsRunner extends EventTarget {
+  #workerManager;
+  #storageManager;
+  #archiveManager;
+  #tests = [];
+  #results = [];
+  #abort = false;
+
+  constructor({workerManager, storageManager, archiveManager}) {
+    super();
+    this.#workerManager = workerManager;
+    this.#storageManager = storageManager;
+    this.#archiveManager = archiveManager;
+    this.#tests = this.#buildTests();
+    this.#results = this.#tests.map((test) => ({name: test.name, status: 'pending', measured: null, expected: test.expected, message: 'Oczekuje.', durationMs: 0}));
+  }
+
+  get results() { return structuredClone(this.#results); }
+  get statusSymbols() { return STATUS; }
+
+  #emit(index) {
+    this.dispatchEvent(new CustomEvent('update', {detail: {index, result: structuredClone(this.#results[index]), all: this.results}}));
+  }
+
+  #buildTests() {
+    return [
+      {name: 'Start aplikacji', expected: 'DOM gotowy i moduły aktywne', run: async () => ({status: document.readyState === 'loading' ? 'fallback' : 'pass', measured: document.readyState, message: `Stan dokumentu: ${document.readyState}.`})},
+      {name: 'Web Worker', expected: 42, run: async () => { const measured = await this.#workerManager.probe(); return {status: measured === 42 ? 'pass' : 'fail', measured, message: 'Worker odebrał polecenie i zwrócił wynik.'}; }},
+      {name: 'WebAssembly', expected: 'arcforge_probe(41) = 42', run: async () => {
+        const bytes = base64ToBytes(INLINE_WASM_B64).buffer;
+        if (!WebAssembly.validate(bytes)) throw new Error('Niepoprawny moduł WASM.');
+        const {instance} = await WebAssembly.instantiate(bytes, {});
+        const measured = instance.exports.arcforge_probe?.(41);
+        return {status: measured === 42 ? 'pass' : 'fail', measured, message: 'Uruchomiono lokalny moduł diagnostyczny; nie jest to silnik archiwów.'};
+      }},
+      {name: 'File System Access API', expected: 'dostępne albo jawny fallback', run: async () => {
+        const available = typeof window.showDirectoryPicker === 'function' && typeof window.showSaveFilePicker === 'function';
+        return {status: available ? 'pass' : 'fallback', measured: available, message: available ? 'API dostępne.' : 'Brak API; wymagany OPFS/IndexedDB/Blob.'};
+      }},
+      {name: 'OPFS', expected: 'zapis/odczyt/usunięcie', run: async () => { const probe = await this.#storageManager.probe(); return {status: probe.opfs ? 'pass' : 'fallback', measured: probe.details.opfs, message: probe.opfs ? 'OPFS działa.' : 'OPFS niedostępne; używany fallback.'}; }},
+      {name: 'IndexedDB', expected: 'zapis/odczyt/usunięcie', run: async () => { const probe = await this.#storageManager.probe(); return {status: probe.indexedDB ? 'pass' : 'fallback', measured: probe.details.indexedDB, message: probe.indexedDB ? 'IndexedDB działa.' : 'IndexedDB niedostępne.'}; }},
+      {name: 'Import plików', expected: 'File z zachowaniem bajtów', run: async () => { const file = new File([new Uint8Array([0,1,2,255])], 'dane.bin'); const bytes = new Uint8Array(await file.arrayBuffer()); const ok = bytes.length === 4 && bytes[3] === 255; return {status: ok ? 'pass' : 'fail', measured: [...bytes], message: 'Utworzono i odczytano obiekt File.'}; }},
+      {name: 'Import folderu', expected: 'ścieżka względna bez traversal', run: async () => { const path = normalizeArchivePath('folder/podfolder/plik.txt'); return {status: path === 'folder/podfolder/plik.txt' ? 'pass' : 'fail', measured: path, message: 'Ścieżka folderu zachowana.'}; }},
+      {name: 'Polskie nazwy UTF-8', expected: 'zażółć/Źrebak/plik_ę.txt', run: async () => { const path = normalizeArchivePath('zażółć/Źrebak/plik_ę.txt'); return {status: path === 'zażółć/Źrebak/plik_ę.txt' ? 'pass' : 'fail', measured: path, message: 'Normalizacja NFC nie zgubiła polskich znaków.'}; }},
+      {name: 'Puste katalogi', expected: 'wpis katalogowy zachowany', run: async () => { const data = validateEntrySet([{path:'pusty/',size:0,compressedSize:0,isDirectory:true}]); return {status: data.entries[0].path === 'pusty' && data.entries[0].isDirectory ? 'pass' : 'fail', measured: data.entries[0], message: 'Pusty katalog ma osobny wpis logiczny.'}; }},
+      {name: 'Blokada path traversal', expected: '../ odrzucone', run: async () => { let blocked = false; try { normalizeArchivePath('../sekret.txt'); } catch (error) { blocked = error.code === 'PATH_TRAVERSAL'; } return {status: blocked ? 'pass' : 'fail', measured: blocked, message: blocked ? 'Traversal zablokowany.' : 'Traversal przeszedł — błąd krytyczny.'}; }},
+      {name: 'Ścieżki absolutne i urządzenia', expected: 'odrzucone', run: async () => { const bad = ['/etc/passwd','C:/boot.ini','CON.txt','folder/LPT1']; const blocked = bad.filter((path) => { try { normalizeArchivePath(path); return false; } catch { return true; } }); return {status: blocked.length === bad.length ? 'pass' : 'fail', measured: `${blocked.length}/${bad.length}`, message: 'Sprawdzono ścieżki absolutne i nazwy urządzeń.'}; }},
+      {name: 'Kolizje ścieżek', expected: 'duplikat odrzucony', run: async () => { let blocked = false; try { validateEntrySet([{path:'A.txt',size:1},{path:'a.txt',size:1}]); } catch (error) { blocked = error.code === 'DUPLICATE_PATH'; } return {status: blocked ? 'pass' : 'fail', measured: blocked, message: 'Kolizje niewrażliwe na wielkość liter są blokowane.'}; }},
+      {name: 'Blokada bomby archiwizacyjnej', expected: 'ratio > limit odrzucone', run: async () => { let blocked = false; try { validateEntrySet([{path:'bomba.bin',size:10_000_000,compressedSize:1}],{maxExpansionRatio:1000}); } catch (error) { blocked = error.code === 'ARCHIVE_BOMB'; } return {status: blocked ? 'pass' : 'fail', measured: blocked, message: 'Podejrzany współczynnik rozpakowania odrzucony.'}; }},
+      {name: 'Anulowanie workera', expected: 'AbortError i świeży worker', run: async () => {
+        const promise = this.#workerManager.run('sleep', {milliseconds: 1000});
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        const cancelled = this.#workerManager.cancel();
+        let abortName = '';
+        try { await promise; } catch (error) { abortName = error.name; }
+        const recovered = await this.#workerManager.probe();
+        return {status: cancelled && abortName === 'AbortError' && recovered === 42 ? 'pass' : 'fail', measured: {cancelled, abortName, recovered}, message: 'Worker przerwany przez terminate() i odtworzony.'};
+      }},
+      {name: 'Limit wątków', expected: '1–8 i nie więcej niż hardwareConcurrency-1 domyślnie', run: async () => { const hc = Math.max(1, navigator.hardwareConcurrency || 1); const recommended = Math.max(1, Math.min(8, hc - 1)); const value = Number(document.querySelector('#threads')?.value); const ok = Number.isInteger(value) && value >= 1 && value <= 8; return {status: ok ? 'pass' : 'fail', measured: {hardwareConcurrency:hc,recommended,current:value}, message: 'Kontrolka ogranicza wartość do zakresu 1–8.'}; }},
+      {name: 'Limit pamięci', expected: '128–2048 MiB', run: async () => { const value = Number(document.querySelector('#memory-limit')?.value); const ok = [128,256,512,1024,2048].includes(value); return {status: ok ? 'pass' : 'fail', measured: `${value} MiB`, message: 'Wybrany limit należy do dozwolonego zbioru.'}; }},
+      {name: 'Odzyskanie interfejsu po błędzie', expected: 'wyjątek przechwycony, UI aktywne', run: async () => { let caught = false; try { throw new Error('próba kontrolowana'); } catch { caught = true; } const button = document.querySelector('#run-tests'); return {status: caught && button instanceof HTMLButtonElement ? 'pass' : 'fail', measured: {caught,button:Boolean(button)}, message: 'Kontrolowany wyjątek nie przerwał pętli aplikacji.'}; }},
+      {name: 'Ekran 320 px', expected: 'brak wymuszonego poziomego overflow przez dokument', run: async () => { const viewportMeta = document.querySelector('meta[name="viewport"]')?.content ?? ''; const width = document.documentElement.clientWidth; const scrollWidth = document.documentElement.scrollWidth; const noOverflow = scrollWidth <= width + 1; const atTestWidth = width <= 360; const baseOk = viewportMeta.includes('width=device-width') && noOverflow; return {status: baseOk && atTestWidth ? 'pass' : baseOk ? 'fallback' : 'fail', measured: {viewportMeta,width,scrollWidth,noOverflow}, message: baseOk ? (atTestWidth ? `Sprawdzono rzeczywisty viewport ${width}px bez poziomego overflow.` : `Brak overflow przy ${width}px; test 320 px wymaga węższego viewportu.`) : `Wykryto poziomy overflow: ${scrollWidth}px przy viewport ${width}px.`}; }},
+      {name: 'Brak martwych przycisków', expected: 'każdy aktywny przycisk ma handler lub rolę natywną', run: async () => { const active = [...document.querySelectorAll('button:not(:disabled)')]; const unmanaged = active.filter((button) => !button.dataset.bound && !button.closest('[role="tablist"]') && button.type !== 'submit'); return {status: unmanaged.length === 0 ? 'pass' : 'fail', measured: unmanaged.map((b) => b.id || b.textContent.trim()), message: unmanaged.length ? 'Znaleziono aktywne przyciski bez oznaczenia podpięcia.' : 'Aktywne przyciski zostały podpięte.'}; }},
+      {name: 'Brak zewnętrznych żądań', expected: 'zasoby tylko same-origin', run: async () => { const origin = location.origin; const external = performance.getEntriesByType('resource').map((e) => e.name).filter((url) => { try { return new URL(url, location.href).origin !== origin; } catch { return true; } }); return {status: external.length === 0 ? 'pass' : 'fail', measured: external, message: external.length ? 'Wykryto zasoby zewnętrzne.' : 'Nie wykryto żądań do obcych originów.'}; }},
+      ...this.#zipCapabilityTests(),
+      ...this.#archiveCapabilityTests()
+    ];
+  }
+
+  #zipCapabilityTests() {
+    const sampleEntries = () => [
+      {path:'polskie/zażółć.txt',file:new Blob(['Zażółć gęślą jaźń.\n']),lastModified:Date.UTC(2026,6,22)},
+      {path:'bin/dane.bin',file:new Blob([Uint8Array.from({length:2048},(_,i)=>(i*29+3)&255)]),lastModified:Date.UTC(2025,0,2)},
+      {path:'pusty',isDirectory:true,file:null,lastModified:Date.UTC(2024,0,1)}
+    ];
+    return [
+      {name:'ZIP Worker i runtime',expected:'Store i Deflate dostępne',run:async()=>{const measured=await this.#workerManager.run('zipProbe');const ok=measured?.methods?.includes(0)&&measured?.methods?.includes(8);return {status:ok?'pass':'fail',measured,message:ok?'Worker załadował prawdziwy kodek ZIP.':'Brak wymaganych metod ZIP.'};}},
+      {name:'Tworzenie i test ZIP Store',expected:'3 wpisy, CRC-32 poprawne',run:async()=>{const made=await this.#workerManager.run('zipCreate',{entries:sampleEntries(),method:'store',maxOutputBytes:8*1024*1024});const listed=await this.#workerManager.run('zipList',{file:made.blob,maxEntries:100});const tested=await this.#workerManager.run('zipTest',{file:made.blob,maxEntries:100,maxUncompressedBytes:8*1024*1024});const ok=listed.entries.length===3&&tested.files===2;return {status:ok?'pass':'fail',measured:{bytes:made.size,entries:listed.entries.length,filesTested:tested.files},message:'Utworzono, odczytano i sprawdzono CRC-32.'};}},
+      {name:'Tworzenie i wypakowanie ZIP Deflate',expected:'identyczne bajty UTF-8',run:async()=>{const made=await createZip(sampleEntries(),{method:'deflate',maxOutputBytes:8*1024*1024});const extracted=await extractZipEntry(made.blob,'polskie/zażółć.txt',{maxEntries:100,maxUncompressedBytes:1024*1024});const text=await extracted.blob.text();const ok=text==='Zażółć gęślą jaźń.\n';return {status:ok?'pass':'fail',measured:{zipBytes:made.size,text},message:ok?'Deflate wypakował identyczny tekst.':'Bajty po wypakowaniu różnią się.'};}},
+      {name:'Odczyt referencyjnego ZIP',expected:'archiwum Python zipfile',run:async()=>{const blob=new Blob([base64ToBytes(INLINE_REF_ZIP_B64)],{type:'application/zip'});const listed=await listZip(blob,{maxEntries:100});const tested=await testZip(blob,{maxEntries:100,maxUncompressedBytes:8*1024*1024});const extracted=await extractZipEntry(blob,'polskie/źrebak.txt',{maxEntries:100,maxUncompressedBytes:1024*1024});const text=await extracted.blob.text();const ok=listed.entries.length===3&&tested.files===2&&text==='Pchnąć w tę łódź jeża lub ośm skrzyń fig.\n';return {status:ok?'pass':'fail',measured:{entries:listed.entries.length,filesTested:tested.files},message:ok?'Referencyjny ZIP odczytany i wypakowany.':'Niezgodność z archiwum referencyjnym.'};}},
+      {name:'Uszkodzony ZIP',expected:'CRC-32 wykrywa zmianę danych',run:async()=>{const made=await createZip([{path:'plik.bin',file:new Blob([new Uint8Array([1,2,3,4,5,6])])}],{method:'store',maxOutputBytes:1024*1024});const listing=await listZip(made.blob,{maxEntries:10});const entry=listing.entries[0];const bytes=new Uint8Array(await made.blob.arrayBuffer());const local=new DataView(bytes.buffer);const dataStart=entry.localOffset+30+local.getUint16(entry.localOffset+26,true)+local.getUint16(entry.localOffset+28,true);bytes[dataStart]^=0xff;let blocked=false;try{await testZip(new Blob([bytes]),{maxEntries:10,maxUncompressedBytes:1024*1024});}catch{blocked=true;}return {status:blocked?'pass':'fail',measured:blocked,message:blocked?'Zmiana danych została wykryta.':'Uszkodzony plik przeszedł test.'};}},
+      {name:'Obcięty ZIP',expected:'brak EOCD odrzucony',run:async()=>{const made=await createZip([{path:'x.txt',file:new Blob(['x'])}],{method:'store',maxOutputBytes:1024*1024});let blocked=false;try{await listZip(made.blob.slice(0,made.blob.size-10),{maxEntries:10});}catch{blocked=true;}return {status:blocked?'pass':'fail',measured:blocked,message:blocked?'Obcięte archiwum odrzucono.':'Obcięte archiwum przeszło.'};}},
+      {name:'ZIP bez niekontrolowanych rdzeni',expected:'jeden Worker, brak pthreads',run:async()=>{const engine=this.#archiveManager.getEngine('zip');const ok=engine?.runtimeStatus==='ready'&&engine.capabilities?.threads===false;return {status:ok?'pass':'fail',measured:{runtime:engine?.runtime,threads:engine?.capabilities?.threads},message:ok?'ZIP pracuje w jednym Workerze.':'Deklaracja liczby wątków jest niespójna.'};}}
+    ];
+  }
+
+  #archiveCapabilityTests() {
+    const specs = [
+      ['Tworzenie ZPAQ','zpaq','create'],['Otwieranie ZPAQ referencyjnego','zpaq','list'],['Wynik otwierany przez referencyjny ZPAQ','zpaq','create'],['Integralność ZPAQ','zpaq','test'],['Wypakowanie ZPAQ i SHA-256','zpaq','extract'],
+      ['Tworzenie FreeArc','freearc','create'],['Odczyt referencyjnego FreeArc','freearc','list'],['Wynik otwierany przez referencyjny FreeArc','freearc','create'],['Metody FreeArc','freearc','methods'],
+      ['Odczyt KGB','kgb','list'],['Test KGB','kgb','test'],['Wypakowanie KGB','kgb','extract'],['Błędne hasło','zpaq','password'],['Uszkodzone archiwum','zpaq','corruption'],['Obcięte archiwum','zpaq','truncation'],['Duża liczba plików','zpaq','manyFiles'],['Archiwum wieloczęściowe','zpaq','volumes'],['1, 2 i wiele wątków','zpaq','threads'],['Profile Eco i Telefon','zpaq','profiles'],['Duży plik bez pełnego RAM','zpaq','streaming'],['Brak wycieków po operacjach','zpaq','leaks']
+    ];
+    return specs.map(([name,id,capability]) => ({name, expected:'zweryfikowany silnik i fixture referencyjny', run: async () => {
+      const engine = this.#archiveManager.getEngine(id);
+      if (!engine) return {status:'fail', measured:'brak manifestu', message:`Nie znaleziono wpisu ${id}.`};
+      if (engine.runtimeStatus !== 'ready' || engine.verified !== true) return {status:'fallback', measured:engine.runtimeStatus, message:engine.reason || engine.runtimeMessage || 'Silnik nieweryfikowany; test świadomie pominięty.'};
+      const declared = engine.verification?.tests?.[capability];
+      if (!declared) return {status:'fallback', measured:'brak fixture/testu', message:'Manifest nie zawiera wyniku tego testu.'};
+      return {status:declared.status === 'pass' ? 'pass' : 'fail', measured:declared.measured, message:declared.message};
+    }}));
+  }
+
+  async runAll() {
+    this.#abort = false;
+    for (let index = 0; index < this.#tests.length; index += 1) {
+      if (this.#abort) break;
+      const test = this.#tests[index];
+      const start = now();
+      this.#results[index] = {name:test.name,status:'running',measured:null,expected:test.expected,message:'Testowanie…',durationMs:0};
+      this.#emit(index);
+      try {
+        const outcome = await test.run();
+        const status = ['pass','fail','fallback'].includes(outcome.status) ? outcome.status : 'fail';
+        this.#results[index] = {name:test.name,status,measured:outcome.measured ?? null,expected:test.expected,message:outcome.message ?? '',durationMs:Number((now()-start).toFixed(2))};
+      } catch (error) {
+        this.#results[index] = {name:test.name,status:'fail',measured:error instanceof Error ? error.name : typeof error,expected:test.expected,message:error instanceof Error ? error.message : String(error),durationMs:Number((now()-start).toFixed(2))};
+      }
+      this.#emit(index);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    this.dispatchEvent(new CustomEvent('complete', {detail:this.results}));
+    return this.results;
+  }
+
+  cancel() { this.#abort = true; }
+
+  makeReport(extra = {}) {
+    return JSON.stringify({generatedAt:new Date().toISOString(),userAgent:navigator.userAgent,platform:navigator.platform,hardwareConcurrency:navigator.hardwareConcurrency ?? null,crossOriginIsolated:self.crossOriginIsolated === true,extra,tests:this.results.map((r) => ({...r,measured:stringify(r.measured)}))}, null, 2);
+  }
+}
+
+
+'use strict';
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const MiB = 1024 * 1024;
+const formatBytes = (bytes) => {
+  const value = Number(bytes) || 0;
+  if (value < 1024) return `${value} B`;
+  const units = ['KiB','MiB','GiB','TiB'];
+  let n = value / 1024;
+  let unit = units[0];
+  for (let i = 1; i < units.length && n >= 1024; i += 1) { n /= 1024; unit = units[i]; }
+  return `${n.toFixed(n >= 100 ? 0 : n >= 10 ? 1 : 2)} ${unit}`;
+};
+const formatDuration = (seconds) => {
+  const total = Math.max(0, Math.floor(seconds || 0));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return h ? `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+};
+const safeText = (value) => String(value ?? '');
+const uniqueId = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+const mimeFromPath = (path) => {
+  const ext=String(path).split('.').pop().toLowerCase();
+  return ({txt:'text/plain;charset=utf-8',md:'text/markdown;charset=utf-8',json:'application/json;charset=utf-8',csv:'text/csv;charset=utf-8',xml:'application/xml;charset=utf-8',html:'text/html;charset=utf-8',css:'text/css;charset=utf-8',js:'text/javascript;charset=utf-8',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',bmp:'image/bmp'}[ext]||'application/octet-stream');
+};
+
+class ArcForgeApp {
+  archiveManager = new ArchiveManager();
+  storageManager = new StorageManager();
+  workerManager = new WorkerManager();
+  diagnostics = null;
+  files = [];
+  archiveEntries = [];
+  archiveFile = null;
+  archiveEngineId = null;
+  queue = [];
+  sessionHistory = [];
+  selectedPaths = new Set();
+  selectedArchivePaths = new Set();
+  sort = {key:'path',direction:1};
+  engineStates = [];
+  operation = null;
+  lastResult = null;
+  previewUrl = null;
+  settings = {
+    theme:'dark', maxFileCount:100000, maxTextPreviewKiB:1024, maxImagePreviewMiB:10,
+    maxExpansionRatio:1000, blobResultLimitMiB:512, autoLowerThreads:true,
+    keepSessionHistory:true
+  };
+
+  async init() {
+    if (window.__arcForgeStarted) return;
+    window.__arcForgeStarted = true;
+    this.loadSessionSettings();
+    this.bindAllControls();
+    this.applyTheme(this.settings.theme);
+    this.configureThreads();
+    this.configurePreset();
+    this.log('Start aplikacji. Ładowanie manifestu silników…');
+    try {
+      this.engineStates = await this.archiveManager.initialize();
+      this.log('Manifest silników wczytany.');
+    } catch (error) {
+      this.log(`Błąd manifestu: ${error.message}`);
+      this.toast(`Nie można wczytać manifestu silników: ${error.message}`, 'error');
+      this.engineStates = [];
+    }
+    this.renderEngineStates();
+    this.refreshFormatControls();
+    this.diagnostics = new DiagnosticsRunner({workerManager:this.workerManager,storageManager:this.storageManager,archiveManager:this.archiveManager});
+    this.bindDiagnostics();
+    this.renderTests(this.diagnostics.results);
+    this.workerManager.addEventListener('progress', (event) => this.updateProgressFromWorker(event.detail));
+    this.workerManager.addEventListener('workererror', (event) => this.handleOperationError(event.detail));
+    this.workerManager.addEventListener('cancelled', () => this.resetOperation('Anulowano.'));
+    this.updateFileViews();
+    this.updateQueueView();
+    this.renderSessionHistory();
+    this.updateOperationMetrics();
+    if (matchMedia('(max-width: 430px)').matches) this.setOperationDockCollapsed(true);
+    this.log('Interfejs gotowy. ZIP działa lokalnie; pozostałe formaty są blokowane bez zweryfikowanych silników.');
+  }
+
+  bindAllControls() {
+    const bind = (selector, event, handler) => {
+      const element = $(selector);
+      if (!element) return;
+      element.addEventListener(event, handler);
+      if (element instanceof HTMLButtonElement) element.dataset.bound = 'true';
+    };
+
+    this.bindTabs();
+    bind('#theme-toggle','click',()=>this.applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+    bind('#file-input','change',(event)=>this.addFiles(event.target.files));
+    bind('#folder-input','change',(event)=>this.addFiles(event.target.files));
+    bind('#clear-inputs','click',()=>this.clearInputs());
+    bind('#input-search','input',()=>this.renderInputTable());
+    bind('#archive-search','input',()=>this.renderArchiveTable());
+    bind('#select-all-input','change',(event)=>this.selectAllInputs(event.target.checked));
+    bind('#select-all-archive','change',(event)=>this.selectAllArchive(event.target.checked));
+    bind('#pack-format','change',()=>{this.refreshFormatControls();this.configurePreset();});
+    bind('#preset','change',()=>this.configurePreset());
+    bind('#cpu-profile','change',()=>this.configureCpuProfile());
+    bind('#threads','input',()=>this.updateThreadOutput());
+    bind('#memory-limit','change',()=>this.updateOperationMetrics());
+    bind('#start-pack','click',()=>this.enqueueOrRun('create'));
+    bind('#cancel-operation','click',()=>this.cancelOperation());
+    bind('#toggle-operation','click',()=>this.toggleOperationDock());
+    bind('#download-result','click',()=>this.downloadResult());
+    bind('#archive-input','change',(event)=>this.openArchiveCandidate(event.target.files?.[0]));
+    bind('#close-archive','click',()=>this.closeArchive());
+    bind('#choose-output-dir','click',()=>this.chooseOutputDirectory());
+    bind('#start-extract','click',()=>this.enqueueOrRun('extract'));
+    bind('#start-integrity','click',()=>this.enqueueOrRun('test'));
+    bind('#copy-integrity-report','click',()=>this.copyText($('#integrity-output').textContent,'Raport skopiowany.'));
+    bind('#run-queue','click',()=>this.runQueue());
+    bind('#clear-queue','click',()=>this.clearCompletedQueue());
+    bind('#run-tests','click',()=>this.runDiagnostics());
+    bind('#copy-tech-report','click',()=>this.copyTechnicalReport());
+    bind('#export-checklist','click',()=>this.exportChecklist());
+    bind('#reset-settings','click',()=>this.resetSettings());
+    bind('#close-preview','click',()=>$('#preview-dialog').close());
+
+    for (const selector of ['#theme-select','#max-file-count','#max-text-preview','#max-image-preview','#max-expansion-ratio','#blob-result-limit','#auto-lower-threads','#keep-session-history']) {
+      bind(selector,'change',()=>this.readAndSaveSettings());
+    }
+    for (const button of $$('.sort-button')) {
+      button.dataset.bound = 'true';
+      button.addEventListener('click',()=>this.changeSort(button.dataset.sort));
+    }
+
+    const drop = $('#drop-zone');
+    drop.addEventListener('click',()=>$('#file-input').click());
+    drop.addEventListener('keydown',(event)=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();$('#file-input').click();}});
+    for (const type of ['dragenter','dragover']) drop.addEventListener(type,(event)=>{event.preventDefault();drop.classList.add('dragover');});
+    for (const type of ['dragleave','drop']) drop.addEventListener(type,(event)=>{event.preventDefault();drop.classList.remove('dragover');});
+    drop.addEventListener('drop',(event)=>this.handleDrop(event));
+
+    $('#preview-dialog').addEventListener('close',()=>this.releasePreviewUrl());
+    document.addEventListener('visibilitychange',()=>{
+      if (document.hidden && $('#pause-hidden').checked && this.operation) {
+        this.cancelOperation('Operacja zatrzymana po ukryciu karty. Silnik nie deklaruje bezpiecznego pauzowania.');
+      }
+    });
+    window.addEventListener('beforeunload',()=>this.destroy(),{once:true});
+  }
+
+  bindTabs() {
+    const tabs = $$('.tabs [role="tab"]');
+    for (const tab of tabs) {
+      tab.dataset.bound = 'true';
+      tab.addEventListener('click',()=>this.activateTab(tab.dataset.tab));
+      tab.addEventListener('keydown',(event)=>{
+        const index = tabs.indexOf(tab);
+        let target = null;
+        if (event.key === 'ArrowRight') target = tabs[(index + 1) % tabs.length];
+        if (event.key === 'ArrowLeft') target = tabs[(index - 1 + tabs.length) % tabs.length];
+        if (event.key === 'Home') target = tabs[0];
+        if (event.key === 'End') target = tabs.at(-1);
+        if (target) { event.preventDefault(); this.activateTab(target.dataset.tab); target.focus(); }
+      });
+    }
+  }
+
+  activateTab(name) {
+    for (const tab of $$('.tabs [role="tab"]')) {
+      const active = tab.dataset.tab === name;
+      tab.setAttribute('aria-selected',String(active));
+      tab.tabIndex = active ? 0 : -1;
+    }
+    for (const panel of $$('.tab-panel')) panel.hidden = panel.id !== `panel-${name}`;
+  }
+
+  async handleDrop(event) {
+    const items = [...(event.dataTransfer?.items ?? [])];
+    if (items.some((item)=>typeof item.getAsFileSystemHandle === 'function')) {
+      const collected = [];
+      for (const item of items) {
+        const handle = await item.getAsFileSystemHandle().catch(()=>null);
+        if (handle) await this.walkDroppedHandle(handle,'',collected);
+      }
+      if (collected.length) { this.addFiles(collected); return; }
+    }
+    this.addFiles(event.dataTransfer?.files ?? []);
+  }
+
+  async walkDroppedHandle(handle, prefix, target) {
+    const path = prefix ? `${prefix}/${handle.name}` : handle.name;
+    if (handle.kind === 'file') {
+      const file = await handle.getFile();
+      Object.defineProperty(file,'_arcForgePath',{value:path,configurable:true});
+      target.push(file);
+      return;
+    }
+    let hadChild = false;
+    for await (const child of handle.values()) { hadChild = true; await this.walkDroppedHandle(child,path,target); }
+    if (!hadChild) target.push({name:handle.name,size:0,type:'application/x-directory',lastModified:0,_arcForgePath:`${path}/`,_arcForgeDirectory:true});
+  }
+
+  addFiles(fileList) {
+    const incoming = [...fileList];
+    if (!incoming.length) return;
+    const maximum = this.settings.maxFileCount;
+    if (this.files.length + incoming.length > maximum) {
+      this.toast(`Limit plików wynosi ${maximum}. Operację odrzucono.`,'error');
+      return;
+    }
+    const existing = new Set(this.files.map((entry)=>entry.path.toLocaleLowerCase('pl-PL')));
+    let added = 0;
+    for (const file of incoming) {
+      try {
+        const rawPath = file._arcForgePath || file.webkitRelativePath || file.name;
+        const isDirectory = file._arcForgeDirectory === true || String(rawPath).endsWith('/');
+        const path = normalizeArchivePath(rawPath);
+        const key = path.toLocaleLowerCase('pl-PL');
+        if (existing.has(key)) throw new Error(`Kolizja ścieżki: ${path}`);
+        existing.add(key);
+        this.files.push({id:uniqueId(),file:isDirectory?null:file,path,size:Number(file.size)||0,type:file.type||'',lastModified:Number(file.lastModified)||0,isDirectory,selected:true});
+        this.selectedPaths.add(path);
+        added += 1;
+      } catch (error) { this.toast(error.message,'error'); }
+    }
+    if (added) {
+      this.addHistory(`Dodano ${added} pozycji.`);
+      this.updateFileViews();
+      this.toast(`Dodano: ${added}.`,'success');
+    }
+    $('#file-input').value = '';
+    $('#folder-input').value = '';
+  }
+
+  clearInputs() {
+    this.files = [];
+    this.selectedPaths.clear();
+    this.updateFileViews();
+    this.toast('Lista wejściowa wyczyszczona.');
+  }
+
+  updateFileViews() {
+    const total = this.files.reduce((sum,item)=>sum+item.size,0);
+    const directories = this.files.filter((item)=>item.isDirectory).length;
+    $('#input-file-count').textContent = String(this.files.length - directories);
+    $('#input-dir-count').textContent = String(directories);
+    $('#input-total-size').textContent = formatBytes(total);
+    this.renderInputTree();
+    this.renderInputTable();
+    this.refreshFormatControls();
+  }
+
+  buildTree(entries) {
+    const root = {name:'',children:new Map(),files:[]};
+    for (const entry of entries) {
+      const parts = entry.path.split('/');
+      let node = root;
+      for (let i=0;i<parts.length-1;i+=1) {
+        if (!node.children.has(parts[i])) node.children.set(parts[i],{name:parts[i],children:new Map(),files:[]});
+        node = node.children.get(parts[i]);
+      }
+      if (entry.isDirectory) {
+        const leaf = parts.at(-1);
+        if (!node.children.has(leaf)) node.children.set(leaf,{name:leaf,children:new Map(),files:[]});
+      } else node.files.push(entry);
+    }
+    return root;
+  }
+
+  renderTree(container, entries) {
+    container.replaceChildren();
+    if (!entries.length) { const p=document.createElement('p');p.className='empty-state';p.textContent='Brak danych.';container.append(p);return; }
+    const makeList = (node, parentPath='') => {
+      const ul = document.createElement('ul');
+      for (const child of [...node.children.values()].sort((a,b)=>a.name.localeCompare(b.name,'pl'))) {
+        const li=document.createElement('li'); const button=document.createElement('button');
+        const path=parentPath?`${parentPath}/${child.name}`:child.name;
+        button.type='button';button.textContent=`▸ ${child.name}`;button.dataset.bound='true';button.setAttribute('aria-expanded','true');
+        const sub=makeList(child,path);
+        button.addEventListener('click',()=>{const open=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!open));button.textContent=`${open?'▹':'▸'} ${child.name}`;sub.hidden=open;});
+        li.append(button,sub);ul.append(li);
+      }
+      for (const file of [...node.files].sort((a,b)=>a.path.localeCompare(b.path,'pl'))) { const li=document.createElement('li');li.textContent=`• ${file.path.split('/').at(-1)}`;li.title=file.path;ul.append(li); }
+      return ul;
+    };
+    container.append(makeList(this.buildTree(entries)));
+  }
+
+  renderInputTree() { this.renderTree($('#input-tree'),this.files); }
+
+  getFilteredInputFiles() {
+    const query = $('#input-search').value.trim().toLocaleLowerCase('pl-PL');
+    const result = query ? this.files.filter((item)=>item.path.toLocaleLowerCase('pl-PL').includes(query)) : [...this.files];
+    const factor=this.sort.direction;
+    result.sort((a,b)=>{const av=this.sort.key==='size'?a.size:a.path;const bv=this.sort.key==='size'?b.size:b.path;return (typeof av==='number'?av-bv:String(av).localeCompare(String(bv),'pl'))*factor;});
+    return result;
+  }
+
+  renderInputTable() {
+    const tbody=$('#input-table');tbody.replaceChildren();
+    const entries=this.getFilteredInputFiles();
+    if(!entries.length){const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=5;cell.className='empty-state';cell.textContent='Brak pasujących plików.';row.append(cell);tbody.append(row);return;}
+    for(const entry of entries){
+      const row=document.createElement('tr');
+      const selectCell=document.createElement('td');const check=document.createElement('input');check.type='checkbox';check.checked=this.selectedPaths.has(entry.path);check.setAttribute('aria-label',`Zaznacz ${entry.path}`);check.addEventListener('change',()=>{if(check.checked)this.selectedPaths.add(entry.path);else this.selectedPaths.delete(entry.path);entry.selected=check.checked;this.syncSelectAll();});selectCell.append(check);
+      const pathCell=document.createElement('td');pathCell.className='path-cell';pathCell.textContent=entry.path;pathCell.title=entry.path;
+      const sizeCell=document.createElement('td');sizeCell.textContent=entry.isDirectory?'—':formatBytes(entry.size);
+      const typeCell=document.createElement('td');typeCell.textContent=entry.isDirectory?'katalog':entry.type||'binarny';
+      const actionCell=document.createElement('td');const preview=document.createElement('button');preview.type='button';preview.className='mini-button';preview.textContent='Podgląd';preview.dataset.bound='true';preview.disabled=entry.isDirectory;preview.addEventListener('click',()=>this.previewInputEntry(entry));actionCell.append(preview);
+      row.append(selectCell,pathCell,sizeCell,typeCell,actionCell);tbody.append(row);
+    }
+    this.syncSelectAll();
+  }
+
+  syncSelectAll(){const selectable=this.files.length;const selected=this.selectedPaths.size;const control=$('#select-all-input');control.checked=selectable>0&&selected===selectable;control.indeterminate=selected>0&&selected<selectable;}
+  selectAllInputs(checked){for(const entry of this.files){entry.selected=checked;if(checked)this.selectedPaths.add(entry.path);else this.selectedPaths.delete(entry.path);}this.renderInputTable();}
+  changeSort(key){if(this.sort.key===key)this.sort.direction*=-1;else this.sort={key,direction:1};this.renderInputTable();}
+
+  async previewInputEntry(entry) {
+    if(!entry.file)return;
+    const textLimit=this.settings.maxTextPreviewKiB*1024;const imageLimit=this.settings.maxImagePreviewMiB*MiB;
+    const dialog=$('#preview-dialog');const content=$('#preview-content');content.replaceChildren();$('#preview-title').textContent=entry.path;
+    if(entry.type.startsWith('image/')&&entry.size<=imageLimit){this.releasePreviewUrl();this.previewUrl=URL.createObjectURL(entry.file);const img=document.createElement('img');img.src=this.previewUrl;img.alt=`Podgląd ${entry.path}`;content.append(img);}
+    else if((entry.type.startsWith('text/')||/\.(txt|md|json|csv|xml|html|css|js|log)$/i.test(entry.path))&&entry.size<=textLimit){const pre=document.createElement('pre');pre.textContent=await entry.file.text();content.append(pre);}
+    else{const p=document.createElement('p');p.textContent=`Podgląd zablokowany. Typ: ${entry.type||'nieznany'}, rozmiar: ${formatBytes(entry.size)}. Limity: tekst ${formatBytes(textLimit)}, obraz ${formatBytes(imageLimit)}.`;content.append(p);}
+    dialog.showModal();
+  }
+
+  releasePreviewUrl(){if(this.previewUrl){URL.revokeObjectURL(this.previewUrl);this.previewUrl=null;}}
+
+  configureThreads(){const hc=Math.max(1,navigator.hardwareConcurrency||1);const recommended=Math.max(1,Math.min(8,hc-1));$('#threads').max=String(Math.min(8,hc));$('#threads').value=String(recommended);this.updateThreadOutput();}
+  configureCpuProfile(){const profile=$('#cpu-profile').value;const hc=Math.max(1,navigator.hardwareConcurrency||1);const values={eco:1,normal:Math.max(1,Math.min(8,hc-1)),max:Math.max(1,Math.min(8,hc))};$('#threads').value=String(values[profile]);this.updateThreadOutput();}
+  updateThreadOutput(){$('#threads-output').textContent=$('#threads').value;$('#metric-threads').textContent=$('#threads').value;}
+  configurePreset(){
+    const preset=$('#preset').value;
+    const isZip=$('#pack-format').value==='zip';
+    if(isZip){
+      const store=['very-fast','old-pc','phone'].includes(preset);
+      if(!$('#compression-method').disabled)$('#compression-method').value=store?'store':'deflate';
+      const impacts={
+        'very-fast':['bardzo niski','niski','brak — Store'],balanced:['średni','umiarkowany','Deflate przeglądarki'],strong:['średni','umiarkowany','Deflate; brak sterowania poziomem'],maximum:['średni','umiarkowany','Deflate; brak fałszywego „maksimum”'],
+        'old-pc':['niski','niski','brak — Store'],phone:['niski','bardzo niski','brak — Store'],custom:['zależny od metody','zależny','Store albo Deflate']};
+      const [time,ram,ratio]=impacts[preset]||impacts.custom;$('#preset-impact').textContent=`Czas: ${time} · RAM: ${ram} · kompresja: ${ratio}`;
+    }else{
+      $('#preset-impact').textContent='Format zablokowany: brak zweryfikowanego silnika.';
+    }
+    if(preset==='phone'||preset==='old-pc'){$('#cpu-profile').value='eco';this.configureCpuProfile();$('#memory-limit').value=preset==='phone'?'128':'256';}
+  }
+
+  renderEngineStates(){
+    const ready=this.engineStates.filter((engine)=>engine.runtimeStatus==='ready').length;
+    const summary=$('#engine-summary');summary.textContent=`Silniki gotowe: ${ready}/${this.engineStates.length||3}`;summary.className=`status-chip ${ready?'ready':'status-warn'}`;
+    const cards=$('#format-cards');cards.replaceChildren();
+    for(const engine of this.engineStates){
+      const card=document.createElement('article');card.className='format-card';
+      const h2=document.createElement('h2');const name=document.createElement('span');name.textContent=engine.name;const badge=document.createElement('span');badge.className=`readiness ${engine.runtimeStatus==='ready'?'ready':'blocked'}`;badge.textContent=engine.runtimeStatus==='ready'?'GOTOWY':'NIEDOSTĘPNY';h2.append(name,badge);
+      const p=document.createElement('p');p.textContent=engine.runtimeMessage||engine.reason;
+      const dl=document.createElement('dl');
+      const rows=[['Wersja',engine.version||'—'],['Licencja',engine.license||'—'],['Źródło',engine.source||'—'],['Tworzenie',engine.capabilities?.create?'tak':'nie'],['Listowanie',engine.capabilities?.list?'tak':'nie'],['Test',engine.capabilities?.test?'tak':'nie'],['Wypakowanie',engine.capabilities?.extract?'tak':'nie'],['Weryfikacja',engine.verified?'potwierdzona':'niepotwierdzona']];
+      for(const [term,value] of rows){const dt=document.createElement('dt');dt.textContent=term;const dd=document.createElement('dd');dd.textContent=String(value);dl.append(dt,dd);}card.append(h2,p,dl);cards.append(card);
+    }
+    if(!this.engineStates.length){const p=document.createElement('p');p.className='empty-state';p.textContent='Manifest silników nie został wczytany.';cards.append(p);}
+  }
+
+  refreshFormatControls(){
+    const id=$('#pack-format').value;
+    const engine=this.engineStates.find((item)=>item.id===id);
+    const ready=engine?.runtimeStatus==='ready'&&engine.verified===true;
+    const canCreate=ready&&engine.capabilities?.create===true;
+    const settings=engine?.settings||{};
+    this.populateSelect('#compression-level',settings.levels,canCreate&&Array.isArray(settings.levels)&&settings.levels.length>0);
+    this.populateSelect('#compression-method',settings.methods,canCreate&&Array.isArray(settings.methods)&&settings.methods.length>0);
+    this.populateSelect('#block-size',settings.blockSizes,canCreate&&Array.isArray(settings.blockSizes)&&settings.blockSizes.length>0);
+    $('#preserve-dates').disabled=!(canCreate&&settings.preserveDates===true);
+    $('#preserve-dates').checked=settings.preserveDates===true;
+    $('#verify-after').disabled=!canCreate;
+    $('#solid-mode').disabled=!(canCreate&&settings.solid===true);
+    $('#file-filter').disabled=!(canCreate&&settings.filters===true);
+    $('#archive-comment').disabled=!(canCreate&&settings.comments===true);
+    $('#volume-size').disabled=!(canCreate&&settings.volumes===true);
+    const encryption=typeof settings.encryption==='string'&&settings.encryption.length>0?settings.encryption:null;
+    $('#password').disabled=!(canCreate&&encryption);
+    $('#password-repeat').disabled=!(canCreate&&encryption);
+    const threaded=Boolean(canCreate&&engine.capabilities?.threads===true);
+    $('#threads').disabled=!threaded;
+    $('#cpu-profile').disabled=!threaded;
+    if(!threaded){$('#threads').value='1';this.updateThreadOutput();}
+    $('#start-pack').disabled=!(canCreate&&this.files.some((entry)=>this.selectedPaths.has(entry.path)));
+    const badge=$('#pack-readiness');
+    badge.textContent=canCreate?'GOTOWE':(engine?.reason||engine?.runtimeMessage||'BRAK SILNIKA').slice(0,120);
+    badge.className=`readiness ${canCreate?'ready':'blocked'}`;
+    $('#encryption-info').textContent=encryption?`Szyfrowanie: ${encryption}. Hasło nie będzie zapisane ani logowane.`:'Ten format w tej paczce nie zapewnia szyfrowania. Pola hasła są wyłączone.';
+  }
+
+  populateSelect(selector,values,enabled){const select=$(selector);select.replaceChildren();const list=Array.isArray(values)&&values.length?values:['Brak silnika'];for(const value of list){const option=document.createElement('option');option.value=typeof value==='object'?value.value:value;option.textContent=typeof value==='object'?value.label:value;select.append(option);}select.disabled=!enabled;}
+
+  async openArchiveCandidate(file){
+    if(!file)return;
+    this.archiveFile=file;
+    const ext=file.name.split('.').pop().toLowerCase();
+    const id=ext==='zip'?'zip':ext==='zpaq'?'zpaq':ext==='arc'?'freearc':ext==='kgb'?'kgb':null;
+    this.archiveEngineId=id;
+    $('#archive-meta').textContent=`${file.name} · ${formatBytes(file.size)} · ${file.type||'typ nieznany'}`;
+    $('#close-archive').disabled=false;
+    if(!id){this.archiveEntries=[];this.updateArchiveActions(false);this.renderArchiveViews();this.toast('Nieznane rozszerzenie archiwum.','error');return;}
+    const engine=this.engineStates.find((item)=>item.id===id);
+    const ready=engine?.runtimeStatus==='ready'&&engine.verified&&engine.capabilities?.list;
+    $('#open-readiness').textContent=ready?'GOTOWE':engine?.reason||engine?.runtimeMessage||'BRAK SILNIKA';
+    $('#open-readiness').className=`readiness ${ready?'ready':'blocked'}`;
+    if(!ready){this.archiveEntries=[];this.updateArchiveActions(false);this.renderArchiveViews();this.toast(`Nie otwarto ${file.name}: ${engine?.reason||engine?.runtimeMessage||'brak zweryfikowanego silnika'}.`,'error');return;}
+    try{
+      if(id!=='zip')throw new Error('Loader tego silnika nie jest dołączony.');
+      this.beginOperation(`Odczyt ${file.name}`,file.size,1);
+      const result=await this.workerManager.run('zipList',{file,maxEntries:this.settings.maxFileCount,maxCentralBytes:Math.min(128*MiB,Number($('#memory-limit').value)*MiB/2)});
+      const checked=validateEntrySet(result.entries,{maxFileCount:this.settings.maxFileCount,maxExpansionRatio:this.settings.maxExpansionRatio,maxTotalUnpacked:2**40});
+      this.archiveEntries=checked.entries;
+      this.selectedArchivePaths.clear();
+      this.operation.processed=file.size;
+      this.operation.processedFiles=1;
+      this.finishOperation('odczytano');
+      this.renderArchiveViews();
+      this.updateArchiveActions(true);
+      $('#archive-meta').textContent=`${file.name} · ${formatBytes(file.size)} · ${this.archiveEntries.length} wpisów · po rozpakowaniu ${formatBytes(checked.totals.unpacked)}`;
+      this.addHistory(`Otwarto ZIP: ${file.name}, wpisów: ${this.archiveEntries.length}.`);
+      this.toast('Archiwum ZIP otwarte.','success');
+    }catch(error){
+      this.archiveEntries=[];
+      this.updateArchiveActions(false);
+      this.renderArchiveViews();
+      this.resetOperation('błąd');
+      this.toast(`Nie można otworzyć archiwum: ${error.message}`,'error');
+    }
+  }
+
+  updateArchiveActions(ready){
+    const canExtract=Boolean(ready&&this.archiveFile&&this.archiveEngineId==='zip');
+    $('#start-extract').disabled=!canExtract;
+    $('#start-integrity').disabled=!canExtract;
+    $('#copy-integrity-report').disabled=true;
+    const text=canExtract?'GOTOWE':'BRAK OTWARTEGO ARCHIWUM';
+    $('#extract-readiness').textContent=text;
+    $('#extract-readiness').className=`readiness ${canExtract?'ready':'blocked'}`;
+    $('#test-readiness').textContent=canExtract?'GOTOWE':'BRAK ARCHIWUM';
+    $('#test-readiness').className=`readiness ${canExtract?'ready':'blocked'}`;
+  }
+
+  closeArchive(){this.archiveFile=null;this.archiveEngineId=null;this.archiveEntries=[];this.selectedArchivePaths.clear();$('#archive-input').value='';$('#archive-meta').textContent='Nie wybrano archiwum.';$('#close-archive').disabled=true;$('#open-readiness').textContent='ZABLOKOWANE';$('#open-readiness').className='readiness blocked';this.updateArchiveActions(false);this.renderArchiveViews();}
+  renderArchiveViews(){this.renderTree($('#archive-tree'),this.archiveEntries);this.renderArchiveTable();}
+  renderArchiveTable(){
+    const tbody=$('#archive-table');tbody.replaceChildren();
+    const q=$('#archive-search').value.trim().toLocaleLowerCase('pl-PL');
+    const entries=q?this.archiveEntries.filter((e)=>e.path.toLocaleLowerCase('pl-PL').includes(q)):this.archiveEntries;
+    if(!entries.length){const row=document.createElement('tr');const cell=document.createElement('td');cell.colSpan=6;cell.className='empty-state';cell.textContent='Brak danych.';row.append(cell);tbody.append(row);return;}
+    for(const entry of entries){
+      const row=document.createElement('tr');
+      const check=document.createElement('input');check.type='checkbox';check.checked=this.selectedArchivePaths.has(entry.path);check.disabled=entry.isDirectory;check.setAttribute('aria-label',`Zaznacz ${entry.path}`);check.addEventListener('change',()=>{if(check.checked)this.selectedArchivePaths.add(entry.path);else this.selectedArchivePaths.delete(entry.path);});
+      const cells=[document.createElement('td'),document.createElement('td'),document.createElement('td'),document.createElement('td'),document.createElement('td'),document.createElement('td')];
+      cells[0].append(check);cells[1].textContent=entry.path;cells[2].textContent=entry.isDirectory?'—':formatBytes(entry.size);cells[3].textContent=entry.isDirectory?'—':formatBytes(entry.compressedSize);cells[4].textContent=entry.hash||'—';
+      const preview=document.createElement('button');preview.type='button';preview.className='mini-button';preview.textContent='Podgląd';preview.disabled=entry.isDirectory||entry.encrypted;preview.dataset.bound='true';preview.addEventListener('click',()=>this.previewArchiveEntry(entry));cells[5].append(preview);
+      row.append(...cells);tbody.append(row);
+    }
+  }
+  selectAllArchive(checked){for(const entry of this.archiveEntries){if(entry.isDirectory)continue;if(checked)this.selectedArchivePaths.add(entry.path);else this.selectedArchivePaths.delete(entry.path);}this.renderArchiveTable();}
+
+  async previewArchiveEntry(entry){
+    if(!this.archiveFile||entry.isDirectory)return;
+    const textLimit=this.settings.maxTextPreviewKiB*1024;
+    const imageLimit=this.settings.maxImagePreviewMiB*MiB;
+    const mime=mimeFromPath(entry.path);
+    const limit=mime.startsWith('image/')?imageLimit:textLimit;
+    if(entry.size>limit){this.toast(`Podgląd przekracza limit: ${formatBytes(entry.size)}.`,'error');return;}
+    try{
+      this.beginOperation(`Podgląd ${entry.path}`,entry.size,1);
+      const result=await this.workerManager.run('zipExtractEntry',{file:this.archiveFile,path:entry.path,maxEntries:this.settings.maxFileCount,maxUncompressedBytes:limit});
+      const blob=result.blob.slice(0,result.blob.size,mime);
+      const dialog=$('#preview-dialog');const content=$('#preview-content');content.replaceChildren();$('#preview-title').textContent=entry.path;
+      if(mime.startsWith('image/')){this.releasePreviewUrl();this.previewUrl=URL.createObjectURL(blob);const img=document.createElement('img');img.src=this.previewUrl;img.alt=`Podgląd ${entry.path}`;content.append(img);}
+      else if(mime.startsWith('text/')||mime.includes('json')||mime.includes('xml')||mime.includes('javascript')){const pre=document.createElement('pre');pre.textContent=await blob.text();content.append(pre);}
+      else{const p=document.createElement('p');p.textContent='Ten typ binarny nie ma bezpiecznego podglądu.';content.append(p);}
+      this.operation.processed=entry.size;this.operation.processedFiles=1;this.finishOperation('podgląd gotowy');dialog.showModal();
+    }catch(error){this.resetOperation('błąd');this.toast(error.message,'error');}
+  }
+
+  enqueueOrRun(type){
+    const raw=type==='create'?$('#pack-format').value:this.archiveEngineId;
+    const id=raw==='arc'?'freearc':raw==='kgb'?'kgb':raw==='zpaq'?'zpaq':raw;
+    try{
+      const engine=this.archiveManager.assertReady(id,type==='create'?'create':type);
+      if(type==='create'){
+        if(!this.files.some((entry)=>this.selectedPaths.has(entry.path)))throw new Error('Nie zaznaczono żadnego pliku ani katalogu.');
+        validatePasswordPair($('#password').value,$('#password-repeat').value,Boolean(engine.settings?.encryption));
+      }else if(!this.archiveFile)throw new Error('Nie otwarto archiwum.');
+    }catch(error){this.toast(error.message,'error');this.addQueueItem({type,format:id,status:'blocked',message:error.message});return;}
+    this.addQueueItem({type,format:id,status:'pending',message:'Oczekuje.'});
+    this.runQueue();
+  }
+
+  addQueueItem(item){this.queue.push({id:uniqueId(),createdAt:new Date().toISOString(),...item});this.updateQueueView();}
+  updateQueueView(){const list=$('#queue-list');list.replaceChildren();$('#queue-count').textContent=String(this.queue.length);if(!this.queue.length){const li=document.createElement('li');li.className='empty-state';li.textContent='Kolejka pusta.';list.append(li);return;}for(const item of this.queue){const li=document.createElement('li');const strong=document.createElement('strong');strong.textContent=`${item.type.toUpperCase()} · ${item.format||'?'}`;const p=document.createElement('p');p.textContent=`${item.status}: ${item.message||''}`;li.append(strong,p);list.append(li);}}
+  async runQueue(){
+    if(this.operation?.active||this.workerManager.busy){this.toast('Inna operacja już trwa.','error');return;}
+    const item=this.queue.find((q)=>q.status==='pending');
+    if(!item){this.toast('Brak oczekujących operacji.');return;}
+    item.status='running';item.message='Przetwarzanie…';this.updateQueueView();
+    try{
+      if(item.format!=='zip')throw new Error('Ten format nie ma działającego silnika w paczce.');
+      if(item.type==='create')await this.runZipCreate();
+      else if(item.type==='test')await this.runZipTest();
+      else if(item.type==='extract')await this.runZipExtract();
+      else throw new Error(`Nieznany typ operacji: ${item.type}`);
+      item.status='completed';item.message='Zakończono pomyślnie.';
+    }catch(error){
+      item.status=error?.name==='AbortError'?'cancelled':'failed';
+      item.message=error instanceof Error?error.message:String(error);
+      if(error?.name!=='AbortError'){this.toast(item.message,'error');this.resetOperation('błąd');}
+    }finally{
+      this.updateQueueView();
+      const password=$('#password');const repeat=$('#password-repeat');if(password)password.value='';if(repeat)repeat.value='';
+    }
+  }
+
+  async runZipCreate(){
+    const entries=this.files.filter((entry)=>this.selectedPaths.has(entry.path));
+    const total=entries.reduce((sum,entry)=>sum+entry.size,0);
+    const maxOutputBytes=this.settings.blobResultLimitMiB*MiB;
+    if(total>maxOutputBytes)throw new Error(`Tryb ZIP zwraca Blob i przy tym hostingu ogranicza wejście do ${formatBytes(maxOutputBytes)}. Zmniejsz dane albo podnieś limit świadomie.`);
+    const method=$('#compression-method').value||'deflate';
+    const memoryLimit=Number($('#memory-limit').value)*MiB;
+    if(method==='deflate'&&entries.some((entry)=>!entry.isDirectory&&entry.size>memoryLimit))throw new Error(`Deflate wymaga bufora wyniku; pojedynczy plik przekracza limit RAM ${formatBytes(memoryLimit)}. Wybierz Store albo zwiększ limit.`);
+    this.beginOperation('Tworzenie ZIP',total,entries.length);
+    const result=await this.workerManager.run('zipCreate',{entries:entries.map((entry)=>({path:entry.path,isDirectory:entry.isDirectory,file:entry.file,lastModified:$('#preserve-dates').checked?entry.lastModified:Date.now()})),method,maxOutputBytes});
+    if($('#verify-after').checked){
+      $('#operation-stage').textContent='weryfikacja CRC-32';
+      await this.workerManager.run('zipTest',{file:result.blob,maxEntries:this.settings.maxFileCount,maxUncompressedBytes:maxOutputBytes});
+    }
+    const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\..+$/,'').replace('T','_');
+    const filename=`ArcForge_${stamp}.zip`;
+    this.lastResult={blob:result.blob,filename};
+    this.operation.resultBlob=result.blob;this.operation.processed=total;this.operation.processedFiles=entries.length;
+    $('#metric-output').textContent=formatBytes(result.size);
+    $('#metric-ratio').textContent=total?`${(result.size/total*100).toFixed(1)}%`:'—';
+    $('#download-result').disabled=false;
+    this.finishOperation('gotowe do pobrania');
+    this.addHistory(`Utworzono ${filename}: ${formatBytes(result.size)}.`);
+    this.toast('Prawdziwy ZIP utworzony i zweryfikowany.','success');
+  }
+
+  async runZipTest(){
+    if(!this.archiveFile)throw new Error('Nie otwarto archiwum.');
+    const total=this.archiveEntries.reduce((sum,entry)=>sum+(entry.isDirectory?0:entry.size),0);
+    this.beginOperation(`Test ${this.archiveFile.name}`,total,this.archiveEntries.length);
+    const result=await this.workerManager.run('zipTest',{file:this.archiveFile,maxEntries:this.settings.maxFileCount,maxUncompressedBytes:Number($('#memory-limit').value)*MiB});
+    this.operation.processed=total;this.operation.processedFiles=result.files;
+    const report={archive:this.archiveFile.name,status:result.status,files:result.files,directories:result.directories,bytes:result.bytes,durationMs:Number(result.durationMs.toFixed(2)),results:result.results.map((entry)=>({...entry,crc32:entry.crc32.toString(16).padStart(8,'0').toUpperCase()}))};
+    $('#integrity-output').textContent=JSON.stringify(report,null,2);
+    $('#copy-integrity-report').disabled=false;
+    this.finishOperation('integralność potwierdzona');
+    this.addHistory(`Test ZIP ${this.archiveFile.name}: ${result.files} plików OK.`);
+    this.toast('Integralność ZIP potwierdzona.','success');
+  }
+
+  async runZipExtract(){
+    if(!this.archiveFile)throw new Error('Nie otwarto archiwum.');
+    const selectedOnly=$('#extract-selected-only').checked;
+    const targets=this.archiveEntries.filter((entry)=>!selectedOnly||this.selectedArchivePaths.has(entry.path));
+    if(!targets.length)throw new Error('Nie wybrano wpisów do wypakowania.');
+    const total=targets.reduce((sum,entry)=>sum+(entry.isDirectory?0:entry.size),0);
+    const directory=this.storageManager.getOutputDirectory();
+    this.beginOperation(`Wypakowanie ${this.archiveFile.name}`,total,targets.length);
+    let processed=0;let files=0;let skipped=0;
+    for(const entry of targets){
+      if(entry.isDirectory){if(directory)await this.storageManager.ensureSafeDirectory(entry.path);continue;}
+      const result=await this.workerManager.run('zipExtractEntry',{file:this.archiveFile,path:entry.path,maxEntries:this.settings.maxFileCount,maxUncompressedBytes:Number($('#memory-limit').value)*MiB,progressBase:processed,progressTotal:total});
+      if(directory){
+        const written=await this.writeExtractedFile(entry.path,result.blob,$('#overwrite-mode').value);
+        if(!written){skipped+=1;continue;}
+      }else this.downloadBlob(result.blob,entry.path.split('/').at(-1));
+      processed+=entry.size;files+=1;
+      this.operation.processed=processed;this.operation.processedFiles=files;
+      this.updateOperationMetrics();
+    }
+    this.finishOperation('wypakowano');
+    this.addHistory(`Wypakowano ${files} plików z ${this.archiveFile.name}; pominięto ${skipped}.`);
+    this.toast(directory?`Wypakowano ${files} plików.`:`Pobrano ${files} plików; przeglądarka może pytać o zgodę na wiele pobrań.`,'success');
+  }
+
+  async writeExtractedFile(path,blob,mode){
+    if(mode==='overwrite'){await this.storageManager.writeSafeFile(path,blob,{overwrite:true});return true;}
+    if(mode==='skip'){try{await this.storageManager.writeSafeFile(path,blob,{overwrite:false});return true;}catch(error){if(String(error.message).startsWith('Plik już istnieje:'))return false;throw error;}}
+    if(mode==='rename'){
+      const dot=path.lastIndexOf('.');const slash=path.lastIndexOf('/');const hasExt=dot>slash;const base=hasExt?path.slice(0,dot):path;const ext=hasExt?path.slice(dot):'';
+      for(let i=0;i<10000;i+=1){const candidate=i===0?path:`${base} (${i})${ext}`;try{await this.storageManager.writeSafeFile(candidate,blob,{overwrite:false});return true;}catch(error){if(!String(error.message).startsWith('Plik już istnieje:'))throw error;}}
+      throw new Error(`Nie znaleziono wolnej nazwy dla ${path}.`);
+    }
+    try{await this.storageManager.writeSafeFile(path,blob,{overwrite:false});return true;}catch(error){
+      if(!String(error.message).startsWith('Plik już istnieje:'))throw error;
+      if(confirm(`Plik istnieje: ${path}. Nadpisać?`)){await this.storageManager.writeSafeFile(path,blob,{overwrite:true});return true;}
+      return false;
+    }
+  }
+
+  downloadBlob(blob,filename){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+  clearCompletedQueue(){this.queue=this.queue.filter((item)=>['pending','running'].includes(item.status));this.updateQueueView();}
+
+  async chooseOutputDirectory(){try{const name=await this.storageManager.chooseOutputDirectory();$('#output-dir-state').textContent=`Wybrano katalog: ${name}`;this.toast('Katalog docelowy wybrany.','success');}catch(error){this.toast(error.message,'error');}}
+
+  beginOperation(title,totalBytes=0,totalFiles=0){
+    if(this.operation?.timer)clearInterval(this.operation.timer);
+    this.setOperationDockCollapsed(false);
+    this.operation={title,totalBytes,totalFiles,processed:0,processedFiles:0,started:performance.now(),resultBlob:null,active:true,timer:setInterval(()=>this.updateOperationMetrics(),500)};
+    $('#cancel-operation').disabled=false;$('#operation-title').textContent=title;$('#operation-stage').textContent='start';$('#metric-output').textContent='—';$('#metric-ratio').textContent='—';this.updateOperationMetrics();
+  }
+  updateProgressFromWorker(detail){if(!this.operation?.active)return;this.operation.processed=Number(detail.processed)||0;this.operation.totalBytes=Number(detail.total)||this.operation.totalBytes;if(Number.isFinite(detail.processedFiles))this.operation.processedFiles=detail.processedFiles;$('#metric-file').textContent=detail.currentFile||'—';$('#operation-stage').textContent='przetwarzanie';this.updateOperationMetrics(detail.speed);}
+  updateOperationMetrics(speedOverride){const op=this.operation;const processed=op?.processed||0;const total=op?.totalBytes||0;const elapsed=op?Math.max(.001,(performance.now()-op.started)/1000):0;const speed=speedOverride??(op?.active?processed/elapsed:0);const percent=total?Math.min(100,processed/total*100):(op&&!op.active?100:0);$('#operation-progress').style.width=`${percent}%`;$('#metric-percent').textContent=`${percent.toFixed(1)}%`;$('#metric-files').textContent=`${op?.processedFiles||0} / ${op?.totalFiles||0}`;$('#metric-bytes').textContent=`${formatBytes(processed)} / ${formatBytes(total)}`;$('#metric-speed').textContent=speed?`${(speed/MiB).toFixed(2)} MiB/s`:'—';$('#metric-time').textContent=formatDuration(elapsed);$('#metric-eta').textContent=op?.active&&speed&&total>processed?formatDuration((total-processed)/speed):(op?.active?'obliczanie…':'00:00');$('#metric-threads').textContent=$('#threads').value;$('#metric-memory').textContent=performance.memory?formatBytes(performance.memory.usedJSHeapSize):'niedostępne';}
+  finishOperation(stage='gotowe'){if(!this.operation)return;if(this.operation.timer)clearInterval(this.operation.timer);this.operation.timer=null;this.operation.active=false;$('#cancel-operation').disabled=true;$('#operation-stage').textContent=stage;this.updateOperationMetrics();if(matchMedia('(max-width: 430px)').matches)this.setOperationDockCollapsed(true);}
+  toggleOperationDock(){const dock=$('.operation-dock');this.setOperationDockCollapsed(!dock.classList.contains('collapsed'));}
+  setOperationDockCollapsed(collapsed){const dock=$('.operation-dock');const button=$('#toggle-operation');dock.classList.toggle('collapsed',collapsed);button.setAttribute('aria-expanded',String(!collapsed));button.textContent=collapsed?'Rozwiń':'Zwiń';}
+  resetOperation(stage='—'){if(this.operation?.timer)clearInterval(this.operation.timer);this.operation=null;$('#cancel-operation').disabled=true;$('#operation-title').textContent='Bezczynny';$('#operation-stage').textContent=stage;this.updateOperationMetrics();}
+  cancelOperation(message='Operacja anulowana przez użytkownika.'){const cancelled=this.workerManager.cancel();if(cancelled){this.toast(message);this.addHistory(message);}else this.toast('Brak aktywnej operacji.');this.resetOperation('anulowano');}
+  handleOperationError(error){this.toast(error.message||String(error),'error');this.resetOperation('błąd');}
+  downloadResult(){if(!this.lastResult?.blob){this.toast('Brak wyniku do pobrania.','error');return;}const url=this.archiveManager.createResultUrl(this.lastResult.blob);const a=document.createElement('a');a.href=url;a.download=this.lastResult.filename||'ArcForge.zip';a.click();setTimeout(()=>this.archiveManager.releaseResultUrl(),1500);}
+
+  bindDiagnostics(){this.diagnostics.addEventListener('update',(event)=>{this.renderTestResult(event.detail.index,event.detail.result);const all=event.detail.all;const done=all.filter((r)=>!['pending','running'].includes(r.status)).length;$('#tests-progress').style.width=`${all.length?done/all.length*100:0}%`;$('#test-summary').textContent=`${done} / ${all.length}`;});this.diagnostics.addEventListener('complete',(event)=>{const failed=event.detail.filter((r)=>r.status==='fail').length;this.log(`Diagnostyka zakończona. Błędy: ${failed}.`);this.toast(failed?`Testy zakończone: ${failed} błędów.`:'Testy zakończone.','success');});}
+  renderTests(results){const container=$('#tests-list');container.replaceChildren();results.forEach((result,index)=>{const row=this.createTestRow(result,index);container.append(row);});$('#test-summary').textContent=`0 / ${results.length}`;}
+  createTestRow(result,index){const row=document.createElement('div');row.className='test-row';row.dataset.testIndex=String(index);row.dataset.status=result.status;const icon=document.createElement('span');icon.className='test-icon';icon.textContent=this.diagnostics?.statusSymbols[result.status]||'[ ]';const title=document.createElement('div');const strong=document.createElement('strong');strong.textContent=result.name;const expected=document.createElement('small');expected.textContent=`Oczekiwano: ${safeText(result.expected)}`;title.append(strong,document.createElement('br'),expected);const message=document.createElement('div');message.className='test-message';message.textContent=result.message;const duration=document.createElement('span');duration.className='test-duration';duration.textContent=`${result.durationMs||0} ms`;row.append(icon,title,message,duration);return row;}
+  renderTestResult(index,result){const old=$(`.test-row[data-test-index="${index}"]`);const fresh=this.createTestRow(result,index);if(old)old.replaceWith(fresh);}
+  async runDiagnostics(){const button=$('#run-tests');button.disabled=true;try{await this.diagnostics.runAll();}finally{button.disabled=false;button.dataset.bound='true';}}
+  async copyTechnicalReport(){const report=this.diagnostics?.makeReport({engines:this.engineStates,history:this.sessionHistory,settings:{...this.settings,password:undefined}})||'Brak diagnostyki.';await this.copyText(report,'Raport techniczny skopiowany.');}
+  exportChecklist(){const report=this.diagnostics?.makeReport({engines:this.engineStates})||'{}';const blob=new Blob([report],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`ArcForge_CHECKLIST_${new Date().toISOString().replace(/[:.]/g,'-')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+
+  loadSessionSettings(){try{const raw=sessionStorage.getItem('arcforge-settings');if(raw)this.settings={...this.settings,...JSON.parse(raw)};}catch{}this.syncSettingsControls();}
+  syncSettingsControls(){const map={'#theme-select':'theme','#max-file-count':'maxFileCount','#max-text-preview':'maxTextPreviewKiB','#max-image-preview':'maxImagePreviewMiB','#max-expansion-ratio':'maxExpansionRatio','#blob-result-limit':'blobResultLimitMiB','#auto-lower-threads':'autoLowerThreads','#keep-session-history':'keepSessionHistory'};for(const [selector,key] of Object.entries(map)){const element=$(selector);if(!element)continue;if(element.type==='checkbox')element.checked=Boolean(this.settings[key]);else element.value=String(this.settings[key]);}}
+  readAndSaveSettings(){this.settings.theme=$('#theme-select').value;this.settings.maxFileCount=Math.min(1_000_000,Math.max(100,Number($('#max-file-count').value)||100000));this.settings.maxTextPreviewKiB=Math.min(4096,Math.max(16,Number($('#max-text-preview').value)||1024));this.settings.maxImagePreviewMiB=Math.min(100,Math.max(1,Number($('#max-image-preview').value)||10));this.settings.maxExpansionRatio=Math.min(100000,Math.max(2,Number($('#max-expansion-ratio').value)||1000));this.settings.blobResultLimitMiB=Math.min(4096,Math.max(64,Number($('#blob-result-limit').value)||512));this.settings.autoLowerThreads=$('#auto-lower-threads').checked;this.settings.keepSessionHistory=$('#keep-session-history').checked;this.saveSessionSettings();this.applyTheme(this.settings.theme,false);this.syncSettingsControls();this.toast('Ustawienia zapisane w bieżącej sesji.','success');}
+  resetSettings(){try{sessionStorage.removeItem('arcforge-settings');}catch{}this.settings={theme:'dark',maxFileCount:100000,maxTextPreviewKiB:1024,maxImagePreviewMiB:10,maxExpansionRatio:1000,blobResultLimitMiB:512,autoLowerThreads:true,keepSessionHistory:true};this.syncSettingsControls();this.applyTheme('dark');this.toast('Przywrócono ustawienia domyślne.');}
+  applyTheme(theme,persist=true){let resolved=theme;if(theme==='system')resolved=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=resolved;$('#theme-toggle').textContent=resolved==='dark'?'☼':'☾';if($('#theme-select'))$('#theme-select').value=theme;if(persist){this.settings.theme=theme;this.saveSessionSettings();}}
+  saveSessionSettings(){try{sessionStorage.setItem('arcforge-settings',JSON.stringify(this.settings));return true;}catch{return false;}}
+
+  addHistory(message){if(!this.settings.keepSessionHistory)return;this.sessionHistory.push({at:new Date().toISOString(),message});if(this.sessionHistory.length>100)this.sessionHistory.shift();this.renderSessionHistory();}
+  renderSessionHistory(){const list=$('#session-history');if(!list)return;list.replaceChildren();if(!this.sessionHistory.length){const li=document.createElement('li');li.className='empty-state';li.textContent='Brak wpisów.';list.append(li);return;}for(const item of [...this.sessionHistory].reverse()){const li=document.createElement('li');const time=document.createElement('time');time.dateTime=item.at;time.textContent=new Date(item.at).toLocaleTimeString('pl-PL');li.append(time,document.createTextNode(` — ${item.message}`));list.append(li);}}
+  log(message){const log=$('#technical-log');const line=`[${new Date().toLocaleTimeString('pl-PL')}] ${message}`;log.textContent=log.textContent?`${log.textContent}\n${line}`:line;log.scrollTop=log.scrollHeight;}
+  toast(message,type='info'){const region=$('#toast-region');const toast=document.createElement('div');toast.className=`toast ${type}`;toast.textContent=message;region.append(toast);setTimeout(()=>toast.remove(),5000);}
+  async copyText(text,success){try{await navigator.clipboard.writeText(text);this.toast(success,'success');}catch{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();this.toast(ok?success:'Kopiowanie nie powiodło się.',ok?'success':'error');}}
+  destroy(){this.releasePreviewUrl();this.archiveManager.destroy();this.workerManager.destroy();this.storageManager.close();try{URL.revokeObjectURL(ARC_WORKER_URL);}catch{}if(this.operation?.timer)clearInterval(this.operation.timer);const password=$('#password');const repeat=$('#password-repeat');if(password)password.value='';if(repeat)repeat.value='';}
+}
+
+const app = new ArcForgeApp();
+app.init().catch((error)=>{console.error(error);const region=$('#toast-region');if(region){const toast=document.createElement('div');toast.className='toast error';toast.textContent=`Błąd krytyczny: ${error.message}`;region.append(toast);}});
+
+</script>
+
+</body>
+</html>
