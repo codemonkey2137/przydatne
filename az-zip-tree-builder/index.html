@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#1F381F">
+  <meta name="description" content="Generator drzewa folderów a-z na N poziomów i pakowanie do ZIP (store/deflate), z opcjonalnym plikiem na końcu każdego liścia oraz unikatową ikonką 1x1 na folder + BAT do ustawienia ikon w Windows.">
+  <meta name="application-name" content="AZ ZIP Tree Builder">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231F381F'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' font-size='40' fill='%23ABBC1F' font-family='monospace'%3EZ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cipka.neocities.org/a.css">
+  <title>AZ ZIP Tree Builder</title>
+
+  <style>
+    :root{
+      --bg:#1F381F; --bg2:#406240; --fg:#ABBC1F; --fg2:#9BAC1F;
+      --pad:2.2vh; --r:1.6vh; --gap:1.6vh;
+      --max:120ch; --fs:clamp(1rem, 1.3vw, 1.15rem); --fs2:clamp(0.95rem, 1.1vw, 1.05rem);
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:radial-gradient(120vw 90vh at 50% -10vh, #406240 0%, #1F381F 55%, #1F381F 100%);
+      color:var(--fg);
+      font-family:Minecraftia, joystixmonospace, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size:var(--fs);
+      line-height:1.35;
+    }
+    .wrap{min-height:100%;display:flex;justify-content:center;padding:calc(var(--pad)*1.2) var(--pad);box-sizing:border-box}
+    .panel{
+      width:min(96vw,var(--max));
+      background:linear-gradient(180deg, rgba(64,98,64,.55), rgba(31,56,31,.75));
+      border:0.18vh solid rgba(171,188,31,.25);
+      border-radius:calc(var(--r)*1.2);
+      box-shadow:0 1.6vh 4vh rgba(0,0,0,.35);
+      padding:calc(var(--pad)*1.2);
+      box-sizing:border-box;
+      display:flex;flex-direction:column;gap:calc(var(--gap)*1.2);
+      outline:none;
+    }
+    .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--gap)}
+    .title{display:flex;flex-direction:column;gap:0.6vh;max-width:78ch}
+    .title h1{margin:0;font-size:clamp(1.2rem,2.2vw,1.8rem);letter-spacing:0.06em;font-weight:700}
+    .title .sub{color:var(--fg2);font-size:var(--fs2);opacity:.95}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap);align-items:stretch}
+    .card{
+      grid-column:span 12;
+      border:0.18vh solid rgba(171,188,31,.22);
+      border-radius:calc(var(--r)*1.1);
+      background:rgba(31,56,31,.45);
+      padding:calc(var(--pad)*0.9);
+      box-sizing:border-box;
+      display:flex;flex-direction:column;gap:calc(var(--gap)*0.9);
+    }
+    .row{display:flex;flex-wrap:wrap;gap:var(--gap);align-items:flex-end}
+    label{display:flex;flex-direction:column;gap:0.8vh;min-width:min(92vw,34ch);flex:1 1 34ch}
+    .hint{color:rgba(171,188,31,.8);font-size:var(--fs2);opacity:.95}
+    input[type="number"], input[type="text"], select, input[type="file"]{
+      width:100%;box-sizing:border-box;padding:1.2vh 1.4vh;
+      border-radius:calc(var(--r)*0.9);
+      border:0.18vh solid rgba(171,188,31,.35);
+      background:rgba(0,0,0,.22);
+      color:var(--fg);
+      font:inherit;outline:none;
+    }
+    input[type="number"]:focus, input[type="text"]:focus, select:focus, input[type="file"]:focus{
+      border-color:rgba(171,188,31,.85);
+      box-shadow:0 0 0 0.35vh rgba(171,188,31,.2);
+    }
+    .checks{display:flex;flex-wrap:wrap;gap:calc(var(--gap)*1.0);align-items:center}
+    .chk{display:flex;gap:1.2vh;align-items:center;padding:1vh 1.2vh;border-radius:calc(var(--r)*0.9);border:0.18vh solid rgba(171,188,31,.2);background:rgba(0,0,0,.14);user-select:none}
+    .chk input{width:2.2vh;height:2.2vh;accent-color:var(--fg)}
+    .btns{display:flex;flex-wrap:wrap;gap:var(--gap);align-items:center;justify-content:flex-end}
+    button{
+      appearance:none;border:0.18vh solid rgba(171,188,31,.45);
+      background:rgba(0,0,0,.2);
+      color:var(--fg);
+      padding:1.25vh 2.1vh;border-radius:calc(var(--r)*0.9);
+      font:inherit;letter-spacing:0.04em;cursor:pointer;min-width:18ch;
+    }
+    button:focus{outline:none;box-shadow:0 0 0 0.35vh rgba(171,188,31,.22);border-color:rgba(171,188,31,.9)}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .danger{border-color:rgba(171,188,31,.55);background:rgba(0,0,0,.28)}
+    .status{display:flex;flex-direction:column;gap:1.2vh}
+    .bar{width:100%;height:2.2vh;border-radius:999vh;border:0.18vh solid rgba(171,188,31,.35);background:rgba(0,0,0,.2);overflow:hidden}
+    .fill{height:100%;width:0%;background:linear-gradient(90deg, rgba(155,172,31,.55), rgba(171,188,31,.95));border-radius:999vh;transition:width 120ms linear}
+    .mono{font-size:var(--fs2);color:rgba(171,188,31,.9);white-space:pre-wrap;word-break:break-word}
+    .log{height:min(32vh,44vw);overflow:auto;padding:1.2vh 1.4vh;border-radius:calc(var(--r)*0.9);border:0.18vh solid rgba(171,188,31,.22);background:rgba(0,0,0,.18)}
+    .kbd{padding:0.2vh 0.9vh;border-radius:0.8vh;border:0.18vh solid rgba(171,188,31,.25);background:rgba(0,0,0,.16);color:var(--fg2)}
+    @media (min-width: 70rem){ .card.half{grid-column:span 6} }
+  </style>
+
+  <!-- zip.js: API w tej wersji NIE ma zip.Compression.DEFLATE, dlatego używamy stringów "STORE"/"DEFLATE" -->
+  <script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.48/dist/zip-full.min.js"></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <main class="panel" tabindex="0">
+      <div class="top">
+        <div class="title">
+          <h1>AZ ZIP Tree Builder</h1>
+          <div class="sub">Drzewo a–z na N poziomów, ZIP STORE/DEFLATE, opcjonalny plik w liściach, ikonki 1x1 + BAT do atrybutów. Nawigacja pilotem/klawiaturą: <span class="kbd">TAB</span> / <span class="kbd">ENTER</span>.</div>
+        </div>
+      </div>
+
+      <section class="grid">
+        <div class="card half">
+          <div class="row">
+            <label>
+              Poziomy (N)
+              <input id="levels" type="number" inputmode="numeric" min="1" max="8" step="1" value="3">
+              <div class="hint">Rośnie jak 26^N. N=4 to już 475k liści.</div>
+            </label>
+
+            <label>
+              Nazwa ZIP
+              <input id="zipname" type="text" value="az-tree.zip" autocomplete="off" spellcheck="false">
+              <div class="hint">Jeśli nie ma .zip – dopnę.</div>
+            </label>
+          </div>
+
+          <div class="row">
+            <label>
+              Kompresja
+              <select id="compression">
+                <option value="STORE">STORE (szybko, bez kompresji)</option>
+                <option value="DEFLATE">DEFLATE (lekka kompresja)</option>
+              </select>
+              <div class="hint">STORE = mniej CPU. DEFLATE = mniejszy ZIP.</div>
+            </label>
+
+            <label>
+              Poziom (DEFLATE)
+              <input id="level" type="number" inputmode="numeric" min="1" max="9" step="1" value="3">
+              <div class="hint">1–3 lekko, 9 ciężko.</div>
+            </label>
+          </div>
+
+          <div class="checks">
+            <label class="chk"><input id="addLeafFile" type="checkbox"><span>Plik w każdym liściu</span></label>
+            <label class="chk"><input id="icons" type="checkbox" checked><span>Unikatowa ikonka 1x1 na folder</span></label>
+            <label class="chk"><input id="bat" type="checkbox" checked><span>Dołącz BAT do ustawiania ikon</span></label>
+          </div>
+
+          <div class="row" id="leafBlock" style="display:none">
+            <label>
+              Wybierz plik do kopiowania do każdego liścia
+              <input id="leafFile" type="file">
+              <div class="hint">Doda do każdego folderu na najgłębszym poziomie.</div>
+            </label>
+            <label>
+              Nazwa pliku w ZIP (opcjonalnie)
+              <input id="leafName" type="text" value="" autocomplete="off" spellcheck="false">
+              <div class="hint">Puste = oryginalna nazwa.</div>
+            </label>
+          </div>
+        </div>
+
+        <div class="card half">
+          <div class="status">
+            <div class="bar"><div id="fill" class="fill"></div></div>
+            <div id="stats" class="mono">Gotowe.</div>
+            <div class="log mono" id="log" tabindex="0"></div>
+          </div>
+
+          <div class="btns">
+            <button id="start">Start</button>
+            <button id="cancel" class="danger" disabled>Cancel</button>
+            <button id="clear" disabled>Wyczyść log</button>
+          </div>
+
+          <div class="hint">Ten build leci porcjami (yield do UI), więc nie powinien zabić przeglądarki tak łatwo. Ale jak ustawisz N absurdalne, to i tak będzie bolało.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    const alphabet = Array.from({length:26}, (_,i)=>String.fromCharCode(97+i));
+
+    const ui = {
+      levels: $("levels"), zipname: $("zipname"),
+      compression: $("compression"), level: $("level"),
+      addLeafFile: $("addLeafFile"), leafBlock: $("leafBlock"),
+      leafFile: $("leafFile"), leafName: $("leafName"),
+      icons: $("icons"), bat: $("bat"),
+      start: $("start"), cancel: $("cancel"), clear: $("clear"),
+      fill: $("fill"), stats: $("stats"), log: $("log"),
+    };
+
+    let abort = false;
+
+    ui.addLeafFile.addEventListener("change", ()=>{
+      ui.leafBlock.style.display = ui.addLeafFile.checked ? "flex" : "none";
+    });
+
+    ui.clear.addEventListener("click", ()=>{
+      ui.log.textContent = "";
+      ui.clear.disabled = true;
+    });
+
+    function logLine(s){
+      ui.log.textContent += (ui.log.textContent ? "\n" : "") + s;
+      ui.log.scrollTop = ui.log.scrollHeight;
+      ui.clear.disabled = ui.log.textContent.length === 0;
+    }
+
+    function clampInt(v, a, b, d){
+      const n = Number(v);
+      if(!Number.isFinite(n)) return d;
+      return Math.max(a, Math.min(b, Math.trunc(n)));
+    }
+
+    function normalizeZipName(name){
+      let n = (name || "").trim();
+      if(!n) n = "az-tree.zip";
+      if(!/\.zip$/i.test(n)) n += ".zip";
+      return n;
+    }
+
+    function pow26(n){
+      let x = 1;
+      for(let i=0;i<n;i++) x *= 26;
+      return x;
+    }
+
+    function totalFolders(levels){
+      let sum = 0;
+      let p = 26;
+      for(let d=1; d<=levels; d++){
+        sum += p;
+        p *= 26;
+      }
+      return sum;
+    }
+
+    function nowMs(){ return (performance && performance.now) ? performance.now() : Date.now(); }
+
+    function fmt(n){ return n.toLocaleString("pl-PL"); }
+
+    function pct(a,b){
+      if(!b) return 0;
+      return Math.max(0, Math.min(100, (a/b)*100));
+    }
+
+    function sleep0(){ return new Promise(r=>setTimeout(r,0)); }
+
+    function u32(x){ return x >>> 0; }
+
+    function fnv1a(str){
+      let h = 0x811c9dc5;
+      for(let i=0;i<str.length;i++){
+        h ^= str.charCodeAt(i);
+        h = u32(Math.imul(h, 0x01000193));
+      }
+      return h;
+    }
+
+    function hslToRgb(h, s, l){
+      h = ((h % 360) + 360) % 360;
+      s = Math.max(0, Math.min(1, s));
+      l = Math.max(0, Math.min(1, l));
+      const c = (1 - Math.abs(2*l - 1)) * s;
+      const x = c * (1 - Math.abs(((h/60) % 2) - 1));
+      const m = l - c/2;
+      let r=0,g=0,b=0;
+      if(h<60){ r=c; g=x; b=0; }
+      else if(h<120){ r=x; g=c; b=0; }
+      else if(h<180){ r=0; g=c; b=x; }
+      else if(h<240){ r=0; g=x; b=c; }
+      else if(h<300){ r=x; g=0; b=c; }
+      else { r=c; g=0; b=x; }
+      return { r: Math.round((r+m)*255), g: Math.round((g+m)*255), b: Math.round((b+m)*255) };
+    }
+
+    function makePng1x1(r,g,b){
+      const canvas = document.createElement("canvas");
+      canvas.width = 1; canvas.height = 1;
+      const ctx = canvas.getContext("2d", {alpha:true});
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(0,0,1,1);
+      const dataUrl = canvas.toDataURL("image/png");
+      const bin = atob(dataUrl.split(",")[1]);
+      const u8 = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+      return u8;
+    }
+
+    function makeIco1x1(r,g,b){
+      const bytes = [];
+      const push16 = (v)=>{ bytes.push(v & 255, (v>>8) & 255); };
+      const push32 = (v)=>{ bytes.push(v & 255, (v>>8) & 255, (v>>16) & 255, (v>>24) & 255); };
+
+      push16(0); push16(1); push16(1);
+      bytes.push(1); bytes.push(1); bytes.push(0); bytes.push(0);
+      push16(1); push16(32);
+
+      const imgOffset = 6 + 16;
+
+      const dib = [];
+      const dPush16 = (v)=>{ dib.push(v & 255, (v>>8) & 255); };
+      const dPush32 = (v)=>{ dib.push(v & 255, (v>>8) & 255, (v>>16) & 255, (v>>24) & 255); };
+
+      dPush32(40);
+      dPush32(1);
+      dPush32(2);
+      dPush16(1);
+      dPush16(32);
+      dPush32(0);
+      dPush32(0);
+      dPush32(0); dPush32(0); dPush32(0); dPush32(0);
+
+      const bgra = [b & 255, g & 255, r & 255, 255];
+      const andMask = [0,0,0,0];
+
+      const img = new Uint8Array(dib.length + bgra.length + andMask.length);
+      img.set(dib, 0);
+      img.set(bgra, dib.length);
+      img.set(andMask, dib.length + bgra.length);
+
+      const imgSize = img.length;
+
+      push32(imgSize);
+      push32(imgOffset);
+
+      const out = new Uint8Array(imgOffset + imgSize);
+      out.set(bytes, 0);
+      out.set(img, imgOffset);
+      return out;
+    }
+
+    function makeDesktopIni(iconName){
+      const txt =
+`[.ShellClassInfo]
+IconResource=${iconName},0
+[ViewState]
+Mode=
+Vid=
+FolderType=Generic
+`;
+      return new TextEncoder().encode(txt);
+    }
+
+    function makeBat(){
+      const txt =
+`@echo off
+setlocal EnableExtensions EnableDelayedExpansion
+cd /d "%~dp0"
+for /f "delims=" %%D in ('dir /ad /b /s') do (
+  if exist "%%D\\desktop.ini" (
+    attrib -h -s "%%D\\desktop.ini" >nul 2>nul
+    attrib +h +s "%%D\\desktop.ini" >nul 2>nul
+    attrib +s "%%D" >nul 2>nul
+  )
+)
+if exist "%cd%\\desktop.ini" (
+  attrib -h -s "%cd%\\desktop.ini" >nul 2>nul
+  attrib +h +s "%cd%\\desktop.ini" >nul 2>nul
+  attrib +s "%cd%" >nul 2>nul
+)
+echo OK.
+pause
+`;
+      return new TextEncoder().encode(txt);
+    }
+
+    async function fileToUint8(file){
+      const buf = await file.arrayBuffer();
+      return new Uint8Array(buf);
+    }
+
+    function setUiRunning(r){
+      ui.start.disabled = r;
+      ui.cancel.disabled = !r;
+      ui.levels.disabled = r;
+      ui.zipname.disabled = r;
+      ui.compression.disabled = r;
+      ui.level.disabled = r;
+      ui.addLeafFile.disabled = r;
+      ui.leafFile.disabled = r;
+      ui.leafName.disabled = r;
+      ui.icons.disabled = r;
+      ui.bat.disabled = r;
+    }
+
+    function setProgress(done, total){
+      const p = pct(done, total);
+      ui.fill.style.width = `${p}%`;
+    }
+
+    async function buildZip(){
+      abort = false;
+
+      const levels = clampInt(ui.levels.value, 1, 8, 3);
+      const zname = normalizeZipName(ui.zipname.value);
+      const comp = ui.compression.value === "DEFLATE" ? "DEFLATE" : "STORE";
+      const lvl = clampInt(ui.level.value, 1, 9, 3);
+
+      const wantLeaf = !!ui.addLeafFile.checked;
+      const wantIcons = !!ui.icons.checked;
+      const wantBat = !!ui.bat.checked;
+
+      let leafBytes = null;
+      let leafZipName = "";
+      if(wantLeaf){
+        const f = ui.leafFile.files && ui.leafFile.files[0] ? ui.leafFile.files[0] : null;
+        if(!f) throw new Error("Zaznaczyłaś/eś plik do liści, ale nie wybrałaś/eś pliku.");
+        leafBytes = await fileToUint8(f);
+        leafZipName = (ui.leafName.value || "").trim() || f.name || "leaf.bin";
+      }
+
+      const leaves = pow26(levels);
+      const foldersTotal = totalFolders(levels);
+      const leafFiles = wantLeaf ? leaves : 0;
+      const rootFiles = wantBat ? 1 : 0;
+      const iconTriples = wantIcons ? foldersTotal * 3 : 0;
+      const rootIconPair = wantIcons ? 2 : 0;
+
+      const totalOps = foldersTotal + iconTriples + leafFiles + rootFiles + rootIconPair;
+
+      ui.stats.textContent = "Start...";
+      ui.log.textContent = "";
+      ui.clear.disabled = true;
+      ui.fill.style.width = "0%";
+
+      logLine(`Ustawienia: N=${levels}, liści=${fmt(leaves)}, folderów=${fmt(foldersTotal)}, kompresja=${comp}${comp==="DEFLATE" ? ` (level ${lvl})` : ""}`);
+      if(wantLeaf) logLine(`Plik w liściu: ${leafZipName} (${fmt(leafBytes.length)} bajtów)`);
+      if(wantIcons) logLine(`Ikony: per folder icon.ico + desktop.ini + 1x1 icon.png`);
+      if(wantBat) logLine(`BAT: SetFolderIcons.bat w katalogu głównym ZIP`);
+      logLine(`Operacji (szacunek): ${fmt(totalOps)}`);
+
+      const t0 = nowMs();
+
+      const writer = new zip.BlobWriter("application/zip");
+      const zipWriter = new zip.ZipWriter(writer, { bufferedWrite: true });
+
+      let done = 0;
+      let createdFolders = 0, createdLeafFiles = 0, createdIconFiles = 0, createdIniFiles = 0, createdPngFiles = 0;
+
+      const upd = (extra="")=>{
+        const t = nowMs();
+        const elapsed = Math.max(0.001, (t - t0) / 1000);
+        const rate = done / elapsed;
+        const left = Math.max(0, totalOps - done);
+        const eta = rate > 0 ? (left / rate) : 0;
+        ui.stats.textContent =
+`Postęp: ${pct(done,totalOps).toFixed(2)}%
+done: ${fmt(done)} / ${fmt(totalOps)}
+foldery: ${fmt(createdFolders)}  ico: ${fmt(createdIconFiles)}  ini: ${fmt(createdIniFiles)}  png: ${fmt(createdPngFiles)}  liście: ${fmt(createdLeafFiles)}
+czas: ${elapsed.toFixed(1)}s  tempo: ${rate.toFixed(1)}/s  ETA: ${eta.toFixed(1)}s${extra ? "\n"+extra : ""}`;
+        setProgress(done, totalOps);
+      };
+
+      const addDir = async (path)=>{
+        if(abort) throw new Error("Anulowano.");
+        await zipWriter.add(path.endsWith("/") ? path : (path + "/"), new zip.TextReader(""));
+        createdFolders++; done++;
+      };
+
+      const addBytes = async (path, bytes, options)=>{
+        if(abort) throw new Error("Anulowano.");
+        await zipWriter.add(path, new zip.Uint8ArrayReader(bytes), options || undefined);
+        done++;
+      };
+
+      const baseOptions = comp === "DEFLATE"
+        ? { level: lvl, compression: "DEFLATE" }
+        : { compression: "STORE" };
+
+      const iconOptions = { compression: "STORE" };
+
+      if(wantBat){
+        await addBytes("SetFolderIcons.bat", makeBat(), iconOptions);
+        logLine("Dodano: SetFolderIcons.bat");
+      }
+
+      if(wantIcons){
+        await addBytes("root.ico", makeIco1x1(171,188,31), iconOptions);
+        await addBytes("desktop.ini", makeDesktopIni("root.ico"), iconOptions);
+        done++; done++;
+      }
+
+      const yieldEvery = 260;
+      let tick = 0;
+
+      const visit = async (prefix, depth)=>{
+        if(abort) throw new Error("Anulowano.");
+
+        if(depth === levels){
+          if(wantLeaf){
+            await addBytes(`${prefix}${leafZipName}`, leafBytes, baseOptions);
+            createdLeafFiles++;
+          }
+          return;
+        }
+
+        for(const ch of alphabet){
+          const p = `${prefix}${ch}/`;
+          await addDir(p);
+
+          if(wantIcons){
+            const h = fnv1a(p);
+            const hue = h % 360;
+            const rgb = hslToRgb(hue, 0.78, 0.52);
+
+            await addBytes(`${p}icon.ico`, makeIco1x1(rgb.r, rgb.g, rgb.b), iconOptions); createdIconFiles++;
+            await addBytes(`${p}desktop.ini`, makeDesktopIni("icon.ico"), iconOptions); createdIniFiles++;
+            await addBytes(`${p}icon.png`, makePng1x1(rgb.r, rgb.g, rgb.b), iconOptions); createdPngFiles++;
+
+            done += 2;
+          }
+
+          tick++;
+          if(tick % yieldEvery === 0){ upd(); await sleep0(); }
+
+          await visit(p, depth+1);
+
+          tick++;
+          if(tick % yieldEvery === 0){ upd(); await sleep0(); }
+        }
+      };
+
+      upd("Tworzenie drzewa...");
+      await visit("", 0);
+
+      upd("Finalizacja ZIP...");
+      await zipWriter.close();
+      const blob = await writer.getData();
+
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = zname;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+
+      upd(`Gotowe: ${fmt(blob.size)} bajtów ZIP`);
+      logLine(`Gotowe: ${zname} (${fmt(blob.size)} bajtów)`);
+    }
+
+    ui.cancel.addEventListener("click", ()=>{
+      abort = true;
+      ui.cancel.disabled = true;
+      logLine("Cancel: zatrzymam przy najbliższym bezpiecznym kroku...");
+    });
+
+    ui.start.addEventListener("click", async ()=>{
+      setUiRunning(true);
+      try{ await buildZip(); }
+      catch(e){
+        ui.stats.textContent = `Błąd: ${e && e.message ? e.message : String(e)}`;
+        logLine(`Błąd: ${e && e.message ? e.message : String(e)}`);
+      }finally{
+        setUiRunning(false);
+      }
+    });
+  </script>
+</body>
+</html>
