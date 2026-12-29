@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Konwerter filmów do prawdziwego 3GP z H.263 i AMR-NB, w stylu telefonów z 2005 roku."><meta name="theme-color" content="#252c23">
+<title>MMS 2005 — kieszonkowa masakra pikseli</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#181c18;--panel:#252c23;--lcd:#c7d7a1;--ink:#24351c;--line:#4e5947;--muted:#a9b5a2;--accent:#d2ed87}body{margin:0;background:var(--bg);color:#e6eadf;font:15px/1.5 system-ui,sans-serif}main{max-width:980px;margin:auto;padding:16px}header{display:flex;align-items:center;gap:12px;padding:8px 0 18px}h1{font-size:clamp(25px,6vw,42px);line-height:1;margin:0;letter-spacing:-.06em}header small{color:var(--muted);font-family:monospace} .logo{width:48px;height:62px;border:3px solid #87937c;border-radius:12px;background:#353f30;display:grid;place-items:center;flex:none}.logo span{background:var(--lcd);color:var(--ink);font:700 13px monospace;padding:5px;border:2px solid #171d16;box-shadow:0 12px 0 -7px #c7d7a1} .layout{display:grid;gap:12px}section{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:14px;min-width:0}h2{font-size:16px;margin:0 0 12px;letter-spacing:.06em;text-transform:uppercase}label{display:block;color:#dce4d6;font-size:13px;font-weight:600}select,input,button,a.download{font:inherit}select,input[type=number]{display:block;width:100%;min-height:44px;background:#151b15;border:1px solid #65745c;color:#f1f5ea;border-radius:5px;padding:8px}input[type=range]{width:100%;accent-color:var(--accent);height:44px;margin:0}input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}button,a.download{min-height:44px;border:1px solid #788769;background:#35402e;color:#f2f6eb;border-radius:5px;padding:10px 12px;cursor:pointer;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:6px}button:hover,a.download:hover{background:#46563b}button:active{transform:translateY(1px)}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e6ff99;outline-offset:3px}button:disabled,select:disabled,input:disabled{opacity:.5;cursor:not-allowed}button.primary,a.download{background:var(--accent);color:#17220d;font-weight:800;border-color:#a6c45f}button.primary:hover,a.download:hover{background:#e8ffaf}button[aria-pressed=true]{background:var(--lcd);color:var(--ink);border-color:#e1f4b2;font-weight:700}.presets,.actions{display:flex;gap:6px;flex-wrap:wrap}.presets button{flex:1 1 98px;font-size:13px;line-height:1.3}.presets small{display:block;font-weight:400}.presets button span{display:block}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.wide{grid-column:1/-1}.check{display:flex;gap:8px;align-items:center;min-height:44px}.drop{position:relative;display:grid;place-items:center;min-height:96px;text-align:center;border:2px dashed #7e926b;border-radius:8px;padding:14px;cursor:pointer}.drop.drag{background:#47583b}.drop input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.drop:focus-within{outline:3px solid var(--accent)}.muted,small{color:var(--muted)}.file{overflow-wrap:anywhere;font-size:13px;margin:8px 0 0}.estimate{background:#141c13;color:#c7d7a1;padding:10px;font:13px/1.5 monospace;border-radius:4px;margin:12px 0}.actions button{flex:1}.screen{background:#090c08;border:8px solid #414a37;border-radius:12px;min-height:190px;display:grid;place-items:center;overflow:hidden;padding:7px}.screen video{display:block;width:100%;max-height:300px;aspect-ratio:4/3;object-fit:contain;image-rendering:pixelated;background:#090c08}.screen .empty{color:var(--lcd);font:14px monospace;text-align:center;padding:20px}.screen [hidden],[hidden]{display:none!important}.status{background:var(--lcd);color:var(--ink);font:13px/1.5 monospace;padding:12px;border:3px inset #99aa7c;overflow-wrap:anywhere;white-space:pre-wrap;min-height:88px}progress{width:100%;height:12px;accent-color:var(--accent);margin:10px 0} .result{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.result strong{font:700 22px monospace;color:var(--accent)}pre{font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted)}details{margin-top:10px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}footer{color:var(--muted);font-size:12px;margin:15px 0}footer a{color:var(--accent)}.tag{font:12px monospace;color:var(--lcd);margin-left:auto;white-space:nowrap} @media(min-width:740px){.layout{grid-template-columns:1.1fr .9fr}.right{grid-column:2;grid-row:1/3;align-self:start}}@media(max-width:350px){main{padding:9px}section{padding:10px}.tag{display:none}.fields{gap:7px}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body><main>
+<header><div class="logo" aria-hidden="true"><span>3GP</span></div><div><h1>MMS 2005</h1><small>VIDEO MESSAGE · 8 kHz · 2G</small></div><span class="tag">▮▮▮▯ G</span></header>
+<div class="layout">
+<section><h2>01 / Film wejściowy</h2><label class="drop" id="drop"><input id="file" type="file" accept="video/*,.mkv,.avi,.mov,.webm,.3gp,.mp4,.mpeg,.mpg,.mts,.m4v"><span><b>Wybierz lub upuść film</b><br><small>MP4, MOV, AVI, MKV, WebM, 3GP · do 250 MB</small></span></label><p class="file" id="fileInfo">Nie wybrano filmu.</p></section>
+<section><h2>02 / Jakość z epoki</h2>
+<div class="presets" id="presets">
+<button type="button" data-preset="mms" aria-pressed="true"><span>MMS 2005<small>128×96 / 8 fps</small></span></button>
+<button type="button" data-preset="wreck" aria-pressed="false"><span>Katastrofa<small>128×96 / 5 fps</small></span></button>
+<button type="button" data-preset="camera" aria-pressed="false"><span>Telefon 2007<small>176×144 / 12 fps</small></span></button>
+<button type="button" data-preset="lux" aria-pressed="false"><span>Telefon 2009<small>352×288 / 15 fps</small></span></button>
+</div>
+<div class="fields">
+<label>Rozdzielczość<select id="resolution"><option value="128x96">128 × 96 (SQCIF)</option><option value="176x144">176 × 144 (QCIF)</option><option value="352x288">352 × 288 (CIF)</option></select></label>
+<label>Klatki / sekundę<select id="fps"><option>5</option><option>7.5</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option><option>25</option></select></label>
+<label>Kodek obrazu<select id="codec"><option value="h263">H.263 (1996)</option><option value="mpeg4">MPEG-4 Part 2</option></select></label>
+<label>Kadrowanie<select id="fit"><option value="pad">Cały kadr + pasy</option><option value="crop">Wypełnij ekran</option></select></label>
+<label class="wide">Bitrate obrazu: <output id="rateVal">18</output> kb/s<input id="rate" type="range" min="8" max="256" value="18"></label>
+<label class="wide">Minimalna kwantyzacja (wyżej = więcej bloków): <output id="qVal">14</output><input id="qmin" type="range" min="2" max="31" value="14"></label>
+<label class="wide check"><input id="sound" type="checkbox" checked> Prawdziwy dźwięk AMR-NB (mono, 8000 Hz)</label>
+<label>Tryb AMR-NB<select id="amr"><option value="0" selected>4,75 kb/s — najgorszy</option><option value="1">5,15 kb/s</option><option value="2">5,90 kb/s</option><option value="3">6,70 kb/s</option><option value="4">7,40 kb/s</option><option value="5">7,95 kb/s</option><option value="6">10,2 kb/s</option><option value="7">12,2 kb/s — najlepszy</option></select></label>
+<label>Wzmocnienie dźwięku<select id="gain"><option value="1" selected>Normalne</option><option value="1.8">Przester ×1,8</option><option value="3">Przester ×3</option><option value=".5">Cichy ×0,5</option></select></label>
+<label>Limit czasu (sekundy)<input id="limit" type="number" min="0" max="3600" step="1" value="0"><small>0 = cały film</small></label>
+<label class="check"><input id="preview" type="checkbox" checked> Podgląd po kompresji</label>
+</div>
+<div class="estimate" id="estimate" aria-live="polite"></div>
+<div class="actions"><button id="go" class="primary" type="button" disabled>KONWERTUJ DO 3GP</button><button id="cancel" type="button" disabled>Przerwij</button></div>
+<p class="muted"><small>Bitrate jest celem, nie sztywnym limitem. Pierwsze uruchomienie pobiera silnik (~32 MB). Film zostaje na urządzeniu.</small></p>
+</section>
+<section class="right"><h2>03 / Odtwarzacz</h2>
+<div class="screen"><div class="empty" id="empty">BRAK WIADOMOŚCI<br>▥<br>Oczekiwanie na film</div><video id="player" controls playsinline preload="metadata" hidden></video></div>
+<div class="actions" style="margin-top:8px"><button id="original" type="button" disabled>Oryginał</button><button id="processed" type="button" disabled>Po kompresji</button></div>
+<p id="viewLabel" class="muted">Podgląd będzie odtwarzał zdekodowany 3GP, nie filtr na oryginale.</p>
+<h2>04 / Status</h2><div class="status" id="status" role="status" aria-live="polite">GOTOWY<br>Wybierz film.</div><progress id="progress" max="1" value="0" aria-label="Postęp aktualnego etapu"></progress><p id="test" class="muted">[ ] Test kodeków przy pierwszej konwersji.</p>
+<div class="result" id="result" hidden><strong id="size"></strong><p id="stats"></p><a id="download" class="download" download="mms.3gp">↓ Pobierz 3GP</a><details><summary>Dane strumieni / FFmpeg</summary><pre id="info"></pre></details></div>
+</section>
+</div>
+<footer>Przetwarzanie lokalne · <a href="https://github.com/ffmpegwasm/ffmpeg.wasm" target="_blank" rel="noopener noreferrer">FFmpeg.wasm</a> · <a href="https://github.com/yxl/opencore-amr-js" target="_blank" rel="noopener noreferrer">OpenCORE AMR</a> · bez wysyłania filmu na serwer.</footer>
+</main>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const ids=["resolution","fps","codec","fit","rate","qmin","sound","amr","gain","limit","preview"];
+const controls=ids.map($), presetButtons=Array.from(document.querySelectorAll("[data-preset]"));
+const presets={mms:["128x96",8,18,14,0],wreck:["128x96",5,8,27,0],camera:["176x144",12,48,9,3],lux:["352x288",15,128,5,7]};
+const amrRates=[4.75,5.15,5.9,6.7,7.4,7.95,10.2,12.2], frameSizes=[13,14,16,18,20,21,27,32];
+let file=null,duration=0,sourceURL="",previewURL="",resultURL="",worker=null,busy=false,epoch=0,watchdog=0,lastActivity=0,phaseName="",viewMode="original";
+const bytes=n=>n>=1048576?(n/1048576).toFixed(2)+" MiB":(n/1024).toFixed(1)+" KiB";
+const status=s=>{$("status").textContent=s;};
+function options(){const [w,h]=$("resolution").value.split("x").map(Number);return {w,h,fps:Number($("fps").value),codec:$("codec").value,fit:$("fit").value,rate:Number($("rate").value),qmin:Number($("qmin").value),sound:$("sound").checked,mode:Number($("amr").value),gain:Number($("gain").value),limit:Number($("limit").value),preview:$("preview").checked};}
+function update(){const o=options();$("rateVal").textContent=o.rate;$("qVal").textContent=o.qmin;$("amr").disabled=busy||!o.sound;$("gain").disabled=busy||!o.sound;const t=o.limit>0?(duration?Math.min(duration,o.limit):o.limit):duration;const a=o.sound?frameSizes[o.mode]*50:0;const b=o.rate*1000/8+a;$("estimate").textContent="CEL: "+bytes(b*60)+" / min"+(t?" · "+bytes(b*t)+" / wybrany film":"")+"\n"+o.w+"×"+o.h+" · "+o.fps+" fps · "+(o.sound?"AMR "+amrRates[o.mode]+" kb/s":"bez dźwięku")+" · bez narzutu kontenera";$("go").disabled=busy||!file;}
+function setBusy(x){busy=x;for(const c of controls)c.disabled=x;for(const b of presetButtons)b.disabled=x;$("file").disabled=x;$("cancel").disabled=!x;update();}
+function release(url){if(url)URL.revokeObjectURL(url);}
+function show(mode){const url=mode==="processed"?previewURL:sourceURL;if(!url)return;viewMode=mode;const player=$("player");player.pause();player.src=url;player.hidden=false;$("empty").hidden=true;$("original").setAttribute("aria-pressed",String(mode==="original"));$("processed").setAttribute("aria-pressed",String(mode==="processed"));$("viewLabel").textContent=mode==="processed"?"Po kompresji: zdekodowany H.263/MPEG-4 i AMR-NB (podgląd MP4).":"Film źródłowy, przed kompresją.";}
+function clearOutput(){if(viewMode==="processed"&&sourceURL)show("original");release(previewURL);release(resultURL);previewURL=resultURL="";$("processed").disabled=true;$("result").hidden=true;$("download").removeAttribute("href");$("info").textContent="";}
+function choose(f){if(busy||!f)return;if(f.size>250*1024*1024){status("Plik przekracza 250 MiB. Na telefonie podziel go na krótsze fragmenty.");return;}if(!f.size){status("Pusty plik.");return;}epoch++;const token=epoch;clearOutput();release(sourceURL);file=f;duration=0;sourceURL=URL.createObjectURL(f);$("fileInfo").textContent=f.name+" · "+bytes(f.size);$("original").disabled=false;show("original");status("Film wybrany. Ustaw jakość i rozpocznij.");$("progress").value=0;const probe=document.createElement("video");probe.preload="metadata";const dispose=()=>{probe.removeAttribute("src");probe.load();};probe.onloadedmetadata=()=>{if(token===epoch&&Number.isFinite(probe.duration)){duration=probe.duration;$("fileInfo").textContent=f.name+" · "+bytes(f.size)+" · "+duration.toFixed(1)+" s · "+probe.videoWidth+"×"+probe.videoHeight;update();}dispose();};probe.onerror=dispose;probe.src=sourceURL;update();}
+function finish(){clearInterval(watchdog);watchdog=0;if(worker){worker.terminate();worker=null;}setBusy(false);}
+function fail(message){const ready=!!resultURL;status((ready?"3GP gotowy. Błąd podglądu: ":"BŁĄD: ")+message);$("test").textContent=ready?"[x] Plik 3GP utworzony.":"[!] Konwersja nieukończona — sprawdź komunikat.";finish();$("progress").value=ready?1:0;}
+function start(){if(busy||!file)return;if(!Number.isFinite(Number($("limit").value))||Number($("limit").value)<0||Number($("limit").value)>3600||!$("limit").checkValidity()){status("Limit musi być liczbą całkowitą od 0 do 3600.");return;}clearOutput();setBusy(true);$("test").textContent="[~] Testowanie rzeczywistych kodeków";status("Uruchamianie lokalnego silnika…");$("progress").removeAttribute("value");lastActivity=Date.now();phaseName="Uruchamianie";
+try{worker=new Worker("./worker.js");}catch(e){fail(e.message);return;}
+worker.onerror=e=>{fail(e.message||"Nie udało się uruchomić workera.");};
+worker.onmessageerror=()=>fail("Nie można odczytać odpowiedzi workera.");
+worker.onmessage=({data:m})=>{lastActivity=Date.now();switch(m.type){
+case "phase":phaseName=m.name;status(m.name);$("progress").removeAttribute("value");break;
+case "progress":if(m.ratio!==null){$("progress").value=m.ratio;status(m.name+"\n"+Math.round(m.ratio*100)+"% · "+(m.time/1e6).toFixed(1)+" s");}else if(m.time>0)status(m.name+"\nPrzetworzono "+(m.time/1e6).toFixed(1)+" s");break;
+case "test":$("test").textContent="[x] "+m.message;break;
+case "notice":status(m.message);break;
+case "result":{resultURL=URL.createObjectURL(new Blob([m.bytes],{type:"video/3gpp"}));$("download").href=resultURL;$("download").download=file.name.replace(/\.[^.]+$/,"")+"-MMS2005.3gp";$("size").textContent=bytes(m.bytes.byteLength);const pct=100*m.bytes.byteLength/file.size;$("stats").textContent=m.seconds.toFixed(2)+" s · "+pct.toFixed(2)+"% rozmiaru oryginału"+(m.audio?" · AMR-NB "+amrRates[options().mode]+" kb/s":" · bez audio");$("info").textContent=m.info;$("result").hidden=false;status("3GP gotowy — możesz już pobrać.");break;}
+case "preview":previewURL=URL.createObjectURL(new Blob([m.bytes],{type:"video/mp4"}));$("processed").disabled=false;show("processed");break;
+case "done":status(previewURL?"GOTOWE · 3GP i podgląd":"GOTOWE · pobierz 3GP"+(options().preview?" (podgląd niedostępny)":""));$("progress").value=1;finish();break;
+case "error":fail(m.message);break;
+}};
+watchdog=setInterval(()=>{if(busy&&Date.now()-lastActivity>90000)status(phaseName+"\nEtap trwa ponad 90 s bez nowego raportu. Możesz poczekać albo przerwać; nie jest to błąd kodeka.");},10000);
+const ext=(file.name.match(/\.[a-z0-9]{1,6}$/i)||[".mp4"])[0].toLowerCase();
+worker.postMessage({type:"convert",file,ext,duration,options:options()});}
+for(const b of presetButtons)b.addEventListener("click",()=>{const p=presets[b.dataset.preset];$("resolution").value=p[0];$("fps").value=String(p[1]);$("rate").value=p[2];$("qmin").value=p[3];$("amr").value=String(p[4]);$("codec").value="h263";$("sound").checked=true;$("gain").value="1";for(const x of presetButtons)x.setAttribute("aria-pressed",String(x===b));update();});
+for(const c of controls)c.addEventListener("input",()=>{if(["resolution","fps","rate","qmin","amr","codec","sound","gain"].includes(c.id))for(const b of presetButtons)b.setAttribute("aria-pressed","false");update();});
+$("file").addEventListener("change",e=>{choose(e.target.files[0]);e.target.value="";});
+const drop=$("drop");drop.addEventListener("dragover",e=>{e.preventDefault();if(!busy)drop.classList.add("drag");});drop.addEventListener("dragleave",()=>drop.classList.remove("drag"));drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("drag");choose(e.dataTransfer.files[0]);});
+$("go").addEventListener("click",start);$("cancel").addEventListener("click",()=>{finish();$("progress").value=resultURL?1:0;status(resultURL?"Przerwano podgląd. Plik 3GP jest gotowy.":"Przerwano konwersję.");});$("original").addEventListener("click",()=>show("original"));$("processed").addEventListener("click",()=>show("processed"));$("player").addEventListener("error",()=>{$("viewLabel").textContent="Przeglądarka nie odtwarza tego formatu. Konwerter może nadal go przetworzyć.";});window.addEventListener("pagehide",e=>{if(!e.persisted){finish();release(sourceURL);release(previewURL);release(resultURL);}});update();
+})();
+</script></body></html>
