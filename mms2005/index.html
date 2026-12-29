@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Konwerter filmów do prawdziwego 3GP z H.263 i AMR-NB, w stylu telefonów z 2005 roku."><meta name="theme-color" content="#ffffff">
 <title>MMS 2005 — kieszonkowa masakra pikseli</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sakun/system.css@0.1.11/dist/system.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&amp;family=VT323&amp;display=swap">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--primary:#fff;--secondary:#000;--tertiary:#aaa;--bg:#aaa;--panel:#fff;--lcd:#fff;--ink:#000;--line:#000;--muted:#444;--accent:#000}
@@ -42,6 +43,20 @@ footer{color:#000;background:#fff;border:1px solid #000;font-size:12px;margin:15
 @media(min-width:740px){.layout{grid-template-columns:1.1fr .9fr}.right{grid-column:2;grid-row:1/3;align-self:start}}
 @media(max-width:350px){main{padding:9px}.layout .window-pane{padding:9px}.tag{display:none}.fields{gap:7px}.menubar{gap:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Unified Latin Extended pixel fonts: no per-letter Chicago/Geneva fallback. */
+:root{--ui-font:"Pixelify Sans",Arial,sans-serif;--mono-font:"VT323","Courier New",monospace}
+body,.layout>.window,.layout .window-pane{font-family:var(--ui-font);font-size:16px;line-height:1.4}
+h1,.menubar,h2,.layout .title-bar .title{font-family:var(--ui-font)}
+.layout label,.file,.presets button{font-family:var(--ui-font);font-size:15px}
+.layout select,.layout input[type=number],.layout button,.layout a.download,.layout option{font-family:var(--ui-font);font-size:16px;letter-spacing:normal}
+.presets button{font-size:14px}
+header small,.menubar .clock,.logo span,.tag,.estimate,.status,.screen .empty,pre,.result strong{font-family:var(--mono-font)}
+header small,.menubar .clock,.tag{font-size:16px}
+.estimate,.status,pre,.screen .empty{font-size:18px;line-height:1.2}
+.result strong{font-size:28px}
+small,footer{font-family:var(--ui-font);font-size:13px}
+
 </style>
 </head>
 <body><div class="menubar" aria-label="MMS 2005"><svg width="16" height="17" viewBox="0 0 16 17" aria-hidden="true"><rect x="1" y="1" width="14" height="12" rx="1" fill="none" stroke="black" stroke-width="2"/><path d="M5 5h1v2H5zm5 0h1v2h-1zM5 9h6v1H5zM6 13h4v3H6z" fill="black"/></svg><span>MMS 2005</span><span>3GP Utility</span><span class="clock">System 6</span></div><main>
