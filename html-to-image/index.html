@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HTML → PNG/JPG</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; background:#0b0b0b; color:#f2f2f2; }
+    .wrap { max-width: 80rem; margin: 2rem auto; padding: 1.2rem; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 60rem){ .row { grid-template-columns: 1.2fr 0.8fr; } }
+    textarea { width: 100%; min-height: 22rem; resize: vertical; background:#050505; color:#f2f2f2; border: 0.12rem solid #ff7a00; border-radius: 0.8rem; padding: 1rem; box-sizing:border-box; }
+    .card { border: 0.12rem solid #ff7a00; border-radius: 0.8rem; padding: 1rem; background:#070707; }
+    label { display:block; margin: 0.7rem 0 0.3rem; }
+    input, select, button { font: inherit; }
+    input, select { width: 100%; background:#050505; color:#f2f2f2; border: 0.12rem solid #333; border-radius: 0.6rem; padding: 0.6rem; box-sizing:border-box; }
+    .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    .grid3 { display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; }
+    button { width: 100%; margin-top: 1rem; padding: 0.8rem; border: 0; border-radius: 0.7rem; background:#ff7a00; color:#000; cursor:pointer; }
+    button:active { transform: translateY(0.06rem); }
+    .hint { opacity: 0.8; font-size: 0.95em; line-height: 1.35; }
+    .previewBox { margin-top: 1rem; border: 0.12rem dashed #444; border-radius: 0.8rem; overflow:hidden; }
+    iframe { width: 100%; height: 26rem; border: 0; background:#fff; }
+    .mini { display:flex; gap:0.8rem; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .mini button { width:auto; padding:0.6rem 0.9rem; margin-top:0; }
+    .ok { color:#8cff8c; }
+    .bad { color:#ff9a9a; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <h1 style="margin:0 0 0.6rem;">HTML → zrzut ekranu (PNG/JPG)</h1>
+        <div class="hint">
+          Wklejasz HTML po lewej, po prawej ustawiasz parametry, klikasz „Pobierz”.
+          DPI = metadane (dla druku), realna jakość = piksele + skala. Jeśli wkleisz obrazki/fonty z obcych domen, przeglądarka może je zablokować (CORS).
+        </div>
+
+        <label for="html">Wklej HTML:</label>
+        <textarea id="html" spellcheck="false"></textarea>
+
+        <div class="mini" style="margin-top:0.8rem;">
+          <div class="hint">Podgląd działa w iframe (live).</div>
+          <div>
+            <button id="loadExample" type="button">Wstaw przykład</button>
+            <button id="refresh" type="button">Odśwież podgląd</button>
+          </div>
+        </div>
+
+        <div class="previewBox">
+          <iframe id="preview" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+        <div id="status" class="hint" style="margin-top:0.7rem;"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 0.6rem;">Ustawienia</h2>
+
+        <div class="grid2">
+          <div>
+            <label>Format</label>
+            <select id="format">
+              <option value="png">PNG</option>
+              <option value="jpg">JPG</option>
+            </select>
+          </div>
+          <div>
+            <label>Tło (dla JPG)</label>
+            <input id="jpgBg" value="#ffffff" />
+          </div>
+        </div>
+
+        <div class="grid3">
+          <div>
+            <label>Szerokość (px)</label>
+            <input id="w" type="number" min="1" value="1920" />
+          </div>
+          <div>
+            <label>Wysokość (px)</label>
+            <input id="h" type="number" min="1" value="1080" />
+          </div>
+          <div>
+            <label>Skala</label>
+            <input id="scale" type="number" min="1" step="0.5" value="2" />
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>DPI (metadane)</label>
+            <input id="dpi" type="number" min="1" value="300" />
+          </div>
+          <div>
+            <label>Jakość JPG (0.1–1)</label>
+            <input id="jpgQ" type="number" min="0.1" max="1" step="0.01" value="0.92" />
+          </div>
+        </div>
+
+        <label>Nazwa pliku</label>
+        <input id="name" value="shot" />
+
+        <button id="download" type="button">Pobierz zrzut</button>
+
+        <div class="hint" style="margin-top:0.9rem;">
+          Szybkie presety:
+          <div class="mini" style="margin-top:0.6rem;">
+            <button type="button" id="p1080">1920×1080</button>
+            <button type="button" id="pA4">A4 @300dpi</button>
+            <button type="button" id="p4k">3840×2160</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- html2canvas (client-side render). -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+
+    const htmlBox = el("html");
+    const preview = el("preview");
+    const status = el("status");
+
+    function setStatus(msg, ok=true){
+      status.innerHTML = ok ? `<span class="ok">${msg}</span>` : `<span class="bad">${msg}</span>`;
+    }
+
+    function refreshPreview(){
+      const html = htmlBox.value.trim();
+      if(!html){
+        preview.srcdoc = "<!doctype html><html><body style='font-family:system-ui;padding:2rem'>Wklej HTML po lewej 👈</body></html>";
+        setStatus("Brak HTML — wklej coś po lewej.", false);
+        return;
+      }
+      preview.srcdoc = html;
+      setStatus("Podgląd odświeżony.");
+    }
+
+    function example(){
+      htmlBox.value = `<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Przykład</title>
+<style>
+  body{margin:0; font-family: ui-monospace, Menlo, Consolas, monospace; background:#0d0d0d; color:#ffb36a;}
+  .box{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:4rem;}
+  .card{border:0.2rem solid #ff7a00; border-radius:1.2rem; padding:2.4rem; max-width:52rem;}
+  h1{margin:0 0 1rem; font-size:2.2rem;}
+  p{margin:0; line-height:1.5; color:#ffd7b0;}
+  .tag{display:inline-block; padding:0.2rem 0.6rem; border:0.12rem solid #ff7a00; border-radius:999rem; margin-top:1rem;}
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="card">
+      <h1>HTML → PNG/JPG</h1>
+      <p>To jest tylko test. Wklej tu swoje CV/stronę i kliknij „Pobierz zrzut”.</p>
+      <div class="tag">dpi: metadane • px: real</div>
+    </div>
+  </div>
+</body>
+</html>`;
+      refreshPreview();
+    }
+
+    el("refresh").onclick = refreshPreview;
+    el("loadExample").onclick = example;
+
+    el("p1080").onclick = () => { el("w").value = 1920; el("h").value = 1080; };
+    el("p4k").onclick   = () => { el("w").value = 3840; el("h").value = 2160; };
+    el("pA4").onclick   = () => { el("w").value = 2480; el("h").value = 3508; el("dpi").value = 300; };
+
+    function setDpiMetadata(dataUrl, dpi, isPng){
+      // Dopisujemy pHYs (PNG) albo JFIF density (JPEG). Minimalnie, bez bibliotek.
+      // Jeśli coś pójdzie nie tak, po prostu zwracamy oryginał.
+      try{
+        const bin = atob(dataUrl.split(",")[1]);
+        const bytes = new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+
+        if(isPng){
+          // PNG pHYs: pixels per meter
+          const ppm = Math.round(dpi * 39.3700787402); // dpi -> pixels/m
+          // chunk: length(4) type(4) data(9) crc(4)
+          const chunkType = [0x70,0x48,0x59,0x73]; // pHYs
+          const data = new Uint8Array(9);
+          data[0]=(ppm>>>24)&255; data[1]=(ppm>>>16)&255; data[2]=(ppm>>>8)&255; data[3]=ppm&255;
+          data[4]=(ppm>>>24)&255; data[5]=(ppm>>>16)&255; data[6]=(ppm>>>8)&255; data[7]=ppm&255;
+          data[8]=1; // unit: meter
+
+          const chunkLen = 9;
+          const chunk = new Uint8Array(4+4+9+4);
+          chunk[0]=0; chunk[1]=0; chunk[2]=0; chunk[3]=chunkLen;
+          chunk.set(chunkType,4);
+          chunk.set(data,8);
+
+          // CRC
+          function crc32(buf){
+            let c = 0xffffffff;
+            for(let i=0;i<buf.length;i++){
+              c ^= buf[i];
+              for(let k=0;k<8;k++) c = (c & 1) ? (0xedb88320 ^ (c>>>1)) : (c>>>1);
+            }
+            return (c ^ 0xffffffff) >>> 0;
+          }
+          const crcVal = crc32(chunk.slice(4, 4+4+9));
+          chunk[4+4+9+0]=(crcVal>>>24)&255;
+          chunk[4+4+9+1]=(crcVal>>>16)&255;
+          chunk[4+4+9+2]=(crcVal>>>8)&255;
+          chunk[4+4+9+3]=crcVal&255;
+
+          // wstawiamy pHYs po IHDR (pierwszy chunk po sygnaturze)
+          // sygnatura PNG ma 8 bajtów, IHDR chunk ma zawsze na początku
+          // po IHDR: 8(syg)+4(len)+4(type)+13(data)+4(crc) = 33 -> razem 8+25=33
+          const insertAt = 8 + 4 + 4 + 13 + 4;
+          const out = new Uint8Array(bytes.length + chunk.length);
+          out.set(bytes.slice(0, insertAt), 0);
+          out.set(chunk, insertAt);
+          out.set(bytes.slice(insertAt), insertAt + chunk.length);
+
+          const b64 = btoa(String.fromCharCode(...out));
+          return "data:image/png;base64," + b64;
+        } else {
+          // JPEG: spróbujemy ustawić JFIF density, jeśli nagłówek ma APP0 JFIF
+          // To nie zawsze występuje (np. może być EXIF), więc jak nie ma, odpuszczamy.
+          if(bytes[0]!==0xFF || bytes[1]!==0xD8) return dataUrl; // nie JPEG
+          // szukamy APP0 JFIF: FF E0
+          let i=2;
+          while(i < bytes.length-1){
+            if(bytes[i]!==0xFF) break;
+            const marker = bytes[i+1];
+            if(marker === 0xE0){ // APP0
+              const len = (bytes[i+2]<<8) + bytes[i+3];
+              // "JFIF\0" na początku danych
+              if(bytes[i+4]===0x4A && bytes[i+5]===0x46 && bytes[i+6]===0x49 && bytes[i+7]===0x46 && bytes[i+8]===0x00){
+                // units at i+13, Xdensity i+14..15, Ydensity i+16..17
+                bytes[i+13] = 1; // 1 = dpi
+                bytes[i+14] = (dpi>>>8)&255; bytes[i+15] = dpi&255;
+                bytes[i+16] = (dpi>>>8)&255; bytes[i+17] = dpi&255;
+                const b64 = btoa(String.fromCharCode(...bytes));
+                return "data:image/jpeg;base64," + b64;
+              }
+              i += 2 + len;
+              continue;
+            }
+            if(marker === 0xDA) break; // Start of Scan
+            const len = (bytes[i+2]<<8) + bytes[i+3];
+            i += 2 + len;
+          }
+          return dataUrl;
+        }
+      }catch{
+        return dataUrl;
+      }
+    }
+
+    async function downloadShot(){
+      refreshPreview();
+
+      const w = Number(el("w").value);
+      const h = Number(el("h").value);
+      const scale = Number(el("scale").value);
+      const dpi = Number(el("dpi").value);
+      const fmt = el("format").value;
+      const name = (el("name").value || "shot").replace(/[^\w\-]+/g, "_");
+      const jpgQ = Number(el("jpgQ").value);
+      const jpgBg = el("jpgBg").value || "#ffffff";
+
+      if(!w || !h || w<1 || h<1){ setStatus("Zła rozdzielczość px.", false); return; }
+      if(!scale || scale<1){ setStatus("Skala musi być >= 1.", false); return; }
+      if(fmt==="jpg" && (jpgQ<0.1 || jpgQ>1)){ setStatus("Jakość JPG musi być 0.1–1.", false); return; }
+
+      const doc = preview.contentDocument;
+      if(!doc){ setStatus("Nie mogę dobrać się do podglądu (iframe).", false); return; }
+
+      // Robimy klona body w sztucznej „kartce” o zadanych wymiarach px
+      const wrapper = doc.createElement("div");
+      wrapper.style.width = w + "px";
+      wrapper.style.height = h + "px";
+      wrapper.style.overflow = "hidden";
+      wrapper.style.background = (fmt==="jpg" ? jpgBg : "transparent");
+
+      const cloned = doc.documentElement.cloneNode(true);
+      // wrzucamy tylko zawartość body (lżejsze)
+      const body = doc.body ? doc.body.cloneNode(true) : cloned;
+
+      // Czyścimy marginesy na wypadek dziwnych stylów
+      const reset = doc.createElement("style");
+      reset.textContent = "html,body{margin:0;padding:0}";
+
+      wrapper.appendChild(reset);
+      wrapper.appendChild(body);
+
+      // html2canvas działa na elementach z bieżącego DOM – więc tymczasowo wstrzykujemy wrapper do iframe
+      doc.body.appendChild(wrapper);
+
+      try{
+        const canvas = await html2canvas(wrapper, {
+          scale,
+          useCORS: true,
+          backgroundColor: (fmt==="jpg" ? jpgBg : null),
+          width: w,
+          height: h,
+          windowWidth: w,
+          windowHeight: h
+        });
+
+        let dataUrl;
+        if(fmt==="jpg"){
+          dataUrl = canvas.toDataURL("image/jpeg", jpgQ);
+          dataUrl = setDpiMetadata(dataUrl, dpi, false);
+        } else {
+          dataUrl = canvas.toDataURL("image/png");
+          dataUrl = setDpiMetadata(dataUrl, dpi, true);
+        }
+
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `${name}.${fmt}`;
+        a.click();
+
+        setStatus(`Gotowe: ${name}.${fmt} (${w}×${h}px, skala ${scale}, dpi ${dpi}).`);
+      } catch(e){
+        setStatus("Wywaliło się. Najczęściej winny jest CORS (obce obrazki/fonty). Użyj lokalnych zasobów albo osadź je w HTML.", false);
+      } finally {
+        wrapper.remove();
+      }
+    }
+
+    el("download").onclick = downloadShot;
+
+    // start
+    example();
+  </script>
+</body>
+</html>
