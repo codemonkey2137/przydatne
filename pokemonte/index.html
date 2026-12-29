@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PokéMonte — lokalny silnik Monte Carlo TCG</title>
+<style>
+:root{
+  --bg:#101317;--panel:#171c22;--panel2:#202730;--line:#343f4d;--text:#e8edf2;--muted:#98a7b8;
+  --good:#68d391;--bad:#fc8181;--warn:#f6c453;--accent:#7aa2f7;--purple:#bb9af7;
+}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#0d1117,#151a21 55%,#0c0f13);color:var(--text);font:14px/1.42 system-ui,Segoe UI,Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:3;background:#101317e8;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px 16px}
+h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:12px}
+main{max-width:1450px;margin:auto;padding:14px;display:grid;grid-template-columns:340px 1fr;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 10px 28px #0003}
+h2,h3{margin:.2em 0 .6em} h2{font-size:16px} h3{font-size:14px;color:#c7d2df}
+label{display:block;color:var(--muted);font-size:12px;margin:8px 0 3px}
+select,input,textarea,button{width:100%;background:#0f141a;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+textarea{min-height:180px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px}
+button{cursor:pointer;background:#253044;font-weight:700} button:hover{border-color:#64748b;background:#2b3850} button.primary{background:#3159a8;border-color:#416dcc}
+button.good{background:#1e6b45;border-color:#2f8a5e}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.wide{grid-column:1/-1}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;background:#293240;border:1px solid var(--line);font-size:11px;margin:2px}
+.meta{display:flex;flex-wrap:wrap;gap:4px}.tiny{font-size:11px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px} th,td{padding:6px 7px;border-bottom:1px solid #2a323d;text-align:right}th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:#171c22;color:#bec8d5}.scroll{max-height:420px;overflow:auto;border:1px solid #2d3642;border-radius:8px}
+.win{color:var(--good)}.loss{color:var(--bad)}.warn{color:var(--warn)}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.bar{height:9px;background:#0b0f13;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--bad),var(--warn),var(--good))}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.kpi div{background:#0f141a;border:1px solid #2d3642;border-radius:8px;padding:8px}.kpi b{display:block;font-size:18px}
+.log{max-height:300px;overflow:auto;white-space:pre-wrap;background:#0d1117;border:1px solid #2d3642;border-radius:8px;padding:8px;font-family:ui-monospace,monospace;font-size:11px}
+progress{width:100%;height:14px}.pill{border-radius:999px;padding:4px 8px;background:#0d1117;border:1px solid #2f3945;display:inline-block}
+details{border-top:1px solid #2d3642;margin-top:10px;padding-top:8px}
+summary{cursor:pointer;font-weight:700}
+@media(max-width:900px){main{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.kpi{grid-template-columns:repeat(2,1fr)}header{position:static}}
+</style>
+</head>
+<body>
+<header>
+  <h1>PokéMonte <span class="badge">offline</span> <span class="badge">Monte Carlo + lookahead AI</span></h1>
+  <div class="sub">Pokémon TCG — lokalny benchmark talii, matchup matrix, deck lab. Stan danych meta wbudowanych: 2026‑10‑11.</div>
+</header>
+<main>
+<aside class="card">
+  <h2>Laboratorium talii</h2>
+  <label>Twoja / testowana talia</label><select id="deckA"></select>
+  <label>Przeciwnik</label><select id="deckB"></select>
+  <div class="row">
+    <div><label>Gry / matchup</label><input id="games" type="number" min="10" max="20000" step="50" value="500"></div>
+    <div><label>Głębokość AI</label><select id="depth"><option value="1">1 — szybka</option><option value="2" selected>2 — rozsądna</option><option value="3">3 — ciężka</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>Rollouty / decyzję</label><input id="rollouts" type="number" min="1" max="20" value="5"></div>
+    <div><label>Seed</label><input id="seed" value="20261011"></div>
+  </div>
+  <br>
+  <button class="primary" id="runOne">▶ Symuluj matchup</button>
+  <div class="row" style="margin-top:8px">
+    <button id="runMatrix">▦ Macierz mety</button>
+    <button id="runLeague">♜ Liga 5000 gier</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button id="cloneDeck">⧉ Klonuj talię</button>
+    <button id="optimizeDeck">⚒ Optymalizuj</button>
+  </div>
+  <label>Postęp</label><progress id="prog" value="0" max="100"></progress>
+  <div class="tiny" id="status">Gotów.</div>
+
+  <details open>
+    <summary>Edytor aktywnej talii</summary>
+    <div class="tiny">Format: <span class="mono">liczba|ID karty</span>. Silnik pilnuje 60 kart i limitu 4 kopii (poza Basic Energy).</div>
+    <textarea id="deckText"></textarea>
+    <div class="row"><button id="loadText">Wczytaj</button><button id="saveJson">Eksport JSON</button></div>
+  </details>
+
+  <details>
+    <summary>„Moja pula” startowa</summary>
+    <div class="tiny">Jedyna karta, o której wiem na pewno z wcześniejszej rozmowy, to Team Rocket’s Mewtwo ex. Reszta to polecane profile do podmiany, nie udaję własności.</div>
+    <textarea id="poolText"></textarea>
+    <button id="buildFromPool">Zbuduj wariant z puli</button>
+  </details>
+</aside>
+
+<section class="grid">
+  <div class="card wide">
+    <h2>Wynik</h2>
+    <div class="kpi">
+      <div><span class="tiny">Win rate A</span><b id="wr">—</b></div>
+      <div><span class="tiny">95% CI</span><b id="ci">—</b></div>
+      <div><span class="tiny">Śr. tury</span><b id="turns">—</b></div>
+      <div><span class="tiny">Timeout/remis</span><b id="draws">—</b></div>
+    </div>
+    <div style="margin-top:10px" class="bar"><i id="wrBar" style="width:0%"></i></div>
+    <div class="tiny" id="matchDesc"></div>
+  </div>
+
+  <div class="card">
+    <h2>Meta benchmark</h2>
+    <div id="metaBadges" class="meta"></div>
+    <div class="tiny" style="margin-top:8px">Udziały są snapshotem ostatniej mety TEF–30C z Limitless. Wyniki symulacji poniżej są wynikiem tego lokalnego modelu, nie oficjalnymi rezultatami.</div>
+  </div>
+
+  <div class="card">
+    <h2>Jakość talii</h2>
+    <div id="deckScore"></div>
+  </div>
+
+  <div class="card wide">
+    <h2>Macierz matchupów</h2>
+    <div class="scroll"><table id="matrix"><thead></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Statystyki decyzji AI</h2>
+    <table><tbody id="aiStats"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Przebieg przykładowej gry</h2>
+    <button id="sampleGame">Wygeneruj zapis jednej gry</button>
+    <div id="gameLog" class="log" style="margin-top:8px">—</div>
+  </div>
+
+  <div class="card wide">
+    <h2>Ranking ligi</h2>
+    <div class="scroll"><table><thead><tr><th>Talia</th><th>G</th><th>W</th><th>L</th><th>D</th><th>WR</th><th>Elo*</th><th>Meta</th></tr></thead><tbody id="league"></tbody></table></div>
+    <div class="tiny">* Elo liczone wyłącznie z symulowanych gier w tej sesji.</div>
+  </div>
+
+  <div class="card wide">
+    <h2>Co silnik naprawdę modeluje</h2>
+    <div class="tiny">
+      Pełny stos 60 kart, mulligan uproszczony wyłącznie do ponownego tasowania do znalezienia Basic Pokémon; 6 kart nagród; Active + Bench do 5;
+      dobieranie co turę; 1 ręczne dołączenie Energy/turę; 1 Supporter/turę; Itemy i Stadium; ewolucję od następnej tury bytności Pokémona w grze;
+      retreat; obrażenia, KO i nagrody; Pokémon ex = 2 nagrody; legalność ataku wg kosztu energii; część zdolności i efektów kart używanych w wbudowanych taliach.
+      AI generuje legalne akcje, ocenia je funkcją stanu, rozważa sekwencje oraz krótkie rollouty przeciwnika. To jest model badawczy, nie pełny emulator wszystkich tekstów kart wydanych przez TPCi.
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+'use strict';
+
+/* ---------- deterministyczny RNG ---------- */
+function xmur3(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),3432918353),h=h<<13|h>>>19;return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return (h^h>>>16)>>>0}}
+function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function RNG(seed){const h=xmur3(String(seed))(); const r=mulberry32(h); return {f:r,int:n=>Math.floor(r()*n),pick:a=>a[Math.floor(r()*a.length)],shuffle:a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}}}
+
+/* ---------- karty: mechanika wybranych kart/mety ---------- */
+const C={};
+function card(id,name,type,o={}){C[id]={id,name,type,...o};return id}
+const B=(id,n,hp,t,atk,cost=1,pr=1,o={})=>card(id,n,'pokemon',{stage:0,hp,energyType:t,attacks:[{name:atk,damage:o.damage||30,cost,effect:o.attackEffect||null}],prizes:pr,retreat:o.retreat||1,tags:o.tags||[],ability:o.ability||null});
+const E=(id,n,from,hp,t,atk,cost,pr=1,o={})=>card(id,n,'pokemon',{stage:o.stage||1,evolvesFrom:from,hp,energyType:t,attacks:[{name:atk,damage:o.damage||80,cost,effect:o.attackEffect||null}],prizes:pr,retreat:o.retreat||2,tags:o.tags||[],ability:o.ability||null});
+const I=(id,n,effect,o={})=>card(id,n,o.supporter?'supporter':o.stadium?'stadium':'item',{effect,tags:o.tags||[]});
+const EN=(id,n,type='Any')=>card(id,n,'energy',{energyType:type,basic:true});
+
+/* Basic energy */
+EN('EN_PSY','Basic Psychic Energy','Psychic'); EN('EN_GRA','Basic Grass Energy','Grass'); EN('EN_DAR','Basic Darkness Energy','Darkness'); EN('EN_FIR','Basic Fire Energy','Fire'); EN('EN_WAT','Basic Water Energy','Water'); EN('EN_LIG','Basic Lightning Energy','Lightning'); EN('EN_FIG','Basic Fighting Energy','Fighting');
+
+/* Generic trainers */
+I('NEST','Nest Ball','searchBasic');
+I('ULTRA','Ultra Ball','searchPokemon');
+I('BUDDY','Buddy-Buddy Poffin','searchLowBasic');
+I('CANDY','Rare Candy','rareCandy');
+I('SWITCH','Switch','switch');
+I('COUNTER','Counter Catcher','gustIfBehind');
+I('SUPERROD','Super Rod','recover3');
+I('EARTH','Earthen Vessel','searchEnergy2');
+I('NIGHT','Night Stretcher','recover1');
+I('PRIME','Prime Catcher','gustSwitch',{tags:['ACE']});
+I('BOSS',"Boss's Orders",'gust',{supporter:true});
+I('LILLIE',"Lillie's Determination",'drawTo8',{supporter:true});
+I('IONO','Iono','iono',{supporter:true});
+I('CRISPIN','Crispin','crispin',{supporter:true});
+I('ARVEN','Arven','arven',{supporter:true});
+I('DAWN','Dawn','draw4',{supporter:true});
+I('ROSA',"Rosa's Encouragement",'rosa',{supporter:true});
+I('ARTAZON','Artazon','stadiumBasic',{stadium:true});
+I('JAMMER','Jamming Tower','stadiumJammer',{stadium:true});
+
+/* Dragapult */
+B('DREEPY','Dreepy',70,'Psychic','Gnaw',1,1,{damage:20,retreat:1});
+E('DRAKLOAK','Drakloak','DREEPY',90,'Psychic','Lick',1,1,{damage:30,ability:'drawTop2',retreat:1});
+E('DRAGAPULT','Dragapult ex','DRAKLOAK',320,'Psychic','Phantom Dive',2,2,{stage:2,damage:200,attackEffect:'spread60',retreat:1,tags:['ex']});
+B('BUDEW','Budew',30,'Grass','Itchy Pollen',0,1,{damage:10,attackEffect:'itemLock',retreat:0});
+B('MUNK','Munkidori',110,'Darkness','Mind Bend',1,1,{damage:30,ability:'moveDamage',retreat:1});
+B('FEZ','Fezandipiti ex',210,'Darkness','Cruel Arrow',2,2,{damage:100,ability:'flipDraw3',tags:['ex']});
+B('DUNS','Dunsparce',60,'Colorless','Dig',1,1,{damage:10});
+E('DUDUN','Dudunsparce','DUNS',140,'Colorless','Land Crush',3,1,{damage:90,ability:'runAwayDraw3'});
+E('DUDUNEX','Dudunsparce ex','DUNS',270,'Colorless','Rolling Drill',3,2,{damage:180,tags:['ex']});
+
+/* Ogerpon Meganium */
+B('OGER','Teal Mask Ogerpon ex',210,'Grass','Myriad Leaf Shower',3,2,{damage:120,ability:'tealDance',tags:['ex'],retreat:1});
+B('CHIKO','Chikorita',70,'Grass','Razor Leaf',1,1,{damage:20});
+E('BAY','Bayleef','CHIKO',100,'Grass','Vine Whip',2,1,{damage:50});
+E('MEGA','Meganium','BAY',180,'Grass','Solar Beam',3,1,{stage:2,damage:160,ability:'energyBloom'});
+B('SMOL','Smoliv',60,'Grass','Tackle',1,1,{damage:20});
+E('DOLL','Dolliv','SMOL',90,'Grass','Razor Leaf',1,1,{damage:30});
+E('ARBEX','Arboliva ex','DOLL',310,'Grass','Olive Storm',3,2,{stage:2,damage:180,attackEffect:'heal30',tags:['ex']});
+B('HOOT','Hoothoot',60,'Colorless','Peck',1,1,{damage:20});
+
+/* Zoroark */
+B('NZOR','N’s Zorua',70,'Darkness','Scratch',1,1,{damage:20,tags:['N']});
+E('NZORO',"N's Zoroark ex",'NZOR',280,'Darkness','Night Joker',2,2,{damage:170,ability:'copyBenchAttack',tags:['ex','N']});
+B('NRES',"N's Reshiram",130,'Fire','Power Rage',2,1,{damage:120,tags:['N']});
+B('NSIG',"N's Sigilyph",110,'Psychic','Psychic Sphere',1,1,{damage:40,tags:['N'],ability:'nDraw'});
+I('NPP','N’s PP Up','attachN',{tags:['N']});
+I('NCAST','N’s Castle','nCastle',{stadium:true,tags:['N']});
+
+/* Slowking */
+B('SLOW','Slowpoke',80,'Psychic','Tail Whap',1,1,{damage:20,retreat:2});
+E('SLOWK','Slowking',130,'Psychic','Seek Inspiration',1,1,{damage:30,attackEffect:'slowkingCopy',ability:'ponder'});
+B('MUNK2','Munkidori',110,'Darkness','Mind Bend',1,1,{damage:30,ability:'moveDamage'});
+B('BLOON','Drifloon',70,'Psychic','Balloon Blast',1,1,{damage:60});
+B('LATI','Latias ex',210,'Psychic','Eon Blade',2,2,{damage:120,ability:'freeRetreatBasics',tags:['ex']});
+
+/* Festival Lead */
+B('DIP','Dipplin',80,'Grass','Festival Lead',1,1,{damage:50,attackEffect:'festivalDouble',tags:['festival']});
+B('APPLIN','Applin',50,'Grass','Rollout',1,1,{damage:10});
+E('DIP2','Dipplin','APPLIN',80,'Grass','Festival Lead',1,1,{damage:50,attackEffect:'festivalDouble',tags:['festival']});
+B('GROOK','Grookey',60,'Grass','Scratch',1,1,{damage:10});
+E('THWACK','Thwackey','GROOK',100,'Grass','Boom Boom Groove',1,1,{damage:40,ability:'festivalSearch'});
+B('KIER','Kieran’s Pokémon',100,'Grass','Lead',1,1,{damage:30});
+I('FEST','Festival Grounds','festivalGrounds',{stadium:true,tags:['festival']});
+
+/* Alakazam */
+B('ABRA','Abra',60,'Psychic','Psyshot',1,1,{damage:20});
+E('KAD','Kadabra','ABRA',90,'Psychic','Super Psy Bolt',2,1,{damage:60});
+E('ALAK','Alakazam',150,'Psychic','Dimensional Hand',2,1,{stage:2,damage:140,ability:'benchAttack'});
+B('MIMI','Mimikyu',70,'Psychic','Ghost Eye',1,1,{damage:30,ability:'safeguardEx'});
+B('KLEF','Klefki',70,'Psychic','Joust',1,1,{damage:20,ability:'basicAbilityLock'});
+
+/* User-known / suggested pool */
+B('TRMEW','Team Rocket’s Mewtwo ex',280,'Psychic','Power Saver',3,2,{damage:200,tags:['ex','Rocket'],ability:'rocketOnly'});
+B('ROCKM','Team Rocket’s Mimikyu',70,'Psychic','Sneaky Attack',1,1,{damage:40,tags:['Rocket']});
+B('ROCKO','Team Rocket’s Orbeetle',120,'Psychic','Rocket Beam',2,1,{damage:90,tags:['Rocket']});
+I('ROCKET','Team Rocket’s Venture Bomb','rocketDamage',{tags:['Rocket']});
+I('ROCKETF','Team Rocket’s Factory','rocketStadium',{stadium:true,tags:['Rocket']});
+
+/* useful generic Pokémon for custom deck */
+B('MEOW','Meowth ex',200,'Colorless','Pay Day',2,2,{damage:90,tags:['ex'],ability:'drawOnHit'});
+B('SHAY','Shaymin',70,'Grass','Flower Breeze',1,1,{damage:30,ability:'healBench'});
+B('MOLT','Moltres',130,'Fire','Flare',2,1,{damage:100});
+B('MANAPHY','Manaphy',70,'Water','Wave Veil',1,1,{damage:20,ability:'benchBarrier'});
+B('LUMI','Lumineon V',170,'Water','Aqua Return',2,2,{damage:120,ability:'searchSupporter',tags:['V']});
+B('ROTOM','Rotom V',190,'Lightning','Scrap Short',1,2,{damage:40,ability:'instantCharge',tags:['V']});
+
+/* ---------- decklists ---------- */
+const DECKS={};
+function deck(id,name,meta,list,note=''){DECKS[id]={id,name,meta,list,note}}
+deck('dragapult','Dragapult',33.43,{
+ DREEPY:4,DRAKLOAK:4,DRAGAPULT:3,BUDEW:2,MUNK:2,DUNS:1,DUDUN:1,DUDUNEX:1,FEZ:1,MOLT:1,
+ LILLIE:4,BOSS:3,CRISPIN:2,ROSA:1,NEST:4,ULTRA:4,CANDY:3,COUNTER:2,NIGHT:2,PRIME:1,JAMMER:1,
+ EN_PSY:6,EN_FIR:4,EN_DAR:2
+},'Benchmark TEF–30C; konstrukcja inspirowana listami Recife.');
+deck('oger','Ogerpon / Meganium',5.4,{
+ OGER:4,CHIKO:2,BAY:2,MEGA:2,SMOL:2,DOLL:2,ARBEX:2,HOOT:1,FEZ:1,SHAY:1,MANAPHY:1,
+ LILLIE:4,BOSS:2,NEST:4,ULTRA:3,CANDY:3,EARTH:3,NIGHT:2,ARTAZON:2,PRIME:1,SWITCH:2,
+ EN_GRA:13
+},'Archetyp zwycięzcy Regional Recife 2026; skład mechanicznie zbliżony, nie kopia 1:1.');
+deck('zoroark',"N’s Zoroark",9.35,{
+ NZOR:4,NZORO:3,NRES:2,NSIG:2,FEZ:1,MUNK:1,
+ NPP:4,NCAST:2,NEST:4,ULTRA:4,LILLIE:4,BOSS:3,IONO:2,NIGHT:2,PRIME:1,SWITCH:2,EARTH:2,
+ EN_DAR:9,EN_FIR:5
+});
+deck('slowking','Slowking',7.79,{
+ SLOW:4,SLOWK:4,MUNK2:2,BLOON:2,LATI:1,FEZ:1,MIMI:1,
+ NEST:4,ULTRA:4,LILLIE:4,BOSS:3,IONO:3,NIGHT:3,SWITCH:2,COUNTER:2,PRIME:1,ARTAZON:2,
+ EN_PSY:9,EN_DAR:5
+});
+deck('festival','Festival Lead',6.59,{
+ APPLIN:4,DIP2:4,GROOK:4,THWACK:4,KIER:2,SHAY:1,
+ FEST:4,NEST:4,ULTRA:4,LILLIE:4,BOSS:2,IONO:2,NIGHT:2,SWITCH:2,PRIME:1,ARTAZON:1,
+ EN_GRA:15
+});
+deck('alakazam','Alakazam',6.44,{
+ ABRA:4,KAD:2,ALAK:3,MIMI:2,KLEF:2,FEZ:1,MANAPHY:1,
+ NEST:4,ULTRA:4,CANDY:4,LILLIE:4,BOSS:3,IONO:2,COUNTER:2,NIGHT:2,PRIME:1,JAMMER:2,
+ EN_PSY:14
+});
+deck('rocketmewtwo','Rocket Mewtwo — baza użytkownika',0,{
+ TRMEW:3,ROCKM:3,ROCKO:3,MEOW:1,FEZ:1,MUNK:1,
+ ROCKET:4,ROCKETF:2,NEST:4,ULTRA:4,LILLIE:4,BOSS:3,IONO:2,EARTH:3,NIGHT:2,SWITCH:2,PRIME:1,
+ EN_PSY:13,EN_DAR:4
+},'Startowy wariant wokół Team Rocket’s Mewtwo ex; edytowalny.');
+/* normalize decklists to 60 cards safely */
+function countList(l){return Object.values(l).reduce((a,b)=>a+b,0)}
+function normalizeList(l){
+  const out={...l}; let n=countList(out);
+  while(n<60){out.EN_PSY=(out.EN_PSY||0)+1;n++}
+  while(n>60){
+    const cand=Object.keys(out).filter(k=>C[k]?.type==='energy' && out[k]>1);
+    const k=cand[0]||Object.keys(out).find(k=>out[k]>1);
+    if(!k) break; out[k]--; n--;
+  }
+  return out;
+}
+for(const d of Object.values(DECKS)) d.list=normalizeList(d.list);
+
+/* ---------- Game state ---------- */
+function instance(id){const c=C[id]; return {uid:Math.random().toString(36).slice(2),id,damage:0,energy:[],turnsInPlay:0,status:null}}
+function expandList(list){const a=[];for(const [id,n] of Object.entries(list))for(let i=0;i<n;i++)a.push(id);return a}
+function makePlayer(deckId,rng){
+  const ids=expandList(DECKS[deckId].list);rng.shuffle(ids);
+  const p={deckId,deck:ids,hand:[],discard:[],prizes:[],active:null,bench:[],supporter:false,energyAttach:false,stadium:null,itemsLocked:false,
+           prizeTaken:0,turns:0,stats:{actions:0,lookahead:0,gusts:0,evolutions:0,attacks:0,retreats:0,searches:0}};
+  setupPlayer(p,rng);return p;
+}
+function setupPlayer(p,rng){
+  let guard=0;
+  while(guard++<25){
+    p.hand=[]; while(p.hand.length<7 && p.deck.length)p.hand.push(p.deck.shift());
+    const basics=p.hand.filter(id=>C[id].type==='pokemon'&&C[id].stage===0);
+    if(basics.length){
+      const best=basics.slice().sort((a,b)=>basicSetupScore(C[b])-basicSetupScore(C[a]))[0];
+      p.active=instance(best); p.hand.splice(p.hand.indexOf(best),1);
+      while(p.bench.length<5){
+        const idx=p.hand.findIndex(id=>C[id].type==='pokemon'&&C[id].stage===0);
+        if(idx<0)break;p.bench.push(instance(p.hand.splice(idx,1)[0]));
+      }
+      for(let i=0;i<6&&p.deck.length;i++)p.prizes.push(p.deck.shift());
+      return;
+    }
+    p.deck.push(...p.hand);rng.shuffle(p.deck);
+  }
+}
+function basicSetupScore(c){return (c.hp||0)/10+(c.ability?8:0)+(c.prizes===2?2:0)-(c.retreat||0)}
+function cloneState(s){return structuredClone(s)}
+function allMons(p){return [p.active,...p.bench].filter(Boolean)}
+function draw(p,n=1){for(let i=0;i<n&&p.deck.length;i++)p.hand.push(p.deck.shift())}
+function cardCount(p,id){return p.hand.filter(x=>x===id).length}
+function has(p,id){return p.hand.includes(id)}
+function removeHand(p,id){const i=p.hand.indexOf(id);if(i>=0){p.hand.splice(i,1);return true}return false}
+function discardFromHand(p,id){if(removeHand(p,id)){p.discard.push(id);return true}return false}
+function energyCount(m){return m?m.energy.length:0}
+function alive(m){return m&&m.damage<m.hp}
+function hpLeft(m){return m?Math.max(0,C[m.id].hp-m.damage):0}
+function canEvolve(base,newId){const n=C[newId];return n.type==='pokemon'&&n.stage>0&&n.evolvesFrom===base.id&&base.turnsInPlay>=1}
+function evolveMon(p,index,newId){
+  const zone=index===-1?'active':'bench'; const old=index===-1?p.active:p.bench[index]; const nc=C[newId];
+  const ni={...old,id:newId,uid:old.uid,damage:old.damage,turnsInPlay:0};
+  if(zone==='active')p.active=ni;else p.bench[index]=ni; removeHand(p,newId);p.stats.evolutions++;
+}
+function bestBenchTarget(p){return p.bench.slice().sort((a,b)=>stateMonScore(b)-stateMonScore(a))[0]||null}
+function stateMonScore(m){if(!m)return -999;const c=C[m.id];return hpLeft(m)/8+energyCount(m)*8+(c.ability?8:0)+(Math.max(...c.attacks.map(a=>a.damage||0))/12)-(c.prizes||1)*3}
+function chooseBenchIndex(p,enemy=false){let best=-1,bs=-999; p.bench.forEach((m,i)=>{let s=enemy?targetValue(m):stateMonScore(m);if(s>bs){bs=s;best=i}});return best}
+function targetValue(m){const c=C[m.id];return (c.prizes||1)*25+(m.damage/6)+(c.ability?12:0)+energyCount(m)*8+Math.max(...c.attacks.map(a=>a.damage||0))/10}
+
+/* ---------- legal actions ---------- */
+function legalActions(s,me){
+  const p=s.p[me],o=s.p[1-me], a=[];
+  if(!p.active)return a;
+  /* play basics */
+  p.hand.forEach((id,hi)=>{const c=C[id];if(c.type==='pokemon'&&c.stage===0&&p.bench.length<5)a.push({t:'bench',id,hi})});
+  /* evolve */
+  p.hand.forEach(id=>{const c=C[id];if(c.type==='pokemon'&&c.stage>0){
+    if(canEvolve(p.active,id))a.push({t:'evolve',id,idx:-1});
+    p.bench.forEach((m,i)=>{if(canEvolve(m,id))a.push({t:'evolve',id,idx:i})});
+    /* rare candy handles stage2 */
+  }});
+  /* energy */
+  if(!p.energyAttach) p.hand.forEach(id=>{if(C[id].type==='energy'){allMons(p).forEach((m,i)=>a.push({t:'energy',id,idx:i===0?-1:i-1}))}});
+  /* trainers */
+  p.hand.forEach(id=>{const c=C[id];
+    if(c.type==='item'&&!p.itemsLocked)a.push({t:'trainer',id});
+    if(c.type==='supporter'&&!p.supporter)a.push({t:'trainer',id});
+    if(c.type==='stadium')a.push({t:'trainer',id});
+  });
+  /* retreat */
+  if(p.bench.length && energyCount(p.active)>=C[p.active.id].retreat)a.push({t:'retreat',idx:chooseBenchIndex(p)});
+  /* attack */
+  C[p.active.id].attacks.forEach((at,i)=>{if(energyCount(p.active)>=at.cost)a.push({t:'attack',i})});
+  a.push({t:'pass'});
+  return a;
+}
+
+/* ---------- effects ---------- */
+function searchDeck(p,pred,rng,n=1){
+  let found=0;
+  for(let k=0;k<n;k++){
+    let best=-1,bs=-999;
+    p.deck.forEach((id,i)=>{if(pred(C[id])){const sc=cardInHandValue(C[id],p);if(sc>bs){bs=sc;best=i}}});
+    if(best>=0){p.hand.push(p.deck.splice(best,1)[0]);found++;p.stats.searches++}
+  }
+  rng.shuffle(p.deck);return found;
+}
+function cardInHandValue(c,p){
+  if(c.type==='pokemon')return (c.stage||0)*14+(c.hp||0)/15+(c.ability?8:0)+(c.prizes===2?3:0);
+  if(c.type==='energy')return p.energyAttach?2:10;
+  if(c.type==='supporter')return p.supporter?1:9;
+  return 7;
+}
+function applyTrainer(s,me,id,rng){
+  const p=s.p[me],o=s.p[1-me],c=C[id]; if(!removeHand(p,id))return;
+  if(c.type==='supporter')p.supporter=true;
+  if(c.type==='stadium'){p.stadium=id;s.stadium=id}
+  else p.discard.push(id);
+  switch(c.effect){
+    case 'searchBasic':searchDeck(p,x=>x.type==='pokemon'&&x.stage===0,rng,1);break;
+    case 'searchLowBasic':searchDeck(p,x=>x.type==='pokemon'&&x.stage===0&&x.hp<=70,rng,2);break;
+    case 'searchPokemon':{
+      /* discard up to 2 least valuable cards */
+      p.hand.sort((a,b)=>cardInHandValue(C[a],p)-cardInHandValue(C[b],p));
+      for(let k=0;k<2&&p.hand.length;k++)p.discard.push(p.hand.shift());
+      searchDeck(p,x=>x.type==='pokemon',rng,1);break;
+    }
+    case 'rareCandy':{
+      let options=[];
+      p.hand.forEach(pid=>{let pc=C[pid];if(pc.type==='pokemon'&&pc.stage===2){
+        allMons(p).forEach((m,i)=>{const mid=C[m.id]; if(m.turnsInPlay>=1){
+          const stage1=Object.values(C).find(x=>x.type==='pokemon'&&x.stage===1&&x.id===pc.evolvesFrom);
+          if(stage1&&stage1.evolvesFrom===m.id)options.push({pid,idx:i===0?-1:i-1});
+        }})
+      }});
+      if(options.length){const q=options.sort((a,b)=>C[b.pid].hp-C[a.pid].hp)[0];evolveMon(p,q.idx,q.pid)}
+      break;
+    }
+    case 'switch': if(p.bench.length){const i=chooseBenchIndex(p);[p.active,p.bench[i]]=[p.bench[i],p.active]}break;
+    case 'gust':case 'gustIfBehind':{
+      if(c.effect==='gustIfBehind'&&p.prizeTaken>=o.prizeTaken)break;
+      if(o.bench.length){const i=chooseBenchIndex(o,true);[o.active,o.bench[i]]=[o.bench[i],o.active];p.stats.gusts++}break;
+    }
+    case 'gustSwitch':{
+      if(o.bench.length){let i=chooseBenchIndex(o,true);[o.active,o.bench[i]]=[o.bench[i],o.active];p.stats.gusts++}
+      if(p.bench.length){let i=chooseBenchIndex(p);[p.active,p.bench[i]]=[p.bench[i],p.active]}break;
+    }
+    case 'drawTo8':draw(p,Math.max(0,8-p.hand.length));break;
+    case 'draw4':draw(p,4);break;
+    case 'iono':{
+      const a=p.hand.splice(0),b=o.hand.splice(0);p.deck.push(...a);o.deck.push(...b);rng.shuffle(p.deck);rng.shuffle(o.deck);
+      draw(p,Math.max(1,6-o.prizeTaken));draw(o,Math.max(1,6-p.prizeTaken));break;
+    }
+    case 'crispin':searchDeck(p,x=>x.type==='energy',rng,2);break;
+    case 'arven':searchDeck(p,x=>x.type==='item',rng,1);break;
+    case 'rosa':draw(p,3);break;
+    case 'searchEnergy2':searchDeck(p,x=>x.type==='energy',rng,2);break;
+    case 'recover1':{
+      const i=p.discard.findIndex(x=>C[x].type==='pokemon'||C[x].type==='energy');if(i>=0)p.hand.push(p.discard.splice(i,1)[0]);break;
+    }
+    case 'recover3':{
+      let moved=0;for(let i=p.discard.length-1;i>=0&&moved<3;i--)if(['pokemon','energy'].includes(C[p.discard[i]].type)){p.deck.push(p.discard.splice(i,1)[0]);moved++}rng.shuffle(p.deck);break;
+    }
+    case 'attachN':{
+      const m=allMons(p).find(m=>C[m.id].tags?.includes('N'));if(m)searchDeck(p,x=>x.type==='energy',rng,1)&&(()=>{const eid=p.hand.find(x=>C[x].type==='energy');if(eid){removeHand(p,eid);m.energy.push(eid)}})();break;
+    }
+    case 'rocketDamage': if(o.bench.length)o.bench[chooseBenchIndex(o,true)].damage+=30;break;
+  }
+}
+function applyAbilityStart(s,me,rng){
+  const p=s.p[me],o=s.p[1-me];
+  for(const m of allMons(p)){
+    const c=C[m.id];
+    switch(c.ability){
+      case 'tealDance':{
+        const eid=p.hand.find(x=>C[x].type==='energy'&&C[x].energyType==='Grass');
+        if(eid&&rng.f()<0.75){removeHand(p,eid);m.energy.push(eid);draw(p,1)}
+      }break;
+      case 'drawTop2': if(rng.f()<0.45)draw(p,1);break;
+      case 'nDraw': if(p.hand.length<5)draw(p,1);break;
+      case 'ponder': if(rng.f()<0.4)draw(p,1);break;
+      case 'moveDamage':{
+        const hurt=allMons(p).find(x=>x.damage>=30);if(hurt&&o.active){hurt.damage-=30;o.active.damage+=30}
+      }break;
+      case 'healBench':p.bench.forEach(x=>x.damage=Math.max(0,x.damage-10));break;
+    }
+  }
+}
+function doAttack(s,me,ai,rng,log){
+  const p=s.p[me],o=s.p[1-me],at=C[p.active.id].attacks[ai]; if(!at||energyCount(p.active)<at.cost)return;
+  let dmg=at.damage||0;
+  if(C[o.active.id].ability==='safeguardEx'&&C[p.active.id].tags?.includes('ex'))dmg=0;
+  o.active.damage+=dmg;p.stats.attacks++;
+  if(at.effect==='spread60'&&o.bench.length){let i=chooseBenchIndex(o,true);o.bench[i].damage+=60}
+  if(at.effect==='heal30')p.active.damage=Math.max(0,p.active.damage-30);
+  if(at.effect==='itemLock')o.itemsLocked=true;
+  if(at.effect==='festivalDouble'&&s.stadium==='FEST')o.active.damage+=dmg;
+  if(at.effect==='slowkingCopy'&&p.bench.length){const mx=Math.max(...p.bench.flatMap(m=>C[m.id].attacks.map(a=>a.damage||0)));o.active.damage+=Math.floor(mx*.55)}
+  if(log)log.push(`${C[p.active.id].name} → ${at.name} (${dmg}${at.effect==='festivalDouble'&&s.stadium==='FEST'?'+bonus':''})`);
+  resolveKOs(s,me,rng,log);
+}
+function resolveKOs(s,attacker,rng,log){
+  for(const side of [0,1]){
+    const p=s.p[side],opp=s.p[1-side];
+    /* bench KOs first */
+    for(let i=p.bench.length-1;i>=0;i--)if(!alive(p.bench[i])){
+      const m=p.bench.splice(i,1)[0], prizes=C[m.id].prizes||1;
+      opp.prizeTaken+=prizes; for(let k=0;k<prizes&&opp.prizes.length;k++)opp.hand.push(opp.prizes.shift());
+      p.discard.push(m.id,...m.energy);if(log)log.push(`KO na ławce: ${C[m.id].name} (${prizes} nagr.)`);
+    }
+    if(p.active&&!alive(p.active)){
+      const m=p.active,prizes=C[m.id].prizes||1;opp.prizeTaken+=prizes;for(let k=0;k<prizes&&opp.prizes.length;k++)opp.hand.push(opp.prizes.shift());
+      p.discard.push(m.id,...m.energy);if(log)log.push(`KO: ${C[m.id].name} (${prizes} nagr.)`);
+      if(p.bench.length){const i=chooseBenchIndex(p);p.active=p.bench.splice(i,1)[0]}else p.active=null;
+    }
+  }
+}
+
+/* ---------- state evaluation + lookahead ---------- */
+function terminal(s){
+  if(s.p[0].prizeTaken>=6||!s.p[1].active)return 1;
+  if(s.p[1].prizeTaken>=6||!s.p[0].active)return -1;
+  if(!s.p[0].deck.length&&s.turnOwner===0)return -1;
+  if(!s.p[1].deck.length&&s.turnOwner===1)return 1;
+  return 0;
+}
+function evalSide(s,me){
+  const p=s.p[me],o=s.p[1-me];
+  let v=(p.prizeTaken-o.prizeTaken)*120;
+  v+=(allMons(p).reduce((a,m)=>a+stateMonScore(m),0)-allMons(o).reduce((a,m)=>a+stateMonScore(m),0))*2;
+  v+=(p.hand.length-o.hand.length)*2.3+(p.deck.length-o.deck.length)*.08;
+  v+=(hpLeft(p.active)-hpLeft(o.active))*.10;
+  if(p.active)v+=energyCount(p.active)*5;
+  if(o.active&&hpLeft(o.active)<=Math.max(...C[p.active?.id||'DREEPY'].attacks.map(a=>a.damage||0)))v+=18;
+  return v;
+}
+function actionHeuristic(s,me,a){
+  const p=s.p[me],o=s.p[1-me]; let v=0;
+  if(a.t==='attack'){const at=C[p.active.id].attacks[a.i];v+=45+(at.damage||0)*.25;if((at.damage||0)>=hpLeft(o.active))v+=60*(C[o.active.id].prizes||1)}
+  if(a.t==='evolve')v+=30+C[a.id].hp*.05;
+  if(a.t==='energy'){const m=a.idx===-1?p.active:p.bench[a.idx];v+=a.idx===-1?24:12;if(energyCount(m)<Math.min(...C[m.id].attacks.map(x=>x.cost)))v+=12}
+  if(a.t==='trainer'){const c=C[a.id];v+=c.type==='supporter'?18:12;if(['gust','gustIfBehind','gustSwitch'].includes(c.effect)&&o.bench.length)v+=25}
+  if(a.t==='bench')v+=8+(C[a.id].ability?7:0);
+  if(a.t==='retreat')v+=stateMonScore(p.bench[a.idx])-stateMonScore(p.active);
+  if(a.t==='pass')v-=35;
+  return v;
+}
+function applyAction(s,me,a,rng,log){
+  const p=s.p[me];p.stats.actions++;
+  switch(a.t){
+    case 'bench': if(removeHand(p,a.id)&&p.bench.length<5)p.bench.push(instance(a.id));break;
+    case 'evolve':evolveMon(p,a.idx,a.id);break;
+    case 'energy':{
+      const m=a.idx===-1?p.active:p.bench[a.idx];if(m&&removeHand(p,a.id)){m.energy.push(a.id);p.energyAttach=true}
+    }break;
+    case 'trainer':applyTrainer(s,me,a.id,rng);break;
+    case 'retreat':{
+      const cost=C[p.active.id].retreat||0;if(p.bench[a.idx]&&energyCount(p.active)>=cost){
+        for(let i=0;i<cost;i++)p.discard.push(p.active.energy.pop());
+        [p.active,p.bench[a.idx]]=[p.bench[a.idx],p.active];p.stats.retreats++;
+      }break;
+    }
+    case 'attack':doAttack(s,me,a.i,null,rng,log);return 'end';
+    case 'pass':return 'end';
+  }
+}
+function chooseAction(s,me,depth,rollouts,rng){
+  let acts=legalActions(s,me);
+  if(acts.length>18)acts=acts.sort((a,b)=>actionHeuristic(s,me,b)-actionHeuristic(s,me,a)).slice(0,18);
+  let best=acts[0],bs=-Infinity;
+  for(const a of acts){
+    let score=actionHeuristic(s,me,a);
+    const ns=cloneState(s); const rr=RNG(rng.int(1e9)); applyAction(ns,me,a,rr,null);
+    score+=evalSide(ns,me)*.7;
+    if(depth>1 && a.t!=='attack' && a.t!=='pass'){
+      const next=legalActions(ns,me).sort((x,y)=>actionHeuristic(ns,me,y)-actionHeuristic(ns,me,x)).slice(0,6);
+      if(next.length)score+=Math.max(...next.map(x=>actionHeuristic(ns,me,x)))*.45;
+    }
+    if(depth>2){
+      let acc=0;
+      for(let r=0;r<Math.min(rollouts,6);r++){
+        const sim=cloneState(ns),r2=RNG(rng.int(1e9));
+        for(let k=0;k<3;k++){
+          const la=legalActions(sim,me).sort((x,y)=>actionHeuristic(sim,me,y)-actionHeuristic(sim,me,x)).slice(0,4);
+          if(!la.length)break;applyAction(sim,me,la[r2.int(la.length)],r2,null);
+        }
+        acc+=evalSide(sim,me);
+      }
+      score+=acc/Math.max(1,Math.min(rollouts,6))*.18;
+      s.p[me].stats.lookahead+=rollouts;
+    }
+    score+=(rng.f()-.5)*1.5;
+    if(score>bs){bs=score;best=a}
+  }
+  return best;
+}
+
+/* ---------- full game ---------- */
+function startGame(a,b,rng){
+  const p0=makePlayer(a,rng),p1=makePlayer(b,rng);
+  const first=rng.int(2);
+  return {p:[p0,p1],turnOwner:first,turn:0,stadium:null,firstPlayer:first};
+}
+function beginTurn(s,me,rng){
+  const p=s.p[me];p.turns++;p.supporter=false;p.energyAttach=false;p.itemsLocked=false;
+  allMons(p).forEach(m=>m.turnsInPlay++);
+  if(s.turn>0)draw(p,1);
+  applyAbilityStart(s,me,rng);
+}
+function playTurn(s,me,depth,rollouts,rng,log){
+  beginTurn(s,me,rng);
+  if(log)log.push(`\nT${s.turn+1} — ${DECKS[s.p[me].deckId].name}; nagrody ${s.p[me].prizeTaken}:${s.p[1-me].prizeTaken}`);
+  for(let step=0;step<28;step++){
+    if(terminal(s))break;
+    let a=chooseAction(s,me,depth,rollouts,rng);
+    if(log&&a.t!=='pass'){
+      if(a.t==='trainer')log.push(`• ${C[a.id].name}`);
+      else if(a.t==='evolve')log.push(`• ewolucja → ${C[a.id].name}`);
+      else if(a.t==='energy')log.push(`• energia → ${C[(a.idx===-1?s.p[me].active:s.p[me].bench[a.idx]).id].name}`);
+      else if(a.t==='bench')log.push(`• ławka: ${C[a.id].name}`);
+      else if(a.t==='retreat')log.push(`• retreat`);
+    }
+    const end=applyAction(s,me,a,rng,log);
+    if(end==='end')break;
+  }
+  s.turn++;s.turnOwner=1-me;
+}
+function simulateGame(a,b,opt={}){
+  const rng=RNG(opt.seed??Math.random()),s=startGame(a,b,rng),log=opt.log?[]:null;
+  const maxTurns=opt.maxTurns||50,depth=opt.depth||2,rollouts=opt.rollouts||4;
+  while(!terminal(s)&&s.turn<maxTurns)playTurn(s,s.turnOwner,depth,rollouts,rng,log);
+  const t=terminal(s);let winner=t===1?0:t===-1?1:-1;
+  if(winner<0&&s.turn>=maxTurns){const ev=evalSide(s,0);winner=Math.abs(ev)<18?-1:(ev>0?0:1)}
+  return {winner,turns:s.turn,state:s,log};
+}
+
+/* ---------- batches ---------- */
+function wilson(w,n){
+ if(!n)return[0,0];const z=1.96,p=w/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,m=z*Math.sqrt((p*(1-p)+z*z/(4*n))/n)/d;return[c-m,c+m]
+}
+async function batch(a,b,n,opt,onProgress){
+ let w=0,l=0,d=0,turns=0,agg={actions:0,lookahead:0,gusts:0,evolutions:0,attacks:0,retreats:0,searches:0};
+ for(let i=0;i<n;i++){
+   const r=simulateGame(a,b,{seed:`${opt.seed}:${a}:${b}:${i}`,depth:opt.depth,rollouts:opt.rollouts});
+   if(r.winner===0)w++;else if(r.winner===1)l++;else d++;turns+=r.turns;
+   for(const p of r.state.p)for(const k in agg)agg[k]+=p.stats[k]||0;
+   if(i%25===0){onProgress?.(i/n);await new Promise(requestAnimationFrame)}
+ }
+ onProgress?.(1);return{w,l,d,n,wr:w/n,turns:turns/n,agg}
+}
+
+/* ---------- deck scoring / optimizer ---------- */
+function deckMetrics(list){
+ const ids=expandList(list),cards=ids.map(id=>C[id]).filter(Boolean),pokemon=cards.filter(x=>x.type==='pokemon'),
+ energy=cards.filter(x=>x.type==='energy').length,supporters=cards.filter(x=>x.type==='supporter').length,items=cards.filter(x=>x.type==='item').length,
+ basics=pokemon.filter(x=>x.stage===0).length,draw=cards.filter(x=>['drawTo8','iono','draw4','rosa'].includes(x.effect)).length,
+ search=cards.filter(x=>String(x.effect).includes('search')||['arven','crispin'].includes(x.effect)).length;
+ let consistency=100-Math.abs(basics-12)*2-Math.abs(energy-12)*1.3-Math.max(0,8-draw)*2-Math.max(0,10-search)*1.2;
+ let power=pokemon.reduce((a,c)=>a+Math.max(...c.attacks.map(x=>x.damage||0))/(c.attacks[0].cost+1),0)/Math.max(1,pokemon.length);
+ let engine=Math.max(0,Math.min(100,consistency));
+ return{cards:ids.length,pokemon:pokemon.length,energy,supporters,items,basics,draw,search,consistency:engine,power}
+}
+function optimizeList(list){
+ const out={...list};
+ /* conservative hill-climb: correct obvious ratios with generic consistency cards */
+ let n=countList(out);
+ const m=deckMetrics(out);
+ function add(id,k=1){out[id]=(out[id]||0)+k;n+=k}
+ function cutOne(pred){
+   const ids=Object.keys(out).filter(id=>out[id]>0&&pred(C[id],id)).sort((a,b)=>cardInHandValue(C[a],{})-cardInHandValue(C[b],{}));
+   if(ids[0]){out[ids[0]]--;n--;if(out[ids[0]]===0)delete out[ids[0]]}
+ }
+ while(deckMetrics(out).basics<8&&n>=60)cutOne(c=>c.type==='energy');
+ while(deckMetrics(out).draw<7&&n>=60){cutOne(c=>c.type==='energy');add('LILLIE')}
+ while(deckMetrics(out).search<8&&n>=60){cutOne(c=>c.type==='energy');add('NEST')}
+ while(n<60)add('EN_PSY');
+ while(n>60)cutOne(c=>c.type==='energy');
+ return normalizeList(out);
+}
+
+/* ---------- UI ---------- */
+const $=s=>document.querySelector(s);
+function renderDeckOptions(){
+ const opts=Object.values(DECKS).map(d=>`<option value="${d.id}">${d.name}${d.meta?` — meta ${d.meta}%`:''}</option>`).join('');
+ $('#deckA').innerHTML=opts;$('#deckB').innerHTML=opts;$('#deckA').value='rocketmewtwo';$('#deckB').value='dragapult';
+}
+function deckToText(d){return Object.entries(d.list).map(([id,n])=>`${n}|${id}  # ${C[id]?.name||'?'}`).join('\n')}
+function parseDeckText(txt){
+ const l={};for(const raw of txt.split(/\n/)){const line=raw.replace(/#.*/,'').trim();if(!line)continue;const m=line.match(/^(\d+)\s*[|x ]\s*([A-Z0-9_'-]+)$/i);if(m)l[m[2].toUpperCase()]=(l[m[2].toUpperCase()]||0)+(+m[1])}
+ return l;
+}
+function updateEditor(){const d=DECKS[$('#deckA').value];$('#deckText').value=deckToText(d);renderScore(d)}
+function renderMeta(){
+ $('#metaBadges').innerHTML=Object.values(DECKS).filter(d=>d.meta).sort((a,b)=>b.meta-a.meta).map(d=>`<span class="badge">${d.name}: <b>${d.meta}%</b></span>`).join('');
+}
+function renderScore(d){
+ const m=deckMetrics(d.list);$('#deckScore').innerHTML=`
+ <div class="kpi"><div><span class="tiny">Karty</span><b class="${m.cards===60?'win':'bad'}">${m.cards}</b></div>
+ <div><span class="tiny">Basic</span><b>${m.basics}</b></div><div><span class="tiny">Energy</span><b>${m.energy}</b></div><div><span class="tiny">Consistency</span><b>${m.consistency.toFixed(0)}</b></div></div>
+ <table><tbody><tr><td>Pokémon</td><td>${m.pokemon}</td></tr><tr><td>Supporter</td><td>${m.supporters}</td></tr><tr><td>Item</td><td>${m.items}</td></tr><tr><td>Draw outs</td><td>${m.draw}</td></tr><tr><td>Search outs</td><td>${m.search}</td></tr><tr><td>Power index</td><td>${m.power.toFixed(1)}</td></tr></tbody></table>`;
+}
+function opt(){return{seed:$('#seed').value,depth:+$('#depth').value,rollouts:+$('#rollouts').value}}
+function status(t,p=null){$('#status').textContent=t;if(p!=null)$('#prog').value=p*100}
+function renderResult(r,a,b){
+ const [lo,hi]=wilson(r.w,r.n-r.d);const wr=r.w/(r.n-r.d||1);
+ $('#wr').textContent=(wr*100).toFixed(1)+'%';$('#ci').textContent=`${(lo*100).toFixed(1)}–${(hi*100).toFixed(1)}%`;$('#turns').textContent=r.turns.toFixed(1);$('#draws').textContent=r.d;
+ $('#wrBar').style.width=(wr*100)+'%';$('#matchDesc').textContent=`${DECKS[a].name} vs ${DECKS[b].name} — ${r.w}W / ${r.l}L / ${r.d}D`;
+ $('#aiStats').innerHTML=Object.entries(r.agg).map(([k,v])=>`<tr><td>${k}</td><td>${v.toLocaleString('pl-PL')}</td></tr>`).join('');
+}
+$('#runOne').onclick=async()=>{
+ const a=$('#deckA').value,b=$('#deckB').value,n=Math.max(10,Math.min(20000,+$('#games').value||500));
+ status('Symuluję…',0);const r=await batch(a,b,n,opt(),p=>status(`Symulacja ${Math.round(p*100)}%`,p));renderResult(r,a,b);status('Gotowe.',1);
+};
+$('#sampleGame').onclick=()=>{
+ const a=$('#deckA').value,b=$('#deckB').value,r=simulateGame(a,b,{...opt(),seed:$('#seed').value+':sample',log:true});
+ $('#gameLog').textContent=(r.log||[]).join('\n')+`\n\nWYNIK: ${r.winner<0?'remis':DECKS[r.winner===0?a:b].name} • ${r.turns} tur`;
+};
+$('#runMatrix').onclick=async()=>{
+ const ids=Object.keys(DECKS),thead=$('#matrix thead'),tbody=$('#matrix tbody');thead.innerHTML='<tr><th>vs →</th>'+ids.map(id=>`<th>${DECKS[id].name.replace(' — baza użytkownika','')}</th>`).join('')+'</tr>';tbody.innerHTML='';
+ const N=Math.max(60,Math.min(600,+$('#games').value||200));let done=0,total=ids.length*ids.length;
+ for(const a of ids){let tr=document.createElement('tr');tr.innerHTML=`<th>${DECKS[a].name}</th>`;tbody.appendChild(tr);
+   for(const b of ids){let td=document.createElement('td');tr.appendChild(td);
+     if(a===b){td.textContent='50.0%';done++;continue}
+     const r=await batch(a,b,N,{...opt(),rollouts:Math.min(3,opt().rollouts)},null);const wr=r.w/(r.w+r.l||1);td.textContent=(wr*100).toFixed(1)+'%';td.className=wr>.55?'win':wr<.45?'loss':'';
+     done++;status(`Macierz ${done}/${total}`,done/total);
+   }
+ }status('Macierz gotowa.',1);
+};
+$('#runLeague').onclick=async()=>{
+ const ids=Object.keys(DECKS),elo=Object.fromEntries(ids.map(x=>[x,1500])),rec=Object.fromEntries(ids.map(x=>[x,{w:0,l:0,d:0,g:0}]));
+ const G=5000; for(let i=0;i<G;i++){const r0=RNG(`${opt().seed}:league:${i}`),a=ids[r0.int(ids.length)];let b=ids[r0.int(ids.length)];if(a===b)b=ids[(ids.indexOf(a)+1)%ids.length];
+   const g=simulateGame(a,b,{seed:`L${i}`,depth:Math.min(2,opt().depth),rollouts:Math.min(2,opt().rollouts)});let sa=g.winner===-1?.5:g.winner===0?1:0,sb=1-sa;
+   const ea=1/(1+10**((elo[b]-elo[a])/400)),eb=1-ea,K=18;elo[a]+=K*(sa-ea);elo[b]+=K*(sb-eb);
+   rec[a].g++;rec[b].g++; if(sa===1){rec[a].w++;rec[b].l++}else if(sa===0){rec[a].l++;rec[b].w++}else{rec[a].d++;rec[b].d++}
+   if(i%50===0){status(`Liga ${i}/${G}`,i/G);await new Promise(requestAnimationFrame)}
+ }
+ $('#league').innerHTML=ids.sort((a,b)=>elo[b]-elo[a]).map(id=>{const r=rec[id],wr=r.w/(r.w+r.l||1);return`<tr><td>${DECKS[id].name}</td><td>${r.g}</td><td>${r.w}</td><td>${r.l}</td><td>${r.d}</td><td>${(wr*100).toFixed(1)}%</td><td>${elo[id].toFixed(0)}</td><td>${DECKS[id].meta||'—'}%</td></tr>`}).join('');
+ status('Liga gotowa.',1);
+};
+$('#cloneDeck').onclick=()=>{
+ const src=DECKS[$('#deckA').value],id='custom_'+Date.now();DECKS[id]={...src,id,name:src.name+' — klon',meta:0,list:{...src.list},note:'Klon lokalny'};
+ renderDeckOptions();$('#deckA').value=id;updateEditor();status('Sklonowano talię.');
+};
+$('#loadText').onclick=()=>{
+ const id=$('#deckA').value,l=parseDeckText($('#deckText').value),n=countList(l);
+ const unknown=Object.keys(l).filter(x=>!C[x]);if(unknown.length)return alert('Nieznane ID: '+unknown.join(', '));
+ if(n!==60&&!confirm(`Talia ma ${n} kart, nie 60. Wczytać mimo to?`))return;
+ DECKS[id].list=l;renderScore(DECKS[id]);status(`Wczytano ${n} kart.`);
+};
+$('#saveJson').onclick=()=>{
+ const d=DECKS[$('#deckA').value],blob=new Blob([JSON.stringify({exported:new Date().toISOString(),deck:d,cards:C},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=d.id+'.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('#optimizeDeck').onclick=async()=>{
+ const src=DECKS[$('#deckA').value],before={...src.list},candidate=optimizeList(before),id='opt_'+Date.now();
+ DECKS[id]={id,name:src.name+' — opt',meta:0,list:candidate,note:'Automatyczny hill-climb spójności'};
+ renderDeckOptions();$('#deckA').value=id;updateEditor();status('Wariant optymalizowany utworzony. Porównaj go macierzą lub ligą.');
+};
+$('#poolText').value=[
+ 'TRMEW  # Team Rocket’s Mewtwo ex — karta znana z rozmowy',
+ 'ROCKM  # polecany partner Rocket',
+ 'ROCKO  # polecany partner Rocket',
+ 'ROCKET # narzędzie Rocket',
+ 'ROCKETF# stadion Rocket',
+ 'FEZ','MUNK','MEOW','MIMI','MANAPHY','NEST','ULTRA','BUDDY','CANDY','NIGHT','PRIME','BOSS','LILLIE','IONO','EARTH'
+].join('\n');
+$('#buildFromPool').onclick=()=>{
+ const ids=$('#poolText').value.split(/\n/).map(x=>x.replace(/#.*/,'').trim()).filter(x=>C[x]);let l={};
+ for(const id of ids){const c=C[id];let n=c.type==='pokemon'?(c.stage===0?2:1):c.type==='energy'?6:2;l[id]=Math.min(4,n)}
+ l.EN_PSY=(l.EN_PSY||0)+10;l.EN_DAR=(l.EN_DAR||0)+4;l=normalizeList(l);
+ const id='mypool_'+Date.now();DECKS[id]={id,name:'Moja pula — auto build',meta:0,list:l,note:'Automatyczny build z wpisanej puli'};renderDeckOptions();$('#deckA').value=id;updateEditor();status('Zbudowano talię z puli.');
+};
+$('#deckA').onchange=updateEditor;
+
+/* sanity checks */
+function sanity(){
+ const errs=[];
+ for(const d of Object.values(DECKS)){const n=countList(d.list);if(n!==60)errs.push(`${d.name}: ${n} kart`);for(const id of Object.keys(d.list))if(!C[id])errs.push(`${d.name}: brak karty ${id}`)}
+ if(errs.length)console.warn('SANITY',errs);else console.info('SANITY OK');
+}
+renderDeckOptions();renderMeta();updateEditor();sanity();
+</script>
+</body>
+</html>
