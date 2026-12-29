@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>rclone CMD generator (Windows) – copy/sync/move/mount + crypt + limity</title>
+  <style>
+    :root{--bg:#060a06;--fg:#d7ffd7;--mut:#86b986;--b:#183018;--a:#9bac1f;--a2:#abbc1f}
+    body{margin:0;font-family:system-ui,Segoe UI,Arial;background:linear-gradient(180deg,#050705,#040904);color:var(--fg)}
+    .wrap{max-width:1100px;margin:0 auto;padding:16px}
+    h1{margin:8px 0 14px;font-size:20px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+    .card{border:1px solid var(--b);border-radius:14px;padding:12px;background:rgba(6,12,6,.55)}
+    label{display:block;font-size:12px;color:var(--mut);margin:8px 0 4px}
+    input,select,textarea{width:100%;box-sizing:border-box;background:#061106;border:1px solid #245024;color:var(--fg);border-radius:10px;padding:10px;font-size:13px;outline:none}
+    textarea{min-height:88px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    .row4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+    .small{font-size:12px;color:var(--mut)}
+    .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+    button{cursor:pointer;border:1px solid #2f5f2f;background:linear-gradient(180deg,#0b1a0b,#071207);color:var(--fg);padding:10px 12px;border-radius:12px;font-weight:600}
+    button:hover{border-color:var(--a);box-shadow:0 0 0 2px rgba(155,172,31,.2) inset}
+    .out{font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;word-break:break-word;background:#030703;border:1px solid #234723;border-radius:14px;padding:12px}
+    .pill{display:inline-block;padding:4px 8px;border:1px solid #2a512a;border-radius:999px;color:var(--mut);margin:0 6px 6px 0;font-size:12px}
+    .split{display:flex;flex-wrap:wrap;gap:6px}
+    .warn{color:#ffd7d7}
+    .ok{color:#d7ffd7}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Generator komend rclone dla Windows CMD (copy/sync/move/mount + crypt + limity)</h1>
+
+  <div class="grid">
+    <div class="card">
+      <div class="split">
+        <span class="pill">Wklejasz wynik do CMD/PowerShell</span>
+        <span class="pill">Bez NPM, czysty HTML/JS</span>
+        <span class="pill">Działa offline</span>
+      </div>
+
+      <label>Tryb pracy</label>
+      <select id="mode">
+        <option value="copy">copy (bez kasowania po stronie celu)</option>
+        <option value="sync">sync (docelowo ma być identycznie)</option>
+        <option value="move">move (przeniesienie: usuwa źródło po sukcesie)</option>
+        <option value="mount">mount (zdalne jako dysk)</option>
+        <option value="ls">ls (lista plików)</option>
+        <option value="lsf">lsf (lista nazw)</option>
+        <option value="size">size (rozmiar zdalnego)</option>
+        <option value="check">check (porównanie)</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label>Źródło (local lub remote:ścieżka)</label>
+          <input id="src" placeholder='np. "C:\DANE\plik.zip" albo "gdrive:folder"' />
+        </div>
+        <div>
+          <label>Cel (remote:ścieżka lub local)</label>
+          <input id="dst" placeholder='np. "s3:backup" albo "D:\ODZYSK"' />
+        </div>
+      </div>
+
+      <label>Plik / katalog (gdy źródło lokalne) – opcjonalnie</label>
+      <input id="single" placeholder='np. "C:\DANE\plik.zip" (zostaw puste jeśli używasz src/dst)' />
+
+      <label>Nazwa zdalnego (remote) do mount/ls/size – opcjonalnie</label>
+      <input id="remoteOnly" placeholder='np. "gdrive:" albo "crypt:" albo "s3:"' />
+
+      <div class="row3">
+        <div>
+          <label>Log</label>
+          <select id="logLevel">
+            <option value="INFO">INFO</option>
+            <option value="NOTICE">NOTICE</option>
+            <option value="DEBUG">DEBUG</option>
+          </select>
+        </div>
+        <div>
+          <label>Progress</label>
+          <select id="progress">
+            <option value="true">--progress</option>
+            <option value="false">(bez)</option>
+          </select>
+        </div>
+        <div>
+          <label>Stats co ile</label>
+          <input id="stats" value="10s" placeholder="np. 10s, 30s, 1m" />
+        </div>
+      </div>
+
+      <label>Filtrowanie (opcjonalnie)</label>
+      <div class="row">
+        <div>
+          <label>--include</label>
+          <input id="include" placeholder='np. "*.jpg" albo "folder/**"' />
+        </div>
+        <div>
+          <label>--exclude</label>
+          <input id="exclude" placeholder='np. "*.tmp" albo "**/cache/**"' />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>--max-age</label>
+          <input id="maxAge" placeholder='np. "30d" (tylko nowsze niż...)' />
+        </div>
+        <div>
+          <label>--min-age</label>
+          <input id="minAge" placeholder='np. "1d" (tylko starsze niż...)' />
+        </div>
+      </div>
+
+      <label>Opcje bezpieczeństwa (ostrożnie)</label>
+      <div class="row">
+        <div>
+          <label>--dry-run</label>
+          <select id="dryRun">
+            <option value="false">nie</option>
+            <option value="true">tak (symulacja)</option>
+          </select>
+        </div>
+        <div>
+          <label>--immutable (nie nadpisuj)</label>
+          <select id="immutable">
+            <option value="false">nie</option>
+            <option value="true">tak</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Wydajność (transfery / checkery / bufory)</label>
+      <div class="row4">
+        <div>
+          <label>--transfers</label>
+          <input id="transfers" value="8" />
+        </div>
+        <div>
+          <label>--checkers</label>
+          <input id="checkers" value="16" />
+        </div>
+        <div>
+          <label>--buffer-size</label>
+          <input id="buffer" value="32M" />
+        </div>
+        <div>
+          <label>--fast-list</label>
+          <select id="fastList">
+            <option value="true">tak</option>
+            <option value="false">nie</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row3">
+        <div>
+          <label>Multi-thread cutoff</label>
+          <input id="mtCutoff" value="64M" />
+        </div>
+        <div>
+          <label>Multi-thread streams</label>
+          <input id="mtStreams" value="8" />
+        </div>
+        <div>
+          <label>Multi-thread chunk</label>
+          <input id="mtChunk" value="8M" />
+        </div>
+      </div>
+
+      <label>Limity łącza / retry</label>
+      <div class="row3">
+        <div>
+          <label>--bwlimit</label>
+          <input id="bwlimit" placeholder='np. "700k" albo "10M" albo "08:00,700k 22:00,0"' />
+          <div class="small">0 = bez limitu. Harmonogram działa na rclone.</div>
+        </div>
+        <div>
+          <label>--retries</label>
+          <input id="retries" value="10" />
+        </div>
+        <div>
+          <label>--low-level-retries</label>
+          <input id="llretries" value="20" />
+        </div>
+      </div>
+
+      <label>Spójność czasu</label>
+      <div class="row">
+        <div>
+          <label>--use-server-modtime</label>
+          <select id="serverMod">
+            <option value="true">tak</option>
+            <option value="false">nie</option>
+          </select>
+        </div>
+        <div>
+          <label>--modify-window</label>
+          <input id="modifyWindow" placeholder='np. "1s" (dla FAT/rozjazdów)' />
+        </div>
+      </div>
+
+      <label>Mount (tylko tryb mount)</label>
+      <div class="row4">
+        <div>
+          <label>Litera dysku</label>
+          <input id="drive" value="X:" />
+        </div>
+        <div>
+          <label>--vfs-cache-mode</label>
+          <select id="vfsMode">
+            <option value="">(brak)</option>
+            <option value="off">off</option>
+            <option value="minimal">minimal</option>
+            <option value="writes">writes</option>
+            <option value="full">full</option>
+          </select>
+        </div>
+        <div>
+          <label>--vfs-cache-max-size</label>
+          <input id="vfsMax" placeholder='np. "10G"' />
+        </div>
+        <div>
+          <label>--dir-cache-time</label>
+          <input id="dirCache" placeholder='np. "10m" albo "1h"' />
+        </div>
+      </div>
+      <div class="row3">
+        <div>
+          <label>--poll-interval</label>
+          <input id="poll" placeholder='np. "1m" (jeśli backend wspiera)' />
+        </div>
+        <div>
+          <label>--read-only</label>
+          <select id="ro">
+            <option value="false">nie</option>
+            <option value="true">tak</option>
+          </select>
+        </div>
+        <div>
+          <label>--network-mode</label>
+          <select id="netmode">
+            <option value="false">nie</option>
+            <option value="true">tak (jeśli dysk ma być widoczny w sieci)</option>
+          </select>
+        </div>
+      </div>
+
+      <label>Crypt (szyfrowanie rclone) – generator przypominajka (nie zapisuje haseł!)</label>
+      <div class="row3">
+        <div>
+          <label>Nazwa nowego remote crypt</label>
+          <input id="cryptName" placeholder='np. "crypt"' />
+        </div>
+        <div>
+          <label>Remote bazowy (np. gdrive:folder)</label>
+          <input id="cryptBase" placeholder='np. "gdrive:Sekret"' />
+        </div>
+        <div>
+          <label>Uwaga</label>
+          <input disabled value="Hasła ustawiasz w rclone config (interaktywnie)" />
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="btnBuild">Zbuduj komendę</button>
+        <button id="btnCopy">Kopiuj do schowka</button>
+        <button id="btnExample1">Preset: stabilny (LTE/5G)</button>
+        <button id="btnExample2">Preset: szybki (światło)</button>
+        <button id="btnCrypt">Pokaż komendę tworzenia crypt (rclone config)</button>
+      </div>
+
+      <div class="small warn" style="margin-top:8px">
+        Uwaga: to jest generator komend. Nie wpisuj tu żadnych kluczy ani haseł. Crypt konfigurujesz w <b>rclone config</b>.
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Wynik (CMD)</label>
+      <div id="out" class="out"></div>
+
+      <label>Wynik (PowerShell – opcjonalnie)</label>
+      <div id="outPs" class="out"></div>
+
+      <label>Co możesz jeszcze poustawiać (ściąga, bezpieczne i popularne)</label>
+      <div class="out" id="cheat">
+--progress / --stats 10s
+--transfers N           równoległe pliki
+--checkers N            równoległe sprawdzanie/listowanie
+--buffer-size 32M       bufor per transfer
+--fast-list             szybsze listowanie (więcej RAM)
+--bwlimit 700k          limit pasma (0=brak)
+--retries / --low-level-retries
+--tpslimit / --tpslimit-burst   limit zapytań API (przy throttlingu)
+--timeout / --contimeout        time-outy
+--multi-thread-cutoff 64M
+--multi-thread-streams 8
+--multi-thread-chunk-size 8M
+--use-server-modtime         jak chmura jest "źródłem prawdy" dla mtime
+--modify-window 1s           tolerancja mtime
+--ignore-existing            nie nadpisuj
+--ignore-times               zawsze kopiuj (ostrożnie)
+--checksum                   porównuj po hash (wolniej, nie każdy backend)
+--create-empty-src-dirs      przy sync
+--delete-after / --delete-during / --delete-before   (sync) polityka kasowania
+--backup-dir remote:old      (sync) odkłada kasowane
+--log-file C:\rclone.log     log do pliku
+--filter-from filters.txt    rozbudowane filtry
+mount:
+--vfs-cache-mode minimal|writes|full
+--vfs-cache-max-size 10G
+--vfs-read-chunk-size 128M
+--vfs-read-chunk-size-limit 2G
+--dir-cache-time 10m
+--poll-interval 1m
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = (id)=>document.getElementById(id);
+
+  function q(s){
+    if(!s) return '';
+    // quote for CMD if contains spaces or special chars
+    const needs = /[\s&()^=;!'"`]/.test(s);
+    if(!needs) return s;
+    // escape internal quotes by doubling
+    return `"${String(s).replace(/"/g,'""')}"`;
+  }
+
+  function addFlag(arr, flag, val, truthy=true){
+    if(val===undefined || val===null) return;
+    const v = String(val).trim();
+    if(v==='' && truthy) return;
+    if(truthy===false) return;
+    if(v==='true' && (flag.startsWith('--') || flag.startsWith('-'))) arr.push(flag);
+    else if(v==='false' && (flag.startsWith('--') || flag.startsWith('-'))) return;
+    else arr.push(`${flag} ${q(v)}`);
+  }
+
+  function build(){
+    const mode = $('mode').value;
+
+    let src = $('src').value.trim();
+    let dst = $('dst').value.trim();
+    const single = $('single').value.trim();
+    const remoteOnly = $('remoteOnly').value.trim();
+
+    // pick sensible operands per mode
+    let opA = '', opB = '';
+    if(mode === 'mount'){
+      opA = remoteOnly || dst || src;
+      opB = $('drive').value.trim() || 'X:';
+    } else if(['ls','lsf','size','check'].includes(mode)){
+      opA = remoteOnly || src || dst;
+      opB = (mode==='check') ? (dst||'') : '';
+    } else {
+      if(single){
+        // if user provided a single file, put it as src and require dst
+        opA = single;
+        opB = dst;
+      } else {
+        opA = src;
+        opB = dst;
+      }
+    }
+
+    const parts = ['rclone', mode];
+
+    if(opA) parts.push(q(opA));
+    if(opB) parts.push(q(opB));
+
+    // common flags
+    if($('progress').value === 'true') parts.push('--progress');
+    addFlag(parts,'--stats',$('stats').value);
+
+    addFlag(parts,'--log-level',$('logLevel').value);
+
+    // safety
+    addFlag(parts,'--dry-run',$('dryRun').value);
+    addFlag(parts,'--immutable',$('immutable').value);
+
+    // filters
+    addFlag(parts,'--include',$('include').value);
+    addFlag(parts,'--exclude',$('exclude').value);
+    addFlag(parts,'--max-age',$('maxAge').value);
+    addFlag(parts,'--min-age',$('minAge').value);
+
+    // perf
+    addFlag(parts,'--transfers',$('transfers').value);
+    addFlag(parts,'--checkers',$('checkers').value);
+    addFlag(parts,'--buffer-size',$('buffer').value);
+    if($('fastList').value === 'true') parts.push('--fast-list');
+
+    addFlag(parts,'--multi-thread-cutoff',$('mtCutoff').value);
+    addFlag(parts,'--multi-thread-streams',$('mtStreams').value);
+    addFlag(parts,'--multi-thread-chunk-size',$('mtChunk').value);
+
+    // net / retry
+    addFlag(parts,'--bwlimit',$('bwlimit').value);
+    addFlag(parts,'--retries',$('retries').value);
+    addFlag(parts,'--low-level-retries',$('llretries').value);
+
+    // time
+    if($('serverMod').value === 'true') parts.push('--use-server-modtime');
+    addFlag(parts,'--modify-window',$('modifyWindow').value);
+
+    // mount-only
+    if(mode==='mount'){
+      const vfsMode = $('vfsMode').value;
+      if(vfsMode) addFlag(parts,'--vfs-cache-mode',vfsMode);
+      addFlag(parts,'--vfs-cache-max-size',$('vfsMax').value);
+      addFlag(parts,'--dir-cache-time',$('dirCache').value);
+      addFlag(parts,'--poll-interval',$('poll').value);
+      addFlag(parts,'--read-only',$('ro').value);
+      addFlag(parts,'--network-mode',$('netmode').value);
+    }
+
+    // mode-specific helpful defaults
+    if(mode==='sync'){
+      // sync is dangerous; make it explicit if user didn't choose dry-run
+      if($('dryRun').value!=='true'){
+        parts.push('--create-empty-src-dirs');
+      }
+    }
+
+    const cmd = parts.join(' ').replace(/\s+/g,' ').trim();
+
+    // PowerShell variant: usually same; keep for convenience
+    const ps = cmd;
+
+    $('out').textContent = cmd || 'Brak danych wejściowych. Uzupełnij src/dst lub remote.';
+    $('outPs').textContent = ps || '—';
+  }
+
+  function copyOut(){
+    const text = $('out').textContent;
+    navigator.clipboard.writeText(text).catch(()=>{});
+  }
+
+  function presetStable(){
+    $('transfers').value = '4';
+    $('checkers').value = '8';
+    $('buffer').value = '16M';
+    $('mtStreams').value = '4';
+    $('mtChunk').value = '8M';
+    $('mtCutoff').value = '64M';
+    $('bwlimit').value = '700k';
+    $('logLevel').value = 'INFO';
+    $('stats').value = '10s';
+    $('fastList').value = 'true';
+    build();
+  }
+
+  function presetFast(){
+    $('transfers').value = '12';
+    $('checkers').value = '16';
+    $('buffer').value = '32M';
+    $('mtStreams').value = '8';
+    $('mtChunk').value = '16M';
+    $('mtCutoff').value = '64M';
+    $('bwlimit').value = '';
+    $('logLevel').value = 'NOTICE';
+    $('stats').value = '10s';
+    $('fastList').value = 'true';
+    build();
+  }
+
+  function showCrypt(){
+    const name = $('cryptName').value.trim() || 'crypt';
+    const base = $('cryptBase').value.trim() || 'gdrive:Sekret';
+    const msg =
+`REM 1) Odpal konfigurator:
+rclone config
+
+REM 2) Dodaj nowe remote:
+n  -> name: ${name}
+REM wybierz typ: crypt
+
+REM 3) Ustaw remote do szyfrowania:
+remote = ${base}
+
+REM 4) Ustaw hasła (password / password2) – ZAPISZ JE BEZPIECZNIE.
+REM Potem używasz: ${name}: jako normalnego remote (szyfrowanie/odszyfrowanie dzieje się automatycznie).`;
+    $('out').textContent = msg;
+    $('outPs').textContent = msg;
+  }
+
+  $('btnBuild').addEventListener('click', build);
+  $('btnCopy').addEventListener('click', copyOut);
+  $('btnExample1').addEventListener('click', presetStable);
+  $('btnExample2').addEventListener('click', presetFast);
+  $('btnCrypt').addEventListener('click', showCrypt);
+
+  build();
+</script>
+</body>
+</html>
