@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Krzyżówka Szwedzka</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f4f8;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 65px);
+            grid-template-rows: repeat(15, 65px);
+            gap: 1px;
+            background-color: #000;
+            border: 2px solid #000;
+        }
+        .cell {
+            background-color: #fff;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        /* Komórki z opisami (zablokowane) */
+        .desc {
+            background-color: #cbd5e1;
+            font-size: 10px;
+            text-align: center;
+            padding: 2px;
+            overflow: hidden;
+            line-height: 1.1;
+            user-select: none;
+            font-weight: bold;
+            color: #1e293b;
+        }
+        /* Pole do wpisywania */
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: transparent;
+        }
+        .cell input:focus {
+            background-color: #fef08a;
+            outline: none;
+        }
+        /* Małe numerki w rogach pól dla hasła */
+        .num {
+            position: absolute;
+            bottom: 2px;
+            right: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #475569;
+            pointer-events: none;
+        }
+        /* Strzałki w opisach (proste wizualne wskazówki) */
+        .arrow-r::after { content: " →"; color: #2563eb; }
+        .arrow-d::after { content: " ↓"; color: #2563eb; }
+        
+        /* Panel dolny na hasło */
+        .solution-container {
+            margin-top: 25px;
+            text-align: center;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .solution-grid {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .sol-cell {
+            width: 40px;
+            height: 45px;
+            border: 2px solid #475569;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8fafc;
+        }
+        .sol-cell input {
+            width: 100%;
+            border: none;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: transparent;
+            margin-top: 5px;
+        }
+        .sol-cell input:focus { outline: none; }
+        .sol-num {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2 style="color: #0f172a; margin-bottom: 5px;">Krzyżówka Szwedzka</h2>
+    <p style="color: #475569; margin-bottom: 20px; font-size: 14px;">Litery z ponumerowanych pól utworzą tytuł powieści M. Nowakowskiego.</p>
+
+    <!-- Siatka krzyżówki (12 kolumn x 15 wierszy) -->
+    <div class="grid">
+        <!-- WIERSZ 1 -->
+        <div class="cell desc">narzędzie praczki</div>
+        <div class="cell desc">pustka sumeryjska bogini</div>
+        <div class="cell desc">▼<br>11</div>
+        <div class="cell desc">ma l.at. 89</div>
+        <div class="cell desc">nalewka kminowa</div>
+        <div class="cell desc">▼</div>
+        <div class="cell desc">Paul..., śpiewał "Dianę"</div>
+        <div class="cell desc">▼</div>
+        <div class="cell desc">36 cali</div>
+        <div class="cell desc">kruchy placek</div>
+        <div class="cell desc">▼</div>
+        <div class="cell desc">geograficzna na mapie</div>
+
+        <!-- WIERSZ 2 -->
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">ma l.at. 57</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">13</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">5</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 3 -->
+        <div class="cell desc">zagrała Marusię</div>
+        <div class="cell desc">leśna droga</div>
+        <div class="cell desc">▼<br>3</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">9</div>
+        <div class="cell desc">pokuta układ dłoni w jodze</div>
+        <div class="cell desc">▼</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">2</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">6</div>
+
+        <!-- WIERSZ 4 -->
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">wiosenny grzyb / model Fiata</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">8</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">16</div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 5 -->
+        <div class="cell desc">Anthony..., "La strada"</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">azjatycki owoc / ścisk ślusarza</div>
+        <div class="cell desc">▼<br>4</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">wędrówka podzielona na etapy</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">podstawowa jednostka masy</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 6 -->
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">bagier / żyłka do czegoś</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">7</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">10</div>
+
+        <!-- WIERSZ 7 -->
+        <div class="cell desc">solny lub pruski</div>
+        <div class="cell desc">powiększenie tarczycy</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">nad nią Głogów / otomana</div>
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">atrament w drukarce</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">trzeba ją odkazić</div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 8 -->
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">12</div>
+        <div class="cell desc">jeździec najemny / basior</div>
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">15</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 9 -->
+        <div class="cell desc">żelazne pęta, kajdany</div>
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">chluba, chwała / pogoda</div>
+        <div class="cell desc">▼</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">1</div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 10 -->
+        <div class="cell desc">ryba morska</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">sykomora / frontowa elewacja</div>
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">17</div>
+        <div class="cell desc">sawanna w Brazylii</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">zmniejsza hałas</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 11 -->
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">14</div>
+        <div class="cell desc">biesiada / nota od jurora</div>
+        <div class="cell desc">▼</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 12 -->
+        <div class="cell desc">do wyrobu świec</div>
+        <div class="cell desc">ludzi zmysły</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">brzoza ma białą / dawniej fałsz</div>
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">bank w grze w karty</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">rzeszoto</div>
+        <div class="cell desc">▼</div>
+
+        <!-- WIERSZ 13 -->
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">▼</div>
+        <div class="cell desc">uniwersyteckie miasteczko</div>
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 14 -->
+        <div class="cell desc">omułki / urodzajna gleba</div>
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">węgierska rasa psa</div>
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+
+        <!-- WIERSZ 15 -->
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">młodsza epoka kamienia</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell desc">siedzisko w postaci worka</div>
+        <div class="cell desc">►</div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+        <div class="cell"><input maxlength="1"></div>
+    </div>
+
+    <!-- Panel na rozwiązanie końcowe -->
+    <div class="solution-container">
+        <span style="font-weight: bold; color: #1e293b;">HASŁO:</span>
+        <div class="solution-grid">
+            <!-- 17 okienek na hasło główne -->
+            <script>
+                for(let i=1; i<=17; i++) {
+                    document.write(`
+                        <div class="sol-cell">
+                            <input maxlength="1">
+                            <span class="sol-num">${i}</span>
+                        </div>
+                    `);
+                }
+            </script>
+        </div>
+    </div>
+
+</body>
+</html>
