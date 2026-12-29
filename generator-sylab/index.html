@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generator sylab A4</title>
+  <style>
+    :root {
+      --bg: #111318;
+      --panel: #1a1d24;
+      --panel2: #232833;
+      --text: #f2f2f2;
+      --muted: #a7adba;
+      --accent: #7ee787;
+      --border: #343a46;
+      --paper: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    header {
+      padding: 18px 18px 8px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: var(--accent);
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 18px 36px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.28);
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+
+    label:first-child { margin-top: 0; }
+
+    textarea, input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0d0f14;
+      color: var(--text);
+      padding: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 220px;
+      resize: vertical;
+      font-family: Consolas, Monaco, 'Courier New', monospace;
+      line-height: 1.35;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(126,231,135,.12);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .check input { width: auto; }
+
+    button {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel2);
+      color: var(--text);
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: #14351d;
+      border-color: #2f8f46;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .buttons .wide { grid-column: span 2; }
+
+    .previewWrap {
+      background: #2a2d35;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      overflow: auto;
+      max-height: calc(100vh - 34px);
+    }
+
+    canvas {
+      display: block;
+      width: min(100%, 620px);
+      height: auto;
+      margin: 0 auto;
+      background: var(--paper);
+      box-shadow: 0 8px 26px rgba(0,0,0,.45);
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    @media print {
+      body { background: #fff; }
+      header, .panel, .small { display: none !important; }
+      main { display: block; padding: 0; margin: 0; max-width: none; }
+      .previewWrap { border: 0; padding: 0; overflow: visible; max-height: none; background: #fff; }
+      canvas { width: 210mm; height: 297mm; box-shadow: none; margin: 0; }
+      @page { size: A4 portrait; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Generator sylab A4</h1>
+    <p class="hint">Wpisz sylaby, ustaw układ, pobierz duży PNG A4 albo drukuj. Zero obrysów domyślnie.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <label for="syllables">Sylaby / wyrazy, oddzielone spacją albo enterem</label>
+      <textarea id="syllables" spellcheck="false">ar ma buz ta lu
+pa la la lo dy
+bu ty fo ka wo
+da fa wa ga me
+ry ba ra au to
+ow ca ko za so
+kro gut go łąb świ
+nia ku in dyk pił
+lon mle buł zu rak</textarea>
+
+      <div class="row3">
+        <div>
+          <label for="cols">Kolumny</label>
+          <input id="cols" type="number" min="1" max="10" value="5">
+        </div>
+        <div>
+          <label for="fontSize">Litery</label>
+          <input id="fontSize" type="number" min="30" max="260" value="112">
+        </div>
+        <div>
+          <label for="fontWeight">Grubość</label>
+          <select id="fontWeight">
+            <option value="400">normalne</option>
+            <option value="600">półgrube</option>
+            <option value="700" selected>grube</option>
+            <option value="800">bardzo grube</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="marginX">Margines boków</label>
+          <input id="marginX" type="number" min="0" max="500" value="130">
+        </div>
+        <div>
+          <label for="marginY">Margines góra/dół</label>
+          <input id="marginY" type="number" min="0" max="500" value="130">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="gapX">Odstęp kolumn</label>
+          <input id="gapX" type="number" min="0" max="300" value="60">
+        </div>
+        <div>
+          <label for="gapY">Odstęp wierszy</label>
+          <input id="gapY" type="number" min="0" max="300" value="72">
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="fontFamily">Czcionka</label>
+          <select id="fontFamily">
+            <option value="Arial, Helvetica, sans-serif" selected>Arial</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+            <option value="Tahoma, Geneva, sans-serif">Tahoma</option>
+            <option value="Trebuchet MS, Arial, sans-serif">Trebuchet</option>
+            <option value="Comic Sans MS, Comic Sans, cursive">Comic Sans</option>
+          </select>
+        </div>
+        <div>
+          <label for="caseMode">Wielkość liter</label>
+          <select id="caseMode">
+            <option value="as-is" selected>jak wpisano</option>
+            <option value="lower">małe</option>
+            <option value="upper">WIELKIE</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="check"><input id="cutLines" type="checkbox"> delikatne linie cięcia</label>
+      <label class="check"><input id="titleOn" type="checkbox"> dodaj tytuł</label>
+      <input id="titleText" type="text" value="Sylaby do czytania" style="margin-top:8px; display:none;">
+
+      <div class="buttons">
+        <button class="primary" id="generate">Generuj</button>
+        <button id="download">Pobierz PNG</button>
+        <button id="print" class="wide">Drukuj A4</button>
+      </div>
+
+      <p class="small">Obraz ma realny rozmiar A4 w 300 DPI: 2480 × 3508 px. Drukuj bez skalowania albo pobierz PNG i wrzuć do wydruku.</p>
+    </section>
+
+    <section class="previewWrap">
+      <canvas id="sheet" width="2480" height="3508"></canvas>
+    </section>
+  </main>
+
+<script>
+(() => {
+  const A4W = 2480;
+  const A4H = 3508;
+  const canvas = document.getElementById('sheet');
+  const ctx = canvas.getContext('2d');
+
+  const el = id => document.getElementById(id);
+
+  const controls = [
+    'syllables', 'cols', 'fontSize', 'fontWeight', 'marginX', 'marginY',
+    'gapX', 'gapY', 'fontFamily', 'caseMode', 'cutLines', 'titleOn', 'titleText'
+  ].map(el);
+
+  function getWords() {
+    let text = el('syllables').value.trim();
+    if (!text) return [];
+    let words = text.split(/\s+/).filter(Boolean);
+    const mode = el('caseMode').value;
+    if (mode === 'lower') words = words.map(w => w.toLocaleLowerCase('pl-PL'));
+    if (mode === 'upper') words = words.map(w => w.toLocaleUpperCase('pl-PL'));
+    return words;
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function generate() {
+    const words = getWords();
+    const cols = Math.max(1, Math.min(10, parseInt(el('cols').value, 10) || 5));
+    const rows = Math.max(1, Math.ceil(words.length / cols));
+    const fontSize = Math.max(30, Math.min(260, parseInt(el('fontSize').value, 10) || 112));
+    const weight = el('fontWeight').value;
+    const mx = Math.max(0, parseInt(el('marginX').value, 10) || 0);
+    const myBase = Math.max(0, parseInt(el('marginY').value, 10) || 0);
+    const gx = Math.max(0, parseInt(el('gapX').value, 10) || 0);
+    const gy = Math.max(0, parseInt(el('gapY').value, 10) || 0);
+    const family = el('fontFamily').value;
+    const useLines = el('cutLines').checked;
+    const useTitle = el('titleOn').checked;
+
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, A4W, A4H);
+
+    let top = myBase;
+    if (useTitle) {
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `800 118px ${family}`;
+      ctx.fillText(el('titleText').value || 'Sylaby do czytania', A4W / 2, top + 80);
+      top += 210;
+    }
+
+    const usableW = A4W - mx * 2;
+    const usableH = A4H - top - myBase;
+    const cellW = (usableW - gx * (cols - 1)) / cols;
+    const cellH = (usableH - gy * (rows - 1)) / rows;
+
+    if (useLines) {
+      ctx.strokeStyle = '#dddddd';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < words.length; i++) {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const x = mx + c * (cellW + gx);
+        const y = top + r * (cellH + gy);
+        drawRoundedRect(x, y, cellW, cellH, 18);
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillStyle = '#000000';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `${weight} ${fontSize}px ${family}`;
+
+    for (let i = 0; i < words.length; i++) {
+      const c = i % cols;
+      const r = Math.floor(i / cols);
+      const x = mx + c * (cellW + gx) + cellW / 2;
+      const y = top + r * (cellH + gy) + cellH / 2;
+      fitText(words[i], x, y, cellW * 0.92, fontSize, weight, family);
+    }
+
+    ctx.restore();
+  }
+
+  function fitText(text, x, y, maxW, baseSize, weight, family) {
+    let size = baseSize;
+    ctx.font = `${weight} ${size}px ${family}`;
+    while (ctx.measureText(text).width > maxW && size > 28) {
+      size -= 4;
+      ctx.font = `${weight} ${size}px ${family}`;
+    }
+    ctx.fillText(text, x, y);
+  }
+
+  function download() {
+    generate();
+    const a = document.createElement('a');
+    a.download = 'sylaby-a4.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  }
+
+  let timer = null;
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(generate, 120);
+  }
+
+  controls.forEach(control => {
+    control.addEventListener('input', schedule);
+    control.addEventListener('change', () => {
+      el('titleText').style.display = el('titleOn').checked ? 'block' : 'none';
+      schedule();
+    });
+  });
+
+  el('generate').addEventListener('click', generate);
+  el('download').addEventListener('click', download);
+  el('print').addEventListener('click', () => {
+    generate();
+    setTimeout(() => window.print(), 80);
+  });
+
+  generate();
+})();
+</script>
+</body>
+</html>
