@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="WEKTOR WIADRO 1.3 — prosty edytor SVG z wiadrem farby, rysowaniem, obracaniem, przesuwaniem, importem i eksportem SVG oraz PNG.">
+<meta name="theme-color" content="#171717">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow">
+<title>WEKTOR WIADRO 1.3 — Edytor SVG</title>
+<link rel="stylesheet" href="https://unpkg.com/tuicss@2.1.2/dist/tuicss.min.css">
+<script src="https://unpkg.com/tuicss@2.1.2/dist/tuicss.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#171717;--panel:#222;--ink:#eee9db;--dim:#a9a395;--accent:#e5a846;--line:#626057;--dark:#101010;--danger:#e27869}
+*{box-sizing:border-box}html{min-height:100%;background:var(--bg)}
+body{margin:0;min-width:0;min-height:100dvh;background:var(--bg)!important;color:var(--ink)!important;font-size:1rem}
+button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:.2rem solid var(--accent)!important;outline-offset:.15rem}
+#app{min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{padding:.7rem 1rem;background:#111;border-bottom:.2rem double var(--accent);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem}
+.brand{font-weight:normal;letter-spacing:.09em;font-size:clamp(1rem,2.2vw,1.5rem);color:var(--accent)}.version{color:var(--dim);font-size:.75rem}
+.menu{display:flex;flex-wrap:wrap;gap:.35rem;padding:.6rem;background:var(--panel);border-bottom:.1rem solid var(--line)}
+.tui-window{margin:0!important;min-width:0;max-width:100%;background:var(--panel);color:var(--ink);box-shadow:none!important}
+.tui-fieldset{min-width:0;margin:0;padding:.7rem;border-color:var(--line)}.tui-fieldset legend{padding:0 .45rem;color:var(--accent)}
+.tui-button,.action,.tool{min-height:2.65rem;padding:.45rem .65rem!important;border:.1rem solid var(--line)!important;border-radius:0!important;background:#303030!important;color:var(--ink)!important;box-shadow:none!important;text-align:center;line-height:1.3;white-space:normal}
+.tui-button:hover,.action:hover,.tool:hover{background:#47423a!important}.tool[aria-pressed="true"]{background:var(--accent)!important;color:#111!important;border-color:var(--accent)!important}
+.action.primary{border-color:var(--accent)!important;color:var(--accent)!important}.action.danger{color:var(--danger)!important}
+#layout{display:grid;grid-template-columns:minmax(11rem,14rem) minmax(0,1fr) minmax(12rem,16rem);flex:1;min-height:0;gap:.55rem;padding:.55rem}
+aside{display:flex;flex-direction:column;gap:.6rem;min-width:0}
+#workspace{min-width:0;min-height:27rem;display:flex;flex-direction:column;overflow:hidden;border:.1rem solid var(--line);background:var(--dark)}
+#canvasbar{background:#242424;padding:.4rem .65rem;border-bottom:.1rem solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}#canvasbar button{min-height:2.3rem}
+.rotate-strip{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.4rem .55rem;background:#201e19;border-bottom:.1rem solid var(--line)}.rotate-strip label{font-size:.8rem;color:var(--accent)}.rotate-strip select{min-height:2.65rem;max-width:16rem;background:#111;color:#eee;border:.1rem solid var(--line);padding:.3rem}.rotate-strip button{flex:0 0 auto}#view{flex:1;min-height:22rem;overflow:auto;position:relative;background:#151515;outline:none}#view.dragover{box-shadow:inset 0 0 0 .25rem var(--accent)}
+#view-inner{display:flex;align-items:center;justify-content:center;min-width:100%;min-height:100%;width:max-content;height:max-content;padding:1.2rem}
+#paper{flex:none;background:white;box-shadow:0 0 0 .1rem #777,0 .4rem 1.5rem #0009;position:relative;overflow:hidden}
+#paper.checker{background-color:#fff;background-image:linear-gradient(45deg,#e2e2e2 25%,transparent 25%),linear-gradient(-45deg,#e2e2e2 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e2e2e2 75%),linear-gradient(-45deg,transparent 75%,#e2e2e2 75%);background-size:1.4rem 1.4rem;background-position:0 0,0 .7rem,.7rem -.7rem,-.7rem 0}
+#stage{display:block;width:100%;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage[data-tool="bucket"] #content path,#stage[data-tool="bucket"] #content rect,#stage[data-tool="bucket"] #content circle,#stage[data-tool="bucket"] #content ellipse,#stage[data-tool="bucket"] #content polygon,#stage[data-tool="bucket"] #content polyline{pointer-events:visibleFill}#stage[data-tool="select"]{cursor:default}#stage[data-tool="bucket"]{cursor:copy}#stage[data-tool="picker"]{cursor:crosshair}#stage[data-tool="rect"],#stage[data-tool="ellipse"],#stage[data-tool="line"],#stage[data-tool="pen"],#stage[data-tool="text"]{cursor:crosshair}
+#outline{display:none;fill:none;stroke:#eb5318;stroke-width:.22rem;stroke-dasharray:.65rem .4rem;vector-effect:non-scaling-stroke;pointer-events:none}#overlay{pointer-events:none}
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}.controls{display:flex;flex-direction:column;gap:.6rem}.row{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.row>*{min-width:0}.row .grow{flex:1}
+.control{display:flex;flex-direction:column;gap:.25rem}.control label{color:var(--dim);font-size:.85rem}
+.control input[type="number"],.control input[type="text"],textarea{width:100%;min-height:2.65rem;border:.1rem solid #666;border-radius:0;background:#121212;color:var(--ink);padding:.4rem .5rem}
+.control input[type="range"]{width:100%;min-height:2rem;accent-color:var(--accent)}.control input[type="color"]{min-height:2.8rem;width:100%;border:.1rem solid var(--line);background:#111;padding:.2rem;cursor:pointer}.control input[type="checkbox"]{accent-color:var(--accent);width:1.2rem;height:1.2rem}
+.muted{color:var(--dim);font-size:.82rem;line-height:1.5}.stack{display:flex;flex-direction:column;gap:.4rem}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.3rem}.swatch{display:block;width:100%;aspect-ratio:1;min-height:2rem;padding:0;border:.13rem solid #aaa;border-radius:0;cursor:pointer}.swatch:focus-visible{outline:.2rem solid var(--accent);outline-offset:.1rem}
+#statusbar{padding:.4rem .8rem;background:#101010;color:var(--dim);border-top:.1rem solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.8rem}
+#source-area{margin:.6rem;padding:.7rem;background:#202020;border:.1rem solid var(--line)}#source-area summary{color:var(--accent);cursor:pointer;padding:.2rem}
+#source{margin-top:.5rem;min-height:12rem;max-height:40vh;resize:vertical;font-size:.78rem;line-height:1.5;white-space:pre;overflow:auto}#source-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}#hint{color:var(--dim);font-size:.78rem;text-align:right}.hidden{display:none!important}#file{display:none}
+@media(max-width:65rem){#layout{grid-template-columns:minmax(10rem,12rem) minmax(0,1fr)}#properties{grid-column:1/-1}#properties .controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}}
+@media(max-width:42rem){header{padding:.6rem}.menu{padding:.4rem}.menu button{flex:1 1 auto}#layout{grid-template-columns:minmax(0,1fr);gap:.45rem;padding:.4rem}#tools{display:contents}#tools>.tui-window:nth-child(1){order:0}#workspace{order:1;min-height:55dvh}#tools>.tui-window:nth-child(2){order:2}#properties{order:3;grid-column:auto}#tools>.tui-window:nth-child(3){order:4}#tools .tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#tools .tui-fieldset{padding:.45rem}#properties .controls{grid-template-columns:repeat(2,minmax(0,1fr))}#view{min-height:43dvh}#canvasbar{font-size:.82rem}.rotate-strip select{flex:1;max-width:none}.rotate-strip button{flex:1 1 auto}.tool{font-size:.82rem;padding:.4rem .15rem!important}#source-area{margin:.4rem}}
+@media(max-width:23rem){#tools .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#properties .controls{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div><div class="brand">[ WEKTOR WIADRO ]</div><div class="version">EDYTOR PLIKÓW SVG / WERSJA 1.3</div></div><div id="hint">RYSUJ / MALUJ / OBRACAJ / ZAPISUJ</div></header>
+<nav class="menu" aria-label="Operacje na pliku"><button type="button" class="tui-button action" id="new-btn">Nowy</button><button type="button" class="tui-button action" id="open-btn">Import SVG/TXT/JSON</button><button type="button" class="tui-button action primary" id="save-btn">Zapisz SVG</button><button type="button" class="tui-button action primary" id="txt-btn">Zapisz TXT</button><button type="button" class="tui-button action" id="json-btn">Kopia JSON</button><button type="button" class="tui-button action primary" id="png-btn">Zapisz PNG</button><button type="button" class="tui-button action" id="code-btn">Kod SVG</button><button type="button" class="tui-button action primary" id="paste-code-btn">Wklej SVG</button><button type="button" class="tui-button action" id="undo-btn" title="Ctrl+Z">Cofnij</button><button type="button" class="tui-button action" id="redo-btn" title="Ctrl+Y">Ponów</button></nav>
+<input id="file" type="file" accept=".svg,.txt,.xml,.json,image/svg+xml,text/plain,application/json">
+<div id="layout">
+<aside id="tools">
+<div class="tui-window"><fieldset class="tui-fieldset"><legend>NARZĘDZIA</legend><div class="tool-grid"><button type="button" class="tui-button tool" data-tool="select" aria-pressed="true" title="Zaznacz i przesuń obiekt">[+] Zaznacz</button><button type="button" class="tui-button tool" data-tool="bucket" aria-pressed="false" title="Kliknij kształt, aby zmienić jego wypełnienie">[F] Wiadro</button><button type="button" class="tui-button tool" data-tool="picker" aria-pressed="false" title="Pobierz kolor z kształtu">[?] Pipeta</button><button type="button" class="tui-button tool" data-tool="pen" aria-pressed="false" title="Rysuj odręcznie">[P] Ołówek</button><button type="button" class="tui-button tool" data-tool="rect" aria-pressed="false" title="Rysuj prostokąty">[R] Prostokąt</button><button type="button" class="tui-button tool" data-tool="ellipse" aria-pressed="false" title="Rysuj elipsy">[E] Elipsa</button><button type="button" class="tui-button tool" data-tool="line" aria-pressed="false" title="Rysuj linie">[/] Linia</button><button type="button" class="tui-button tool" data-tool="text" aria-pressed="false" title="Dodaj napis">[T] Tekst</button></div><div class="stack" style="margin-top:.7rem"><button type="button" class="tui-button action" id="center-btn">Dodaj kształt na środku</button><button type="button" class="tui-button action danger" id="delete-btn">Usuń zaznaczony</button></div></fieldset></div>
+<div class="tui-window"><fieldset class="tui-fieldset"><legend>OBIEKTY</legend><div class="stack"><div class="two"><button type="button" class="tui-button action" id="copy-btn">Kopiuj</button><button type="button" class="tui-button action" id="paste-btn">Wklej</button></div><div class="two"><button type="button" class="tui-button action" id="front-btn">Na wierzch</button><button type="button" class="tui-button action" id="back-btn">Pod spód</button></div></div></fieldset></div>
+<div class="tui-window"><fieldset class="tui-fieldset"><legend>PODPOWIEDŹ</legend><p class="muted">Zaznacz: kliknij obiekt i przeciągnij. Wiadro: wybierz kolor, potem kliknij kształt. Obrót całego SVG działa bez zaznaczania. Zaznacz obiekt, aby obracać tylko jego.</p><p class="muted">Skróty: Ctrl+Z, Ctrl+Y, Ctrl+S, Delete, strzałki. Plik SVG możesz też przeciągnąć na kartkę.</p></fieldset></div>
+</aside>
+<main id="workspace"><div id="canvasbar"><span id="document-label">NOWY RYSUNEK — 800 × 600</span><div class="row"><button type="button" class="tui-button action" id="zoom-out" title="Pomniejsz">-</button><button type="button" class="tui-button action" id="zoom-fit" title="Dopasuj do okna">100%</button><button type="button" class="tui-button action" id="zoom-in" title="Powiększ">+</button></div></div>
+<div class="rotate-strip" aria-label="Szybki obrót"><label for="rotate-target">OBRACAJ:</label><select id="rotate-target" class="tui-input"><option value="document">CAŁY RYSUNEK</option><option value="selected">ZAZNACZONY OBIEKT</option></select><button type="button" class="tui-button action" id="quick-left">-90°</button><button type="button" class="tui-button action" id="quick-right">+90°</button></div><div id="view" tabindex="0" aria-label="Obszar rysowania i edycji SVG"><div id="view-inner"><div id="paper" class="checker"><svg id="stage" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" data-tool="select" aria-label="Rysunek SVG"><g id="content"></g><g id="overlay"><polygon id="outline"></polygon></g></svg></div></div></div>
+<div id="statusbar"><span id="status" role="status" aria-live="polite">Gotowe. Otwórz SVG albo narysuj nowy.</span><span id="coordinates">X: 0 / Y: 0</span></div></main>
+<aside id="properties">
+<div class="tui-window"><fieldset class="tui-fieldset"><legend>KOLOR I FARBA</legend><div class="controls"><div class="control"><label for="fill-color">Kolor wypełnienia / wiadra</label><input type="color" id="fill-color" value="#e5a846"></div><div class="control"><label for="transparent-fill">Brak wypełnienia</label><div class="row"><input type="checkbox" id="transparent-fill"><label for="transparent-fill">Przezroczysty środek</label></div></div><div class="control"><label for="stroke-color">Kolor konturu</label><input type="color" id="stroke-color" value="#202020"></div><div class="control"><label for="stroke-width">Grubość konturu</label><input type="number" id="stroke-width" min="0" max="1000" step="0.5" value="2"></div></div><div class="palette" id="palette" style="margin-top:.7rem" aria-label="Paleta kolorów"></div></fieldset></div>
+<div class="tui-window"><fieldset class="tui-fieldset"><legend>OBRÓT</legend><div class="controls"><div class="control"><label for="angle">Kąt obrotu (rysunku albo obiektu)</label><input type="number" id="angle" min="-36000" max="36000" step="1" value="0"></div><div class="control"><label for="angle-range">Obróć suwakiem</label><input type="range" id="angle-range" min="-180" max="180" step="1" value="0"></div><div class="two"><button type="button" class="tui-button action" id="rotate-left">-15°</button><button type="button" class="tui-button action" id="rotate-right">+15°</button></div><button type="button" class="tui-button action" id="reset-angle">Przywróć kąt 0°</button></div></fieldset></div>
+<div class="tui-window"><fieldset class="tui-fieldset"><legend>ZAZNACZENIE</legend><div class="stack"><div id="selection-name" class="muted">Nic nie zaznaczono</div><div class="control"><label for="text-value">Treść zaznaczonego tekstu</label><input type="text" id="text-value" maxlength="3000" placeholder="Zaznacz napis"></div><button type="button" class="tui-button action" id="text-apply">Zmień napis</button></div></fieldset></div>
+<div class="tui-window"><fieldset class="tui-fieldset"><legend>ARKUSZ</legend><div class="controls"><div class="control"><label for="filename">Nazwa pliku</label><input id="filename" type="text" value="wektor-wiadro" maxlength="120"></div><div class="two"><div class="control"><label for="doc-width">Szerokość SVG</label><input id="doc-width" type="number" min="1" max="10000" value="800"></div><div class="control"><label for="doc-height">Wysokość SVG</label><input id="doc-height" type="number" min="1" max="10000" value="600"></div></div><button type="button" class="tui-button action" id="resize-btn">Zmień rozmiar arkusza</button><div class="row"><input id="grid-toggle" type="checkbox" checked><label for="grid-toggle">Szachownica przezroczystości</label></div><div class="control"><label for="png-scale">Rozdzielczość PNG</label><select id="png-scale" class="tui-input" style="min-height:2.65rem;width:100%;background:#111;color:#eee"><option value="1">1× — oryginalna</option><option value="2">2× — powiększona</option><option value="3">3× — wysoka</option><option value="4">4× — bardzo wysoka</option></select></div></div></fieldset></div>
+</aside></div>
+<details id="source-area"><summary>KOD ŹRÓDŁOWY SVG / IMPORT TEKSTU</summary><label for="source" class="muted">Wklej SVG albo tekst pliku TXT z kodem SVG. Zmiany zatwierdź przyciskiem Wczytaj kod.</label><textarea id="source" spellcheck="false" aria-label="Kod SVG"></textarea><div id="source-actions"><button type="button" class="tui-button action" id="refresh-source">Pokaż aktualny kod</button><button type="button" class="tui-button action primary" id="apply-source">Wczytaj kod do edytora</button><button type="button" class="tui-button action" id="copy-source">Kopiuj kod</button></div></details>
+</div>
+<script>
+"use strict";
+(()=>{
+const NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+const stage=$("stage"),content=$("content"),outline=$("outline"),view=$("view"),paper=$("paper"),file=$("file");
+const state={tool:"select",selected:null,drag:null,fill:"#e5a846",stroke:"#202020",strokeWidth:2,transparent:false,x:0,y:0,w:800,h:600,vw:800,vh:600,zoom:1,docAngle:0,rotateTarget:"document",base:{x:0,y:0,vw:800,vh:600,w:800,h:600},history:[],index:-1,copied:null,filename:"wektor-wiadro"};
+const tags=new Set(["svg","switch","g","defs","path","rect","circle","ellipse","line","polyline","polygon","text","tspan","textpath","lineargradient","radialgradient","stop","clippath","mask","pattern","use","symbol","marker","title","desc","style","image","filter","fegaussianblur","feoffset","feblend","fecomposite","fecolormatrix","feflood","femerge","femergenode","feturbulence","fedisplacementmap"]);
+const tagNames={lineargradient:"linearGradient",radialgradient:"radialGradient",textpath:"textPath",clippath:"clipPath",fegaussianblur:"feGaussianBlur",feoffset:"feOffset",feblend:"feBlend",fecomposite:"feComposite",fecolormatrix:"feColorMatrix",feflood:"feFlood",femerge:"feMerge",femergenode:"feMergeNode",feturbulence:"feTurbulence",fedisplacementmap:"feDisplacementMap"};
+const attrs=new Set(["id","x","y","x1","y1","x2","y2","cx","cy","r","rx","ry","width","height","d","points","transform","fill","stroke","stroke-width","stroke-linecap","stroke-linejoin","stroke-miterlimit","stroke-dasharray","stroke-dashoffset","fill-rule","clip-rule","fill-opacity","stroke-opacity","opacity","color","font-size","font-family","font-weight","font-style","text-anchor","dominant-baseline","letter-spacing","word-spacing","text-decoration","paint-order","vector-effect","offset","stop-color","stop-opacity","gradientunits","gradienttransform","spreadmethod","patternunits","patterncontentunits","patterntransform","viewbox","preserveaspectratio","fx","fy","fr","clippathunits","maskunits","maskcontentunits","clip-path","mask","marker-start","marker-mid","marker-end","markerwidth","markerheight","refx","refy","orient","href","xlink:href","display","visibility","overflow","class","image-rendering","shape-rendering","xml:space","filter","filterunits","primitiveunits","in","in2","result","stddeviation","dx","dy","operator","k1","k2","k3","k4","flood-color","flood-opacity","amplitude","exponent","intercept","slope","type","values","basefrequency","numoctaves","seed"]);
+const cssAttrs=new Set(["fill","stroke","stroke-width","stroke-linecap","stroke-linejoin","stroke-opacity","fill-opacity","opacity","fill-rule","clip-rule","font-size","font-family","font-weight","font-style","text-anchor","letter-spacing","word-spacing","stop-color","stop-opacity","color","paint-order","vector-effect","stroke-dasharray","stroke-dashoffset","clip-path","mask","display","visibility","shape-rendering","image-rendering","filter"]);
+const shapes=new Set(["path","rect","circle","ellipse","line","polyline","polygon","text","use","image"]);
+const palette=["#000000","#ffffff","#8d8d8d","#e5a846","#e34a45","#a61c30","#f28c28","#f0d64f","#388b54","#155e75","#3268bd","#743caa","#e7a2b4","#875b3c","#70c7ba","#27272a","#b4b4b4","#ffcc00"];
+function status(message){$("status").textContent=message;}
+function number(value,fallback=0){const n=Number(String(value).replace(",","."));return Number.isFinite(n)?n:fallback;}
+function round(n){return Math.round(n*1000)/1000;}
+function el(name){return document.createElementNS(NS,name);}
+function set(node,values){for(const [key,value] of Object.entries(values))node.setAttribute(key,String(value));return node;}
+function validPaint(value){if(typeof value!=="string"||value.length>10000)return false;const v=value.trim();if(!v||/[<>{};\\]/.test(v))return false;if(/url\s*\(/i.test(v))return /^url\(\s*['"]?#[A-Za-z_][\w:.-]*['"]?\s*\)$/i.test(v);if(/(?:javascript|expression|@import|data:|https?:|var\s*\()/i.test(v))return false;return /^[\w#%.,()+\s\-/*]*$/.test(v);}
+function safeAttribute(name,value){const key=name.toLowerCase();if(!attrs.has(key))return false;if(key==="d")return value.length<=8000000&&/^[MmLlHhVvCcSsQqTtAaZz0-9eE+.,\-\s]*$/.test(value);if(key==="points")return value.length<=2000000&&/^[0-9eE+.,\-\s]*$/.test(value);if(key==="href"||key==="xlink:href")return /^#[A-Za-z_][\w:.-]*$/.test(value)||(/^data:image\/(?:png|jpeg|gif|webp);base64,[A-Za-z0-9+/=\s]+$/i.test(value)&&value.length<8000000);if(key==="class")return value.length<2000&&/^[A-Za-z0-9_\-\s]*$/.test(value);if(key==="xml:space")return value==="preserve"||value==="default";if(value.length>10000)return false;return validPaint(value);}
+function safeCSS(value,scope=true){if(value.length>150000)return "";const rules=[];for(const hit of value.matchAll(/([^{}]+)\{([^{}]*)\}/g)){const selectors=hit[1].split(",").map(x=>x.trim());if(!selectors.length||selectors.some(x=>!x||!/^[-\w.#,>+~\s:]+$/.test(x)||/(?:root|html|body|script|iframe|input|button|textarea|select|header|footer|main|aside|nav|\*)/i.test(x)))continue;const declarations=[];for(const part of hit[2].split(";")){const i=part.indexOf(":");if(i<0)continue;const k=part.slice(0,i).trim().toLowerCase(),v=part.slice(i+1).trim();if(cssAttrs.has(k)&&validPaint(v))declarations.push(k+":"+v);}if(declarations.length)rules.push(selectors.map(x=>scope?"#content "+x:x).join(",")+"{"+declarations.join(";")+"}");}return rules.join("\n");}
+function sanitize(source){
+ if(typeof source==="string"){source=source.trim().replace(/^```(?:xml|svg|html)?\s*\n?/i,"").replace(/\n?```\s*$/,"").trim();}
+ if(typeof source!=="string"||source.length>10000000)throw Error("Plik SVG jest zbyt duży.");
+ if(/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet/i.test(source))throw Error("Plik zawiera niedozwolone deklaracje XML.");
+ const doc=new DOMParser().parseFromString(source,"image/svg+xml");
+ if(doc.getElementsByTagName("parsererror").length)throw Error("Niepoprawna składnia SVG.");
+ const root=doc.documentElement;
+ if(!root||root.localName.toLowerCase()!=="svg"||(root.namespaceURI!==NS&&root.namespaceURI!==null))throw Error("To nie jest dokument SVG.");
+ const unnamespaced=root.namespaceURI===null;
+ let count=0;const omitted=new Set();
+ function copyNode(node,depth){
+  if(depth>64)throw Error("Zbyt głębokie zagnieżdżenie SVG.");
+  if(++count>50000)throw Error("Zbyt wiele elementów SVG.");
+  if(node.nodeType===3)return document.createTextNode(node.nodeValue||"");
+  if(node.nodeType!==1||(node.namespaceURI!==NS&&!(unnamespaced&&node.namespaceURI===null)))return null;
+  const name=node.localName.toLowerCase();if(!tags.has(name)){omitted.add(name);return null;}
+  const fresh=el(tagNames[name]||name);
+  if(name==="style"){const original=safeCSS(node.textContent||"",false);fresh.textContent=safeCSS(original,true);fresh.setAttribute("data-edit-css",original);return fresh;}
+  for(const a of Array.from(node.attributes)){
+   const key=a.name.toLowerCase();
+   if(key==="style"){
+    for(const part of a.value.split(";")){
+     const at=part.indexOf(":");if(at<0)continue;
+     const property=part.slice(0,at).trim().toLowerCase(),value=part.slice(at+1).trim().replace(/\s*!important\s*$/i,"");
+     if(cssAttrs.has(property)&&validPaint(value))fresh.style.setProperty(property,value);
+    }
+   }else if(safeAttribute(a.name,a.value)){
+    if(key==="xlink:href")fresh.setAttribute("href",a.value);
+    else fresh.setAttribute(a.name,a.value);
+   }
+  }
+  for(const child of Array.from(node.childNodes)){const safe=copyNode(child,depth+1);if(safe)fresh.appendChild(safe);}
+  return fresh;
+ }
+ const children=[];
+ for(const node of Array.from(root.childNodes)){const safe=copyNode(node,0);if(safe)children.push(safe);}
+ let x=0,y=0,w=800,h=600,vw=800,vh=600;
+ const vb=root.getAttribute("viewBox");
+ if(vb){const nums=vb.trim().split(/[\s,]+/).map(Number);if(nums.length===4&&nums.every(Number.isFinite)&&nums[2]>0&&nums[3]>0)[x,y,vw,vh]=nums;}
+ const widthText=(root.getAttribute("width")||"").trim(),heightText=(root.getAttribute("height")||"").trim();
+ const readSize=(raw,fallback)=>/^(?:\d+\.?\d*|\.\d+)(?:px)?$/i.test(raw)?number(parseFloat(raw),fallback):fallback;
+ w=readSize(widthText,vw);h=readSize(heightText,vh);
+ if(!vb){vw=w;vh=h;}
+ if(w<=0||h<=0||vw<=0||vh<=0||w>100000||h>100000||vw>100000||vh>100000)throw Error("Niepoprawny rozmiar dokumentu SVG.");
+ const rootAttrs={};
+ for(const a of Array.from(root.attributes)){
+  const key=a.name.toLowerCase();
+  if(cssAttrs.has(key)&&safeAttribute(a.name,a.value))rootAttrs[a.name]=a.value;
+  if(key==="style")for(const part of a.value.split(";")){
+   const at=part.indexOf(":");if(at<0)continue;
+   const prop=part.slice(0,at).trim().toLowerCase(),val=part.slice(at+1).trim();
+   if(cssAttrs.has(prop)&&validPaint(val))rootAttrs[prop]=val;
+  }
+ }
+ return {children,x,y,w,h,vw,vh,rootAttrs,omitted:[...omitted]};
+}
+function applyDocument(data){
+ content.replaceChildren();
+ for(const a of Array.from(content.attributes))if(a.name!=="id")content.removeAttribute(a.name);
+ for(const [key,value] of Object.entries(data.rootAttrs))content.setAttribute(key,value);
+ for(const child of data.children)content.appendChild(child);
+ state.x=data.x;state.y=data.y;state.w=data.w;state.h=data.h;state.vw=data.vw||data.w;state.vh=data.vh||data.h;state.base={x:state.x,y:state.y,vw:state.vw,vh:state.vh,w:state.w,h:state.h};state.docAngle=0;state.rotateTarget="document";$("rotate-target").value="document";state.selected=null;state.drag=null;
+ stage.setAttribute("viewBox",`${state.x} ${state.y} ${state.vw} ${state.vh}`);
+ $("doc-width").value=round(state.w);$("doc-height").value=round(state.h);
+ updateSelection();updateDocumentLabel();fit();
+}
+function exportSVG(raw=false){
+ const root=el("svg"),b=raw?state.base:state;
+ root.setAttribute("xmlns",NS);root.setAttribute("version","1.1");
+ root.setAttribute("width",String(round(b.w)));root.setAttribute("height",String(round(b.h)));
+ root.setAttribute("viewBox",`${round(b.x)} ${round(b.y)} ${round(b.vw)} ${round(b.vh)}`);
+ for(const a of Array.from(content.attributes))if(a.name!=="id"&&a.name!=="transform"&&!a.name.startsWith("data-edit-")&&safeAttribute(a.name,a.value))root.setAttribute(a.name,a.value);
+ const angle=raw?0:state.docAngle;
+ const wrap=angle?el("g"):null;
+ if(wrap){const b=state.base,cx=b.x+b.vw/2,cy=b.y+b.vh/2;wrap.setAttribute("transform",`rotate(${round(angle)} ${round(cx)} ${round(cy)})`);}
+ for(const node of Array.from(content.childNodes)){
+  const copy=node.cloneNode(true);
+  if(wrap&&copy.nodeType===1&&!(["style","defs","title","desc"].includes(copy.localName.toLowerCase())))wrap.appendChild(copy);
+  else root.appendChild(copy);
+ }
+ if(wrap&&wrap.childNodes.length)root.appendChild(wrap);
+ for(const n of [root,...root.querySelectorAll("*")]){
+  if(n.localName==="style"&&n.hasAttribute("data-edit-css"))n.textContent=n.getAttribute("data-edit-css");
+  for(const a of Array.from(n.attributes))if(a.name.startsWith("data-edit-"))n.removeAttribute(a.name);
+ }
+ return '<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(root);
+}
+function projectJSON(){return {format:"wektor-wiadro",version:"1.3",filename:state.filename,svg:exportSVG(),originalSVG:exportSVG(true),angle:state.docAngle};}
+function snapshot(){return {html:content.innerHTML,x:state.x,y:state.y,w:state.w,h:state.h,vw:state.vw,vh:state.vh,rootAttrs:Array.from(content.attributes).filter(a=>a.name!=="id").map(a=>[a.name,a.value]),docAngle:state.docAngle,base:{...state.base}};}
+function sameSnapshot(a,b){return a&&b&&a.html===b.html&&a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h&&a.vw===b.vw&&a.vh===b.vh&&a.docAngle===b.docAngle&&JSON.stringify(a.base)===JSON.stringify(b.base)&&JSON.stringify(a.rootAttrs)===JSON.stringify(b.rootAttrs);}
+let saveTimer=0;
+function saveLocal(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem("wektor-wiadro-1.3",JSON.stringify(projectJSON()));}catch(e){status("Automatyczna kopia niedostępna: użyj przycisku «Zapisz SVG».");}},350);}
+function updateHistoryButtons(){$("paste-btn").disabled=!state.copied;$("undo-btn").disabled=state.index<=0;$("redo-btn").disabled=state.index>=state.history.length-1;}
+function resetHistory(){state.history=[snapshot()];state.index=0;updateHistoryButtons();saveLocal();}
+function commit(message="Zapisano zmianę."){
+ const current=snapshot();if(sameSnapshot(current,state.history[state.index])){updateOutline();return;}
+ state.history=state.history.slice(0,state.index+1);state.history.push(current);state.index++;
+ if(state.history.length>40){state.history.shift();state.index--;}
+ let total=state.history.reduce((n,s)=>n+s.html.length,0);
+ while(total>12000000&&state.history.length>2){const removed=state.history.shift();total-=removed.html.length;state.index--;}
+ updateHistoryButtons();updateOutline();saveLocal();status(message);
+}
+function restore(entry){
+ content.innerHTML=entry.html;
+ for(const a of Array.from(content.attributes))if(a.name!=="id")content.removeAttribute(a.name);
+ for(const [k,v] of entry.rootAttrs)content.setAttribute(k,v);
+ state.x=entry.x;state.y=entry.y;state.w=entry.w;state.h=entry.h;state.vw=entry.vw;state.vh=entry.vh;state.docAngle=entry.docAngle||0;state.base=entry.base?{...entry.base}:{x:entry.x,y:entry.y,w:entry.w,h:entry.h,vw:entry.vw,vh:entry.vh};state.selected=null;state.drag=null;
+ stage.setAttribute("viewBox",`${state.x} ${state.y} ${state.vw} ${state.vh}`);
+ $("doc-width").value=round(state.w);$("doc-height").value=round(state.h);
+ updateSelection();updateDocumentLabel();updateHistoryButtons();fit();saveLocal();
+}
+function undo(){if(state.index<=0)return;state.index--;restore(state.history[state.index]);status("Cofnięto.");}
+function redo(){if(state.index>=state.history.length-1)return;state.index++;restore(state.history[state.index]);status("Ponowiono.");}
+function loadSVG(source,name){const data=sanitize(source);state.zoom=1;applyDocument(data);if(name){state.filename=name.replace(/\.svg$/i,"").slice(0,120);$("filename").value=state.filename;}resetHistory();status(data.omitted&&data.omitted.length?"SVG wczytany. Pominięte nieobsługiwane elementy: "+data.omitted.slice(0,8).join(", "):"Wczytano SVG. Obrót całego rysunku: przyciski -90° / +90° nad kartką.");$("source-area").open=false;requestAnimationFrame(()=>{fit();view.scrollIntoView({block:"nearest"});});}
+function updateDocumentLabel(){$("document-label").textContent=`${state.filename.toUpperCase()} — ${round(state.w)} × ${round(state.h)} px / viewBox ${round(state.vw)} × ${round(state.vh)}`;}
+function setTool(tool){state.tool=tool;stage.dataset.tool=tool;document.querySelectorAll("[data-tool].tool").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.tool===tool)));status({select:"Zaznacz obiekt i przeciągnij go myszą lub palcem.",bucket:"Wiadro: kliknij kształt, aby nadać mu wybrany kolor.",picker:"Pipeta: kliknij kształt, aby pobrać jego kolor.",pen:"Ołówek: przeciągnij po kartce.",rect:"Prostokąt: przeciągnij, aby narysować.",ellipse:"Elipsa: przeciągnij, aby narysować.",line:"Linia: przeciągnij od początku do końca.",text:"Tekst: kliknij miejsce i wpisz napis."}[tool]);}
+function point(event,reference=stage){const m=reference.getScreenCTM();if(!m)return {x:0,y:0};const p=new DOMPoint(event.clientX,event.clientY).matrixTransform(m.inverse());return {x:p.x,y:p.y};}
+function shapeFrom(target){let node=target;while(node&&node!==content&&node!==stage){if(node.nodeType===1&&shapes.has(node.localName.toLowerCase()))return node;node=node.parentNode;}return null;}
+function wrapper(node){if(!node)return null;const parent=node.parentNode;return parent&&parent.nodeType===1&&parent.getAttribute("data-edit-wrap")==="1"?parent:null;}
+function ensureWrapper(node){
+ let group=wrapper(node);if(group)return group;
+ const parent=node.parentNode;if(!parent)throw Error("Nie można przekształcić tego obiektu.");
+ group=el("g");group.setAttribute("data-edit-wrap","1");group.setAttribute("data-edit-x","0");group.setAttribute("data-edit-y","0");group.setAttribute("data-edit-angle","0");parent.insertBefore(group,node);group.appendChild(node);
+ let bbox;try{bbox=group.getBBox();}catch(e){bbox={x:0,y:0,width:0,height:0};}
+ group.setAttribute("data-edit-cx",String(bbox.x+bbox.width/2));group.setAttribute("data-edit-cy",String(bbox.y+bbox.height/2));return group;
+}
+function updateTransform(group){const x=number(group.getAttribute("data-edit-x")),y=number(group.getAttribute("data-edit-y")),angle=number(group.getAttribute("data-edit-angle")),cx=number(group.getAttribute("data-edit-cx")),cy=number(group.getAttribute("data-edit-cy"));group.setAttribute("transform",`translate(${round(x)} ${round(y)}) rotate(${round(angle)} ${round(cx)} ${round(cy)})`);}
+function selectedAngle(){const group=wrapper(state.selected);return group?number(group.getAttribute("data-edit-angle")):0;}
+function currentAngle(){return state.rotateTarget==="document"?state.docAngle:selectedAngle();}
+function syncAngle(){const a=currentAngle();$("angle").value=round(a);$("angle-range").value=Math.max(-180,Math.min(180,a));}
+function setRotateTarget(target){
+ state.rotateTarget=target==="selected"?"selected":"document";$("rotate-target").value=state.rotateTarget;
+ if(state.rotateTarget==="selected"&&!state.selected)status("Zaznacz obiekt na rysunku albo wybierz obrót całego SVG.");
+ syncAngle();
+}
+function rotateDocument(angle){
+ const b=state.base,rad=angle*Math.PI/180,c=Math.abs(Math.cos(rad)),s=Math.abs(Math.sin(rad));
+ const nw=Math.max(.000001,c*b.vw+s*b.vh),nh=Math.max(.000001,s*b.vw+c*b.vh);
+ const cx=b.x+b.vw/2,cy=b.y+b.vh/2;
+ state.docAngle=angle;state.x=cx-nw/2;state.y=cy-nh/2;state.vw=nw;state.vh=nh;
+ state.w=b.w*nw/b.vw;state.h=b.h*nh/b.vh;
+ if(Math.abs(angle%360)<1e-8){content.removeAttribute("transform");}
+ else content.setAttribute("transform",`rotate(${round(angle)} ${round(cx)} ${round(cy)})`);
+ stage.setAttribute("viewBox",`${state.x} ${state.y} ${state.vw} ${state.vh}`);
+ $("doc-width").value=round(state.w);$("doc-height").value=round(state.h);
+ updateDocumentLabel();fit();updateOutline();
+}
+function rotateTo(angle,record=true){
+ if(!Number.isFinite(angle)||Math.abs(angle)>36000){status("Podaj kąt od -36000° do 36000°.");return;}
+ if(state.rotateTarget==="document")rotateDocument(angle);
+ else{
+  if(!state.selected){status("Nie zaznaczono obiektu. Wybierz CAŁY RYSUNEK.");return;}
+  const group=ensureWrapper(state.selected);
+  group.setAttribute("data-edit-angle",String(angle));updateTransform(group);updateOutline();
+ }
+ syncAngle();
+ if(record)commit(`Obrót ${state.rotateTarget==="document"?"całego SVG":"obiektu"}: ${round(angle)}°.`);
+}
+function normalizeHex(color,fallback){if(!color)return fallback;const s=color.trim().toLowerCase();if(/^#[0-9a-f]{6}$/.test(s))return s;if(/^#[0-9a-f]{3}$/.test(s))return "#"+s.slice(1).split("").map(c=>c+c).join("");const match=s.match(/^rgba?\(([^)]+)\)/);if(match){const parts=match[1].split(",").map(x=>parseFloat(x));if(parts.length>=3&&parts.slice(0,3).every(Number.isFinite))return "#"+parts.slice(0,3).map(n=>Math.round(Math.max(0,Math.min(255,n))).toString(16).padStart(2,"0")).join("");}return fallback;}
+function paint(node,color){if(!node)return;node.style.setProperty("fill",color);node.setAttribute("fill",color);}
+function stroke(node,color,width){if(!node)return;node.style.setProperty("stroke",color);node.style.setProperty("stroke-width",String(width));node.setAttribute("stroke",color);node.setAttribute("stroke-width",String(width));}
+function select(node){state.selected=node;setRotateTarget(node?"selected":"document");updateSelection();updateOutline();}
+function updateSelection(){
+ const node=state.selected,has=!!node;
+ $("selection-name").textContent=has?`Zaznaczono: ${node.localName.toUpperCase()}${node.id?" #"+node.id:""}`:"Nic nie zaznaczono";
+ for(const id of ["delete-btn","copy-btn","front-btn","back-btn"])$(id).disabled=!has;
+ const isText=has&&node.localName.toLowerCase()==="text";
+ $("text-value").disabled=!isText;$("text-apply").disabled=!isText;$("text-value").value=isText?node.textContent:"";
+ if(has){const css=getComputedStyle(node),fill=node.getAttribute("fill")||css.fill,st=node.getAttribute("stroke")||css.stroke,sw=node.getAttribute("stroke-width")||css.strokeWidth;
+  state.fill=normalizeHex(fill,state.fill);state.stroke=normalizeHex(st,state.stroke);state.transparent=fill==="none";state.strokeWidth=Math.max(0,number(sw,state.strokeWidth));
+  $("fill-color").value=state.fill;$("stroke-color").value=state.stroke;$("transparent-fill").checked=state.transparent;$("stroke-width").value=round(state.strokeWidth);
+ }
+ syncAngle();updateOutline();
+}
+function updateOutline(){
+ const node=state.selected;if(!node||!node.isConnected){outline.style.display="none";return;}
+ try{const box=node.getBBox(),matrix=node.getScreenCTM(),root=stage.getScreenCTM();if(!matrix||!root)throw Error("Brak macierzy.");const inverse=root.inverse();const corners=[[box.x,box.y],[box.x+box.width,box.y],[box.x+box.width,box.y+box.height],[box.x,box.y+box.height]];const points=corners.map(([x,y])=>{const p=new DOMPoint(x,y).matrixTransform(matrix).matrixTransform(inverse);return `${round(p.x)},${round(p.y)}`;}).join(" ");outline.setAttribute("points",points);outline.style.display="block";}catch(e){outline.style.display="none";}
+}
+function addShape(tool,x,y){
+ let node;
+ switch(tool){
+ case "rect":node=set(el("rect"),{x,y,width:1,height:1,rx:0,fill:state.transparent?"none":state.fill,stroke:state.stroke,"stroke-width":state.strokeWidth});break;
+ case "ellipse":node=set(el("ellipse"),{cx:x,cy:y,rx:.5,ry:.5,fill:state.transparent?"none":state.fill,stroke:state.stroke,"stroke-width":state.strokeWidth});break;
+ case "line":node=set(el("line"),{x1:x,y1:y,x2:x,y2:y,fill:"none",stroke:state.stroke,"stroke-width":state.strokeWidth,"stroke-linecap":"round"});break;
+ case "pen":node=set(el("path"),{d:`M ${round(x)} ${round(y)}`,fill:"none",stroke:state.stroke,"stroke-width":state.strokeWidth,"stroke-linecap":"round","stroke-linejoin":"round"});break;
+ case "text":{const value=prompt("Wpisz tekst:","NOWY NAPIS");if(value===null||!value.length)return null;node=set(el("text"),{x,y,"font-size":Math.max(12,Math.min(72,state.vw/20)),"font-family":"monospace",fill:state.transparent?"none":state.fill,stroke:"none"});node.textContent=value.slice(0,3000);break;}
+ default:return null;
+ }
+ content.appendChild(node);return node;
+}
+function drawShape(node,tool,start,end){const x=Math.min(start.x,end.x),y=Math.min(start.y,end.y),w=Math.abs(end.x-start.x),h=Math.abs(end.y-start.y);if(tool==="rect")set(node,{x:round(x),y:round(y),width:round(Math.max(.01,w)),height:round(Math.max(.01,h))});if(tool==="ellipse")set(node,{cx:round((start.x+end.x)/2),cy:round((start.y+end.y)/2),rx:round(Math.max(.005,w/2)),ry:round(Math.max(.005,h/2))});if(tool==="line")set(node,{x2:round(end.x),y2:round(end.y)});}
+function removeSelected(){if(!state.selected)return;const target=wrapper(state.selected)||state.selected;target.remove();select(null);commit("Usunięto obiekt.");}
+function moveSelected(dx,dy){if(!state.selected)return;const group=ensureWrapper(state.selected);group.setAttribute("data-edit-x",String(number(group.getAttribute("data-edit-x"))+dx));group.setAttribute("data-edit-y",String(number(group.getAttribute("data-edit-y"))+dy));updateTransform(group);updateOutline();}
+function setFill(color,transparent=false){state.fill=color;state.transparent=transparent;$("fill-color").value=color;$("transparent-fill").checked=transparent;if(state.selected){paint(state.selected,transparent?"none":color);updateOutline();commit("Zmieniono wypełnienie.");}}
+function setStroke(color,width){state.stroke=color;state.strokeWidth=width;if(state.selected){stroke(state.selected,color,width);commit("Zmieniono kontur.");}}
+function layer(front){if(!state.selected)return;const target=wrapper(state.selected)||state.selected,parent=target.parentNode;if(front)parent.appendChild(target);else parent.insertBefore(target,parent.firstChild);updateOutline();commit(front?"Przeniesiono na wierzch.":"Przeniesiono pod spód.");}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);}
+function filename(){return ($("filename").value.trim()||"wektor-wiadro").replace(/[\\/:*?"<>|\x00-\x1f]/g,"-").replace(/^\.+/,"").slice(0,120)||"wektor-wiadro";}
+function saveSVG(){download(new Blob([exportSVG()],{type:"image/svg+xml;charset=utf-8"}),filename()+".svg");status("Wyeksportowano plik SVG.");}
+function saveTXT(){download(new Blob([exportSVG()],{type:"text/plain;charset=utf-8"}),filename()+".txt");status("Zapisano TXT zawierający pełny kod SVG.");}
+function saveJSON(){download(new Blob([JSON.stringify(projectJSON(),null,2)],{type:"application/json;charset=utf-8"}),filename()+".json");status("Zapisano projekt JSON z możliwością dalszej edycji obrotu.");}
+async function savePNG(){
+ const scale=number($("png-scale").value,1),width=Math.round(state.w*scale),height=Math.round(state.h*scale);
+ if(width<1||height<1||width>8192||height>8192||width*height>32000000){status("PNG jest zbyt duży. Zmniejsz rozdzielczość lub arkusz.");return;}
+ const blob=new Blob([exportSVG()],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob);
+ try{
+  const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error("Nie udało się wyrenderować SVG."));image.src=url;});
+  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext("2d");if(!ctx)throw Error("Przeglądarka nie obsługuje Canvas 2D.");
+  ctx.clearRect(0,0,width,height);ctx.drawImage(image,0,0,width,height);
+  const png=await new Promise((resolve,reject)=>canvas.toBlob(value=>value?resolve(value):reject(Error("Nie udało się zapisać PNG.")),"image/png"));
+  download(png,filename()+".png");canvas.width=0;canvas.height=0;status(`Zapisano PNG ${width} × ${height}.`);
+ }catch(e){status("Błąd eksportu PNG: "+e.message);}finally{URL.revokeObjectURL(url);}
+}
+function fit(){
+ const vw=Math.max(100,view.clientWidth-42),vh=Math.max(100,view.clientHeight-42),ratio=state.w/state.h;
+ const base=Math.max(16,Math.min(vw,1000,vh*ratio)),h=base/ratio,rootSize=parseFloat(getComputedStyle(document.documentElement).fontSize)||16;
+ paper.style.width=base*state.zoom/rootSize+"rem";paper.style.height=h*state.zoom/rootSize+"rem";$("zoom-fit").textContent=Math.round(state.zoom*100)+"%";updateOutline();
+}
+function zoomTo(value){state.zoom=Math.max(.2,Math.min(8,value));fit();}
+function newDrawing(){if(!confirm("Utworzyć nowy rysunek? Niezapisane zmiany mogą przepaść."))return;state.filename="wektor-wiadro";$("filename").value=state.filename;applyDocument({children:[],x:0,y:0,w:800,h:600,rootAttrs:{}});state.zoom=1;resetHistory();status("Utworzono pusty arkusz SVG.");}
+function addCenter(){
+ const tool=state.tool,x=state.x+state.vw/2,y=state.y+state.vh/2,w=Math.max(8,state.vw/5),h=Math.max(8,state.vh/5);let node;
+ if(tool==="select"||tool==="bucket"||tool==="picker"){node=addShape("rect",x-w/2,y-h/2);if(node)drawShape(node,"rect",{x:x-w/2,y:y-h/2},{x:x+w/2,y:y+h/2});}
+ else{node=addShape(tool,x-w/2,y-h/2);if(node){if(["rect","ellipse","line"].includes(tool))drawShape(node,tool,{x:x-w/2,y:y-h/2},{x:x+w/2,y:y+h/2});if(tool==="pen")node.setAttribute("d",`M ${round(x-w/2)} ${round(y)} L ${round(x+w/2)} ${round(y)}`);}}
+ if(node){select(node);setTool("select");commit("Dodano nowy obiekt.");}
+}
+function pointerDown(e){
+ if(e.button!==0)return;
+ const tool=state.tool,p=point(e),hit=shapeFrom(e.target);
+ if(tool==="select"){
+  select(hit);
+  if(hit){const group=wrapper(hit),parent=group?group.parentNode:hit.parentNode,local=point(e,parent);state.drag={kind:"move",hit,parent,start:local,moved:false,origX:group?number(group.getAttribute("data-edit-x")):0,origY:group?number(group.getAttribute("data-edit-y")):0};stage.setPointerCapture(e.pointerId);}return;
+ }
+ if(tool==="bucket"){
+  if(!hit){status("Wiadro działa na kształtach SVG. Kliknij widoczny obiekt.");return;}
+  const chosen=state.fill,transparent=state.transparent;select(hit);paint(hit,transparent?"none":chosen);state.fill=chosen;state.transparent=transparent;$("fill-color").value=chosen;$("transparent-fill").checked=transparent;commit("Pomalowano kształt.");return;
+ }
+ if(tool==="picker"){
+  if(!hit)return;select(hit);const fill=hit.getAttribute("fill")||getComputedStyle(hit).fill,color=normalizeHex(fill,state.fill);state.fill=color;state.transparent=fill==="none";$("fill-color").value=color;$("transparent-fill").checked=state.transparent;status("Pobrano kolor z obiektu.");return;
+ }
+ const node=addShape(tool,p.x,p.y);if(!node)return;select(node);
+ if(tool==="text"){setTool("select");commit("Dodano tekst.");return;}
+ state.drag={kind:"draw",node,tool,start:p,last:p,distance:0,path:`M ${round(p.x)} ${round(p.y)}`,samples:0};stage.setPointerCapture(e.pointerId);
+}
+function pointerMove(e){
+ const p=point(e);$("coordinates").textContent=`X: ${round(p.x)} / Y: ${round(p.y)}`;
+ const drag=state.drag;if(!drag)return;
+ if(drag.kind==="move"){
+  const local=point(e,drag.parent),dx=local.x-drag.start.x,dy=local.y-drag.start.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<.35)return;drag.moved=true;
+  const group=ensureWrapper(drag.hit);group.setAttribute("data-edit-x",String(drag.origX+dx));group.setAttribute("data-edit-y",String(drag.origY+dy));updateTransform(group);updateOutline();return;
+ }
+ if(drag.kind==="draw"){
+  if(drag.tool==="pen"){
+   const dist=Math.hypot(p.x-drag.last.x,p.y-drag.last.y);
+   if(dist>Math.max(.15,Math.min(state.vw,state.vh)/3000)&&drag.samples<10000){drag.path+=` L ${round(p.x)} ${round(p.y)}`;drag.node.setAttribute("d",drag.path);drag.distance+=dist;drag.last=p;drag.samples++;}
+  }else{drawShape(drag.node,drag.tool,drag.start,p);drag.distance=Math.hypot(p.x-drag.start.x,p.y-drag.start.y);}
+  updateOutline();
+ }
+}
+function pointerUp(e){
+ const drag=state.drag;if(!drag)return;
+ try{if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);}catch(error){}
+ if(drag.kind==="move"&&drag.moved)commit("Przesunięto obiekt.");
+ if(drag.kind==="draw"){
+  if(drag.distance<.2){if(drag.tool==="pen")drag.node.setAttribute("d",`${drag.path} l .1 .1`);else if(drag.tool==="line"){const p=drag.start;drag.node.setAttribute("x2",String(round(p.x+10)));drag.node.setAttribute("y2",String(round(p.y+10)));}else drawShape(drag.node,drag.tool,drag.start,{x:drag.start.x+20,y:drag.start.y+20});}
+  commit("Narysowano nowy obiekt.");
+ }
+ state.drag=null;
+}
+function handleKey(e){
+ const target=e.target,editing=target instanceof HTMLElement&&(target.matches("input,textarea,select")||target.isContentEditable);
+ if(editing&&((e.ctrlKey||e.metaKey)&&!["s","o"].includes(e.key.toLowerCase())))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();if(e.shiftKey)redo();else undo();return;}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo();return;}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveSVG();return;}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="o"){e.preventDefault();file.click();return;}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="c"&&!editing){if(state.selected){e.preventDefault();state.copied=(wrapper(state.selected)||state.selected).cloneNode(true);$("paste-btn").disabled=false;status("Skopiowano obiekt.");}return;}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="v"&&!editing){if(state.copied){e.preventDefault();pasteCopied();}return;}
+ if(editing)return;
+ if(e.key==="Delete"||e.key==="Backspace"){if(state.selected){e.preventDefault();removeSelected();}return;}
+ if(e.key==="Escape"){select(null);setTool("select");return;}
+ if(state.selected&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
+  e.preventDefault();const amount=e.shiftKey?10:1,offset={ArrowUp:[0,-amount],ArrowDown:[0,amount],ArrowLeft:[-amount,0],ArrowRight:[amount,0]}[e.key];moveSelected(...offset);commit("Przesunięto obiekt.");return;
+ }
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const shortcuts={v:"select",b:"bucket",i:"picker",p:"pen",r:"rect",e:"ellipse",l:"line",t:"text"},tool=shortcuts[e.key.toLowerCase()];if(tool)setTool(tool);
+}
+function pasteCopied(){
+ if(!state.copied)return;const clone=state.copied.cloneNode(true);
+ const mapping=new Map();
+ for(const node of [clone,...clone.querySelectorAll("*")]){
+  if(node.hasAttribute("id")){
+   const id=node.id;
+   let unique="";
+   do{unique="ww"+Math.random().toString(36).slice(2,12);}while(document.getElementById(unique));
+   mapping.set(id,unique);node.setAttribute("id",unique);
+  }
+ }
+ for(const node of [clone,...clone.querySelectorAll("*")]){
+  for(const attr of Array.from(node.attributes)){
+   let val=attr.value;
+   for(const [before,after] of mapping){
+    if(val==="#"+before)val="#"+after;
+    val=val.replaceAll("url(#"+before+")","url(#"+after+")");
+   }
+   if(val!==attr.value)node.setAttribute(attr.name,val);
+  }
+ }
+ content.appendChild(clone);
+ const shape=shapes.has(clone.localName.toLowerCase())?clone:clone.querySelector("path,rect,circle,ellipse,line,polyline,polygon,text,use");
+ if(!shape){clone.remove();status("Nie można wkleić tego obiektu.");return;}
+ select(shape);moveSelected(15,15);commit("Wklejono obiekt.");
+}
+function loadProject(data,name){
+ if(!data||typeof data!=="object"||typeof data.svg!=="string")throw Error("JSON nie zawiera projektu SVG.");
+ const source=typeof data.originalSVG==="string"?data.originalSVG:data.svg;
+ loadSVG(source,typeof data.filename==="string"?data.filename:name);
+ if(typeof data.originalSVG==="string"&&Number.isFinite(data.angle)&&Math.abs(data.angle)<=36000){
+  setRotateTarget("document");rotateTo(data.angle,false);resetHistory();
+ }
+ status("Wczytano projekt z pliku JSON.");
+}
+async function readFile(selectedFile){
+ if(!selectedFile)return;
+ if(selectedFile.size>10000000){status("Plik przekracza limit 10 MB.");return;}
+ try{
+  const text=await selectedFile.text();
+  if(/\.json$/i.test(selectedFile.name)||/^\s*\{/.test(text))loadProject(JSON.parse(text),selectedFile.name);
+  else loadSVG(text,selectedFile.name.replace(/\.(?:svg|txt|xml)$/i,""));
+ }catch(e){status("Błąd importu: "+e.message);}
+}
+for(const color of palette){const button=document.createElement("button");button.type="button";button.className="swatch";button.style.background=color;button.title=color;button.setAttribute("aria-label","Wybierz kolor "+color);button.addEventListener("click",()=>setFill(color,false));$("palette").appendChild(button);}
+document.querySelectorAll("button.tool").forEach(btn=>btn.addEventListener("click",()=>setTool(btn.dataset.tool)));
+stage.addEventListener("pointerdown",pointerDown);stage.addEventListener("pointermove",pointerMove);stage.addEventListener("pointerup",pointerUp);
+stage.addEventListener("pointercancel",e=>{const drag=state.drag;if(!drag)return;if(drag.kind==="draw"||drag.kind==="move")commit("Zakończono edycję.");state.drag=null;});
+window.addEventListener("keydown",handleKey);
+window.addEventListener("paste",event=>{
+ const t=event.target;
+ if(t&&t.closest&&t.closest("input,textarea,[contenteditable='true']"))return;
+ const data=event.clipboardData;
+ if(!data)return;
+ const source=data.getData("text/plain").trim();
+ if(!/^\s*(?:```(?:svg|xml)?\s*)?<svg[\s>]/i.test(source))return;
+ event.preventDefault();
+ try{loadSVG(source,"wklejony-rysunek");status("Wczytano wklejony SVG.");}
+ catch(e){status("Błąd wklejania SVG: "+e.message);}
+});
+$("new-btn").addEventListener("click",newDrawing);$("open-btn").addEventListener("click",()=>file.click());$("save-btn").addEventListener("click",saveSVG);$("txt-btn").addEventListener("click",saveTXT);$("json-btn").addEventListener("click",saveJSON);$("png-btn").addEventListener("click",savePNG);$("undo-btn").addEventListener("click",undo);$("redo-btn").addEventListener("click",redo);$("delete-btn").addEventListener("click",removeSelected);$("center-btn").addEventListener("click",addCenter);
+$("copy-btn").addEventListener("click",()=>{if(!state.selected)return;state.copied=(wrapper(state.selected)||state.selected).cloneNode(true);$("paste-btn").disabled=false;status("Skopiowano obiekt. Możesz go wkleić.");});
+$("paste-btn").addEventListener("click",pasteCopied);$("front-btn").addEventListener("click",()=>layer(true));$("back-btn").addEventListener("click",()=>layer(false));
+$("fill-color").addEventListener("input",e=>{state.fill=e.target.value;});$("fill-color").addEventListener("change",e=>setFill(e.target.value,false));
+$("transparent-fill").addEventListener("change",e=>setFill(state.fill,e.target.checked));
+$("stroke-color").addEventListener("change",e=>setStroke(e.target.value,state.strokeWidth));
+$("stroke-width").addEventListener("change",e=>{const value=number(e.target.value,-1);if(value<0||value>1000){e.target.value=state.strokeWidth;return;}setStroke(state.stroke,value);});
+$("rotate-target").addEventListener("change",e=>setRotateTarget(e.target.value));$("angle").addEventListener("input",e=>{const n=Number(e.target.value);if(e.target.value!==""&&Number.isFinite(n))rotateTo(n,false);});$("angle").addEventListener("change",e=>rotateTo(number(e.target.value,currentAngle())));
+$("angle-range").addEventListener("input",e=>rotateTo(number(e.target.value),false));
+$("angle-range").addEventListener("change",()=>commit("Obrócono "+(state.rotateTarget==="document"?"cały rysunek.":"obiekt.")));
+$("rotate-left").addEventListener("click",()=>rotateTo(currentAngle()-15));$("rotate-right").addEventListener("click",()=>rotateTo(currentAngle()+15));$("reset-angle").addEventListener("click",()=>rotateTo(0));$("quick-left").addEventListener("click",()=>rotateTo(currentAngle()-90));$("quick-right").addEventListener("click",()=>rotateTo(currentAngle()+90));
+$("text-apply").addEventListener("click",()=>{const node=state.selected;if(!node||node.localName.toLowerCase()!=="text")return;node.textContent=$("text-value").value;updateOutline();commit("Zmieniono napis.");});
+$("resize-btn").addEventListener("click",()=>{const w=number($("doc-width").value),h=number($("doc-height").value);if(w<1||h<1||w>10000||h>10000){status("Rozmiar arkusza musi wynosić od 1 do 10000.");return;}state.base.w=w*state.base.vw/state.vw;state.base.h=h*state.base.vh/state.vh;state.w=w;state.h=h;stage.setAttribute("viewBox",`${state.x} ${state.y} ${state.vw} ${state.vh}`);updateDocumentLabel();fit();commit("Zmieniono rozmiar arkusza.");});
+$("filename").addEventListener("change",()=>{state.filename=filename();$("filename").value=state.filename;updateDocumentLabel();saveLocal();});
+$("grid-toggle").addEventListener("change",e=>paper.classList.toggle("checker",e.target.checked));
+$("zoom-in").addEventListener("click",()=>zoomTo(state.zoom*1.25));$("zoom-out").addEventListener("click",()=>zoomTo(state.zoom/1.25));$("zoom-fit").addEventListener("click",()=>zoomTo(1));
+$("code-btn").addEventListener("click",()=>{$("source-area").open=true;$("source").value=exportSVG();$("source").focus();});
+$("paste-code-btn").addEventListener("click",async()=>{
+ $("source-area").open=true;
+ $("source").value="";
+ $("source-area").scrollIntoView({block:"start"});
+ try{
+  if(navigator.clipboard&&navigator.clipboard.readText){
+   const text=await navigator.clipboard.readText();
+   if(text&&/<svg(?:\s|>)/i.test(text)){$("source").value=text;loadSVG(text,filename());status("Wczytano SVG ze schowka.");return;}
+  }
+ }catch(e){}
+ $("source").focus();status("Wklej cały kod SVG w pole i naciśnij «Wczytaj kod do edytora».");
+});
+$("refresh-source").addEventListener("click",()=>{$("source").value=exportSVG();status("Odświeżono kod źródłowy.");});
+$("apply-source").addEventListener("click",()=>{try{loadSVG($("source").value,filename());status("Wczytano kod SVG z edytora tekstowego.");}catch(e){status("Błąd kodu SVG: "+e.message);}});
+$("copy-source").addEventListener("click",async()=>{const text=$("source").value||exportSVG();try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw Error("Schowek niedostępny.");await navigator.clipboard.writeText(text);status("Skopiowano kod SVG.");}catch(e){$("source-area").open=true;$("source").value=text;$("source").focus();$("source").select();status("Zaznaczono kod. Skopiuj go poleceniem Ctrl+C.");}});
+file.addEventListener("change",async()=>{await readFile(file.files&&file.files[0]);file.value="";});
+view.addEventListener("dragover",e=>{e.preventDefault();view.classList.add("dragover");});
+view.addEventListener("dragleave",e=>{if(!view.contains(e.relatedTarget))view.classList.remove("dragover");});
+view.addEventListener("drop",async e=>{e.preventDefault();view.classList.remove("dragover");const files=e.dataTransfer&&e.dataTransfer.files;if(files&&files.length){await readFile(files[0]);return;}const text=e.dataTransfer&&e.dataTransfer.getData("text/plain");if(text&&text.includes("<svg")){try{loadSVG(text,"wklejony-rysunek");}catch(error){status("Błąd importu: "+error.message);}}});
+const resize=()=>{fit();updateOutline();};
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(resize).observe(view);else window.addEventListener("resize",resize);
+function restoreLocal(){try{const raw=localStorage.getItem("wektor-wiadro-1.3")||localStorage.getItem("wektor-wiadro-1.1")||localStorage.getItem("wektor-wiadro-1.0");if(!raw)return false;const saved=JSON.parse(raw);if(!saved||typeof saved.svg!=="string")return false;if(typeof saved.originalSVG==="string")loadProject(saved,saved.filename||"wektor-wiadro");else{const data=sanitize(saved.svg);applyDocument(data);state.filename=String(saved.filename||"wektor-wiadro").slice(0,120);$("filename").value=state.filename;updateDocumentLabel();resetHistory();}status("Przywrócono ostatni rysunek z pamięci przeglądarki.");return true;}catch(e){status("Nie można przywrócić poprzedniego rysunku.");return false;}}
+if(!restoreLocal()){
+ const sample=el("g"),rect=set(el("rect"),{x:200,y:170,width:400,height:260,rx:12,fill:"#e5a846",stroke:"#202020","stroke-width":8}),circle=set(el("circle"),{cx:400,cy:290,r:75,fill:"#e34a45",stroke:"#202020","stroke-width":6}),text=set(el("text"),{x:400,y:390,"font-size":35,"font-family":"monospace","font-weight":"bold","text-anchor":"middle",fill:"#202020"});
+ text.textContent="MALUJ SVG";sample.append(rect,circle,text);content.appendChild(sample);resetHistory();
+}
+setTool("select");updateSelection();updateDocumentLabel();fit();updateHistoryButtons();$("paste-btn").disabled=!state.copied;
+})();
+</script>
+</body>
+</html>
