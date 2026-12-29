@@ -1,0 +1,5055 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Edytowalna animacja wysyłania i cofania Pokémona do Poké Balla w Canvas 2D, z dokładnie zsynchronizowaną wiązką i klasycznym interfejsem Mac OS.">
+<meta name="theme-color" content="#c8c8c8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; img-src 'self' data: https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline' https://unpkg.com; script-src 'self' 'unsafe-inline'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Poké Ball Studio 2D — Edytor Wciągania</title>
+<link rel="stylesheet" href="https://unpkg.com/@sakun/system.css@0.1.0/dist/system.css">
+<style>
+:root{color-scheme:light;--ink:#111;--paper:#ddd;--ok:#17652f;--warn:#785000;--bad:#98172a}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#777;color:var(--ink)}
+body{font-family:Chicago,Charcoal,Geneva,system-ui,sans-serif}
+button,select,input,output{font:inherit}
+button,select{min-height:42px;border:2px solid #111;border-radius:0;background:#fff;color:#111;box-shadow:1px 1px 0 #000;padding:.34rem .46rem}
+button{cursor:pointer;touch-action:manipulation}
+button:hover,select:hover{filter:invert(1)}
+button:active{box-shadow:none;transform:translate(1px,1px)}
+button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+input{accent-color:#111}
+:focus-visible{outline:3px solid #000;outline-offset:2px}
+#app{position:relative;width:100%;height:100vh;height:100dvh;min-height:21rem;overflow:hidden;background:#070711;isolation:isolate}
+#stage{position:absolute;inset:0;overflow:hidden;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bg{z-index:0}
+#fx{z-index:1;pointer-events:none}
+#src{display:none}
+#menu{position:absolute;z-index:20;inset:0 0 auto;height:28px;display:flex;align-items:center;gap:.82rem;padding:0 .52rem;background:#fff;border-bottom:2px solid #111;font-size:.75rem;line-height:1}
+#menu strong{font-size:1rem}
+#menu span:last-child{margin-left:auto}
+.window{background:#ddd;border:2px solid #111;box-shadow:2px 2px 0 #000;color:#111}
+.title-bar{min-height:23px;display:flex;align-items:center;justify-content:center;padding:1px .3rem;background:repeating-linear-gradient(to bottom,#fff 0,#fff 2px,#111 2px,#111 3px);border-bottom:2px solid #111}
+.title-bar-text{background:#ddd;padding:0 .42rem;font-size:.75rem;font-weight:700}
+.window-pane{background:#ddd}
+#status{position:absolute;z-index:8;top:36px;left:.42rem;width:min(29rem,calc(100% - .84rem));pointer-events:none}
+#status .window-pane{display:grid;grid-template-columns:1fr auto;gap:.24rem .62rem;padding:.4rem .48rem;font-size:.67rem}
+.status-value{font:700 .67rem Monaco,"Courier New",monospace;text-align:right}
+#controls{position:absolute;z-index:15;left:.35rem;right:.35rem;bottom:max(.35rem,env(safe-area-inset-bottom));max-height:min(48dvh,31rem);overflow:auto;overscroll-behavior:contain}
+#panel{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.34rem;padding:.4rem}
+.control{display:grid;gap:.15rem;min-width:0}
+.control label{font-size:.65rem;font-weight:700}
+.control select,.control input[type="range"]{width:100%;min-width:0}
+.sequence{grid-column:span 4}
+.quality{grid-column:span 3}
+.speed{grid-column:span 5}
+.actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.32rem}
+.options{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .76rem;padding:.16rem .26rem;border:1px solid #777;background:#eee}
+.option{display:inline-flex;align-items:center;gap:.3rem;min-height:34px;font-size:.69rem;cursor:pointer}
+.option input{width:1rem;height:1rem}
+#scrubRow{grid-column:1/-1;display:none;grid-template-columns:auto 1fr auto;gap:.4rem;align-items:center;font:700 .67rem Monaco,"Courier New",monospace}
+#scrubRow[data-open="true"]{display:grid}
+#scrub{width:100%}
+#paramsPanel,#testsPanel{grid-column:1/-1;border-top:2px solid #777;padding-top:.14rem}
+#paramsPanel summary,#testsPanel summary{min-height:34px;display:flex;align-items:center;gap:.4rem;font-size:.7rem;font-weight:700;cursor:pointer}
+#paramsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;padding:.25rem 0 .08rem}
+.param{display:grid;grid-template-columns:1fr auto;gap:.12rem .35rem;align-items:center;min-width:0;padding:.28rem;border:1px solid #888;background:#eee}
+.param label{font-size:.64rem;font-weight:700;overflow-wrap:anywhere}
+.param output{font:700 .63rem Monaco,"Courier New",monospace;text-align:right}
+.param input{grid-column:1/-1;width:100%;min-width:0}
+#tests{list-style:none;display:grid;gap:.15rem;margin:.08rem 0 0;padding:0;font:700 .62rem/1.25 Monaco,"Courier New",monospace}
+#tests li{padding:.2rem .27rem;border:1px solid #888;background:#f5f5f5;overflow-wrap:anywhere}
+#tests li[data-state="x"]{color:var(--ok)}
+#tests li[data-state="!"]{color:var(--bad)}
+#tests li[data-state="-"]{color:var(--warn)}
+#tests li[data-state="~"]{color:#174d8a}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+@media(max-width:58rem){
+  #panel{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .sequence,.quality{grid-column:span 3}
+  .speed{grid-column:1/-1}
+  .actions{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #paramsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:38rem){
+  #menu{gap:.48rem;font-size:.65rem}
+  #menu span:nth-child(4){display:none}
+  #status{top:34px}
+  #controls{left:.18rem;right:.18rem;bottom:max(.18rem,env(safe-area-inset-bottom));max-height:min(55dvh,34rem)}
+  #panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:.28rem;padding:.32rem}
+  .sequence,.quality{grid-column:span 1}
+  .speed{grid-column:1/-1}
+  .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .actions button:last-child{grid-column:1/-1}
+  #paramsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:23rem){
+  #menu span:nth-child(3){display:none}
+  #panel{grid-template-columns:1fr}
+  .sequence,.quality,.speed{grid-column:1}
+  .actions{grid-template-columns:1fr 1fr}
+  #paramsGrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main id="app">
+<nav id="menu" aria-label="Pasek menu">
+  <strong aria-hidden="true">◆</strong>
+  <span>Plik</span>
+  <span>Edycja</span>
+  <span>Animacja</span>
+  <span>Parametry</span>
+  <span>Poké Ball Studio 2D</span>
+</nav>
+
+<section id="stage" aria-label="Dwuwymiarowa scena animacji wysyłania i cofania Pokémona.">
+  <canvas id="bg"></canvas>
+  <canvas id="fx"></canvas>
+  <canvas id="src" width="96" height="96"></canvas>
+
+  <section id="status" class="window" aria-hidden="true">
+    <div class="title-bar">
+      <span class="title-bar-text">Stan animacji</span>
+    </div>
+    <div class="window-pane">
+      <span id="phase">Uruchamianie…</span>
+      <span id="clock" class="status-value">0:00.0</span>
+      <span id="renderStatus">Canvas 2D · ładowanie sprite’a…</span>
+      <span id="fps" class="status-value">— FPS</span>
+    </div>
+  </section>
+</section>
+
+<section id="controls" class="window" aria-label="Sterowanie animacją">
+  <div class="title-bar">
+    <span class="title-bar-text">Panel sterowania</span>
+  </div>
+
+  <div id="panel" class="window-pane">
+    <div class="control sequence">
+      <label for="sequence">Sekwencja</label>
+      <select id="sequence">
+        <option value="loop">PĘTLA: wyślij → powrót</option>
+        <option value="release">WYŚLIJ: białe światło</option>
+        <option value="recall">POWRÓT: czerwony promień</option>
+      </select>
+    </div>
+
+    <div class="control quality">
+      <label for="quality">Jakość</label>
+      <select id="quality">
+        <option value="auto">Auto</option>
+        <option value="low">Niska</option>
+        <option value="medium">Średnia</option>
+        <option value="high">Wysoka</option>
+      </select>
+    </div>
+
+    <div class="control speed">
+      <label for="speed">Prędkość <output id="speedOut">1,00×</output></label>
+      <input id="speed" type="range" min="0.25" max="2" step="0.05" value="1">
+    </div>
+
+    <div class="actions">
+      <button id="pause" type="button" aria-pressed="false">Pauza</button>
+      <button id="replay" type="button">Od początku</button>
+      <button id="step" type="button">Klatka +1</button>
+      <button id="reverse" type="button">Odwróć</button>
+      <button id="resetParams" type="button">Domyślne parametry</button>
+      <button id="compact" type="button" aria-pressed="false">Ukryj opcje</button>
+      <button id="fullscreen" type="button">Pełny ekran</button>
+    </div>
+
+    <div id="extra" class="options" role="group" aria-label="Opcje">
+      <label class="option"><input id="frameMode" type="checkbox"> Poklatkowo</label>
+      <label class="option"><input id="sound" type="checkbox"> Dźwięk</label>
+    </div>
+
+    <div id="scrubRow">
+      <span>0:00</span>
+      <input id="scrub" type="range" min="0" max="1000" step="1" value="0">
+      <output id="scrubOut">0:00.0</output>
+    </div>
+
+    <details id="paramsPanel" open>
+      <summary>Parametry wciągania i położenia</summary>
+
+      <div id="paramsGrid">
+        <div class="param">
+          <label for="redStart">Start czerwienienia</label>
+          <output id="redStartOut"></output>
+          <input id="redStart" data-param="redStart" type="range" min="1.7" max="3.4" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="redDuration">Czas czerwienienia</label>
+          <output id="redDurationOut"></output>
+          <input id="redDuration" data-param="redDuration" type="range" min="0.15" max="1.8" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="liquidStart">Start płynności</label>
+          <output id="liquidStartOut"></output>
+          <input id="liquidStart" data-param="liquidStart" type="range" min="2.4" max="4.8" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="liquidDuration">Czas płynności</label>
+          <output id="liquidDurationOut"></output>
+          <input id="liquidDuration" data-param="liquidDuration" type="range" min="0.3" max="2.5" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="liquidStrength">Siła falowania</label>
+          <output id="liquidStrengthOut"></output>
+          <input id="liquidStrength" data-param="liquidStrength" type="range" min="0" max="2" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="retractStart">Start zwijania kończyn</label>
+          <output id="retractStartOut"></output>
+          <input id="retractStart" data-param="retractStart" type="range" min="3.5" max="6" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="retractDuration">Czas zwijania kończyn</label>
+          <output id="retractDurationOut"></output>
+          <input id="retractDuration" data-param="retractDuration" type="range" min="0.25" max="2.2" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="streamStart">Start strumienia</label>
+          <output id="streamStartOut"></output>
+          <input id="streamStart" data-param="streamStart" type="range" min="4.5" max="7" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="streamDuration">Czas strumienia</label>
+          <output id="streamDurationOut"></output>
+          <input id="streamDuration" data-param="streamDuration" type="range" min="0.35" max="2.5" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="snapStart">Start gwałtownego wciągnięcia</label>
+          <output id="snapStartOut"></output>
+          <input id="snapStart" data-param="snapStart" type="range" min="5.5" max="7.8" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="snapDuration">Czas gwałtownego wciągnięcia</label>
+          <output id="snapDurationOut"></output>
+          <input id="snapDuration" data-param="snapDuration" type="range" min="0.08" max="0.9" step="0.01">
+        </div>
+
+        <div class="param">
+          <label for="beamWidth">Grubość wiązki</label>
+          <output id="beamWidthOut"></output>
+          <input id="beamWidth" data-param="beamWidth" type="range" min="0.35" max="2.2" step="0.05">
+        </div>
+
+        <div class="param">
+          <label for="curveLift">Wysokość łuku wiązki</label>
+          <output id="curveLiftOut"></output>
+          <input id="curveLift" data-param="curveLift" type="range" min="20" max="180" step="2">
+        </div>
+
+        <div class="param">
+          <label for="creatureX">Pozycja Pokémona X</label>
+          <output id="creatureXOut"></output>
+          <input id="creatureX" data-param="creatureX" type="range" min="12" max="46" step="1">
+        </div>
+
+        <div class="param">
+          <label for="creatureY">Pozycja Pokémona Y</label>
+          <output id="creatureYOut"></output>
+          <input id="creatureY" data-param="creatureY" type="range" min="36" max="72" step="1">
+        </div>
+
+        <div class="param">
+          <label for="ballX">Pozycja kuli X</label>
+          <output id="ballXOut"></output>
+          <input id="ballX" data-param="ballX" type="range" min="54" max="88" step="1">
+        </div>
+
+        <div class="param">
+          <label for="ballY">Pozycja kuli Y</label>
+          <output id="ballYOut"></output>
+          <input id="ballY" data-param="ballY" type="range" min="40" max="74" step="1">
+        </div>
+
+        <div class="param">
+          <label for="buttonSize">Rozmiar przycisku</label>
+          <output id="buttonSizeOut"></output>
+          <input id="buttonSize" data-param="buttonSize" type="range" min="0.12" max="0.25" step="0.005">
+        </div>
+
+        <div class="param">
+          <label for="buttonY">Korekta przycisku Y</label>
+          <output id="buttonYOut"></output>
+          <input id="buttonY" data-param="buttonY" type="range" min="-0.12" max="0.12" step="0.005">
+        </div>
+      </div>
+    </details>
+
+    <details id="testsPanel">
+      <summary>Self-test <span id="testSummary">[~] uruchamianie</span></summary>
+      <ul id="tests">
+        <li data-test="alpha" data-state=" ">[ ] Kanał alfa</li>
+        <li data-test="red" data-state=" ">[ ] Czerwone barwienie</li>
+        <li data-test="white" data-state=" ">[ ] Białe wysłanie</li>
+        <li data-test="beam" data-state=" ">[ ] Koniec wiązki na sylwetce</li>
+        <li data-test="button" data-state=" ">[ ] Przycisk dokładnie na kuli</li>
+        <li data-test="finite" data-state=" ">[ ] Brak NaN</li>
+        <li data-test="phases" data-state=" ">[ ] Wszystkie fazy</li>
+        <li data-test="capture" data-state=" ">[ ] Energia w przycisku</li>
+        <li data-test="controls" data-state=" ">[ ] Sterowanie</li>
+        <li data-test="params" data-state=" ">[ ] Suwaki parametrów</li>
+        <li data-test="resize" data-state=" ">[ ] Widok 320 px</li>
+        <li data-test="growth" data-state=" ">[ ] Limity zasobów</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<div id="live" aria-live="polite"></div>
+</main>
+
+<script>
+'use strict';
+
+(() => {
+  if (window.__pokeBallEditor2DBooted) return;
+  window.__pokeBallEditor2DBooted = true;
+
+  const $ = id => document.getElementById(id);
+
+  const app = $('app');
+  const controls = $('controls');
+  const bgCanvas = $('bg');
+  const fxCanvas = $('fx');
+  const sourceCanvas = $('src');
+
+  const bg = bgCanvas.getContext('2d', { alpha: false });
+  const fx = fxCanvas.getContext('2d', { alpha: true });
+  const sourceContext = sourceCanvas.getContext('2d', {
+    alpha: true,
+    willReadFrequently: true
+  });
+
+  const sequenceInput = $('sequence');
+  const qualityInput = $('quality');
+  const speedInput = $('speed');
+  const speedOutput = $('speedOut');
+  const pauseButton = $('pause');
+  const replayButton = $('replay');
+  const stepButton = $('step');
+  const reverseButton = $('reverse');
+  const resetParametersButton = $('resetParams');
+  const compactButton = $('compact');
+  const fullscreenButton = $('fullscreen');
+  const frameModeInput = $('frameMode');
+  const soundInput = $('sound');
+  const extraOptions = $('extra');
+  const scrubRow = $('scrubRow');
+  const scrubInput = $('scrub');
+  const scrubOutput = $('scrubOut');
+  const phaseOutput = $('phase');
+  const clockOutput = $('clock');
+  const renderStatus = $('renderStatus');
+  const fpsOutput = $('fps');
+  const parametersPanel = $('paramsPanel');
+  const testsPanel = $('testsPanel');
+  const testSummary = $('testSummary');
+  const live = $('live');
+
+  const TAU = Math.PI * 2;
+  const RELEASE_DURATION = 7.2;
+  const LOOP_GAP = 0.55;
+
+  const DEFAULTS = Object.freeze({
+    redStart: 2.15,
+    redDuration: 0.95,
+    liquidStart: 3.05,
+    liquidDuration: 1.6,
+    liquidStrength: 1,
+    retractStart: 4.55,
+    retractDuration: 1.23,
+    streamStart: 5.65,
+    streamDuration: 1.47,
+    snapStart: 7.12,
+    snapDuration: 0.32,
+    beamWidth: 1,
+    curveLift: 92,
+    creatureX: 25,
+    creatureY: 56,
+    ballX: 76,
+    ballY: 62,
+    buttonSize: 0.18,
+    buttonY: 0
+  });
+
+  const parameters = { ...DEFAULTS };
+
+  const PARAMETER_UNITS = {
+    redStart: 's',
+    redDuration: 's',
+    liquidStart: 's',
+    liquidDuration: 's',
+    liquidStrength: '×',
+    retractStart: 's',
+    retractDuration: 's',
+    streamStart: 's',
+    streamDuration: 's',
+    snapStart: 's',
+    snapDuration: 's',
+    beamWidth: '×',
+    curveLift: 'px',
+    creatureX: '%',
+    creatureY: '%',
+    ballX: '%',
+    ballY: '%',
+    buttonSize: 'R',
+    buttonY: 'R'
+  };
+
+  const SPRITE_URLS = [
+    'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/25.gif',
+    'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png'
+  ];
+
+  const RELEASE_PHASES = [
+    ['Kula czeka', 0, 0.7],
+    ['Otwarcie i błysk', 0.7, 1.35],
+    ['Biały promień', 1.35, 2.15],
+    ['Zalążek światła', 2.15, 3.05],
+    ['Budowanie sylwetki', 3.05, 4.35],
+    ['Powrót kolorów', 4.35, 5.55],
+    ['Iskry opadają', 5.55, 6.55],
+    ['Zamknięcie', 6.55, RELEASE_DURATION]
+  ];
+
+  const state = {
+    width: 1,
+    height: 1,
+    dpr: 1,
+
+    requestedQuality: 'auto',
+    quality: 'medium',
+
+    sequence: 'loop',
+    time: 0,
+    speed: 1,
+
+    paused: false,
+    frameMode: false,
+    hidden: false,
+    ended: false,
+
+    raf: 0,
+    lastTimestamp: performance.now(),
+    lastProgressTimestamp: performance.now(),
+    renderRequested: true,
+
+    reducedMotion:
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+
+    spriteReady: false,
+    spriteFallback: false,
+    spriteImage: null,
+    spriteBounds: {
+      x: 0,
+      y: 0,
+      width: 96,
+      height: 96
+    },
+    lastSpriteCopy: 0,
+
+    mesh: null,
+    layout: null,
+    finite: true,
+
+    particles: [],
+    maximumParticles: 92,
+    particleAccumulator: 0,
+
+    visitedRelease: new Set(),
+    visitedRecall: new Set(),
+
+    redPeak: 0,
+    whitePeak: 0,
+    captureComplete: false,
+    beamError: Infinity,
+    buttonError: Infinity,
+
+    listenerCount: 0,
+    listenerBaseline: 0,
+
+    compact: false,
+
+    fps: 0,
+    fpsFrames: 0,
+    fpsTimestamp: performance.now(),
+    lastTestTimestamp: 0
+  };
+
+  const clamp = (value, minimum, maximum) =>
+    Math.max(minimum, Math.min(maximum, value));
+
+  const lerp = (from, to, amount) =>
+    from + (to - from) * amount;
+
+  const inverseLerp = (from, to, value) =>
+    clamp((value - from) / (to - from || 1), 0, 1);
+
+  const smooth = value => {
+    const t = clamp(value, 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  const smoother = value => {
+    const t = clamp(value, 0, 1);
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  };
+
+  const random = (minimum, maximum) =>
+    minimum + Math.random() * (maximum - minimum);
+
+  const finite = (...values) =>
+    values.every(Number.isFinite);
+
+  function addListener(target, type, handler, options) {
+    target.addEventListener(type, handler, options);
+    state.listenerCount++;
+  }
+
+  function announce(message) {
+    live.textContent = '';
+
+    requestAnimationFrame(() => {
+      live.textContent = message;
+    });
+  }
+
+  function recallDuration() {
+    return Math.max(
+      8.1,
+      parameters.snapStart +
+      parameters.snapDuration +
+      0.66
+    );
+  }
+
+  function totalDuration() {
+    if (state.sequence === 'release') return RELEASE_DURATION;
+    if (state.sequence === 'recall') return recallDuration();
+
+    return RELEASE_DURATION + LOOP_GAP + recallDuration();
+  }
+
+  function frameAt(time = state.time) {
+    const recall = recallDuration();
+
+    if (state.sequence === 'release') {
+      return {
+        kind: 'release',
+        local: clamp(time, 0, RELEASE_DURATION)
+      };
+    }
+
+    if (state.sequence === 'recall') {
+      return {
+        kind: 'recall',
+        local: clamp(time, 0, recall)
+      };
+    }
+
+    if (time < RELEASE_DURATION) {
+      return {
+        kind: 'release',
+        local: time
+      };
+    }
+
+    if (time < RELEASE_DURATION + LOOP_GAP) {
+      return {
+        kind: 'hold',
+        local: time - RELEASE_DURATION
+      };
+    }
+
+    return {
+      kind: 'recall',
+      local: clamp(
+        time - RELEASE_DURATION - LOOP_GAP,
+        0,
+        recall
+      )
+    };
+  }
+
+  function recallPhases() {
+    const closeStart =
+      parameters.snapStart +
+      parameters.snapDuration;
+
+    return [
+      ['Spokój', 0, 0.9],
+      ['Otwarcie kuli', 0.9, 1.65],
+      ['Czerwony promień', 1.65, parameters.redStart],
+      ['Skan czerwienią', parameters.redStart, parameters.liquidStart],
+      ['Płynna energia', parameters.liquidStart, parameters.retractStart],
+      ['Cofanie kończyn', parameters.retractStart, parameters.streamStart],
+      ['Lepki strumień', parameters.streamStart, parameters.snapStart],
+      ['Gwałtowne wciągnięcie', parameters.snapStart, closeStart],
+      ['Zamknięcie', closeStart, recallDuration()]
+    ];
+  }
+
+  function phaseFor(frame) {
+    if (frame.kind === 'hold') {
+      return {
+        index: 0,
+        count: 1,
+        name: 'Krótki spokój'
+      };
+    }
+
+    const phases =
+      frame.kind === 'release'
+        ? RELEASE_PHASES
+        : recallPhases();
+
+    let index = phases.length - 1;
+
+    for (let phaseIndex = 0; phaseIndex < phases.length; phaseIndex++) {
+      if (frame.local < phases[phaseIndex][2]) {
+        index = phaseIndex;
+        break;
+      }
+    }
+
+    return {
+      index,
+      count: phases.length,
+      name: phases[index][0]
+    };
+  }
+
+  function qualityProfile(name) {
+    if (name === 'low') {
+      return {
+        dpr: 1,
+        particles: 48,
+        mesh: 8
+      };
+    }
+
+    if (name === 'high') {
+      return {
+        dpr: 1.75,
+        particles: 165,
+        mesh: 19
+      };
+    }
+
+    return {
+      dpr: 1.25,
+      particles: 94,
+      mesh: 13
+    };
+  }
+
+  function automaticQuality() {
+    const cores = navigator.hardwareConcurrency || 4;
+    const memory = navigator.deviceMemory || 4;
+    const area = innerWidth * innerHeight;
+
+    if (
+      state.reducedMotion ||
+      cores <= 2 ||
+      memory <= 2 ||
+      area > 2300000
+    ) {
+      return 'low';
+    }
+
+    if (
+      cores >= 8 &&
+      memory >= 6 &&
+      area < 1600000
+    ) {
+      return 'high';
+    }
+
+    return 'medium';
+  }
+
+  function computeLayout(
+    width = state.width,
+    height = state.height
+  ) {
+    const mobile = width < 620;
+
+    const controlsHeight =
+      controls.getBoundingClientRect().height ||
+      (mobile ? 310 : 220);
+
+    const usableHeight = Math.max(
+      220,
+      height - Math.min(
+        controlsHeight + 6,
+        height * 0.56
+      )
+    );
+
+    const scale = clamp(
+      Math.min(
+        width / 930,
+        usableHeight / 565
+      ),
+      0.54,
+      1.2
+    );
+
+    const centerX = width * 0.5;
+    const centerY = usableHeight * 0.5;
+
+    return {
+      mobile,
+      usableHeight,
+      horizon: usableHeight * 0.78,
+      scale,
+
+      center: {
+        x: centerX,
+        y: centerY
+      },
+
+      creature: {
+        x: width * parameters.creatureX / 100 - centerX,
+        y: usableHeight * parameters.creatureY / 100 - centerY,
+        z: 0
+      },
+
+      ball: {
+        x: width * parameters.ballX / 100 - centerX,
+        y: usableHeight * parameters.ballY / 100 - centerY,
+        z: 0
+      },
+
+      creatureSize: 170 * scale,
+      ballRadius: 48 * scale
+    };
+  }
+
+  function resizeCanvas(canvas, context) {
+    const width = Math.max(
+      1,
+      Math.round(state.width * state.dpr)
+    );
+
+    const height = Math.max(
+      1,
+      Math.round(state.height * state.dpr)
+    );
+
+    if (
+      canvas.width !== width ||
+      canvas.height !== height
+    ) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+
+    context?.setTransform(
+      state.dpr,
+      0,
+      0,
+      state.dpr,
+      0,
+      0
+    );
+  }
+
+  const backgroundCache = document.createElement('canvas');
+  const backgroundCacheContext = backgroundCache.getContext('2d', {
+    alpha: false
+  });
+
+  const spriteLayer = document.createElement('canvas');
+  const spriteLayerContext = spriteLayer.getContext('2d', {
+    alpha: true
+  });
+
+  function buildBackground() {
+    backgroundCache.width = bgCanvas.width;
+    backgroundCache.height = bgCanvas.height;
+
+    backgroundCacheContext.setTransform(
+      state.dpr,
+      0,
+      0,
+      state.dpr,
+      0,
+      0
+    );
+
+    const layout = state.layout;
+
+    const sky = backgroundCacheContext.createLinearGradient(
+      0,
+      0,
+      0,
+      layout.horizon
+    );
+
+    sky.addColorStop(0, '#070711');
+    sky.addColorStop(0.46, '#17172c');
+    sky.addColorStop(0.76, '#52263e');
+    sky.addColorStop(1, '#b74d4e');
+
+    backgroundCacheContext.fillStyle = sky;
+
+    backgroundCacheContext.fillRect(
+      0,
+      0,
+      state.width,
+      state.height
+    );
+
+    const glow = backgroundCacheContext.createRadialGradient(
+      state.width * 0.5,
+      layout.horizon * 0.72,
+      0,
+      state.width * 0.5,
+      layout.horizon * 0.72,
+      state.width * 0.52
+    );
+
+    glow.addColorStop(0, 'rgba(255,145,118,.22)');
+    glow.addColorStop(1, 'rgba(255,145,118,0)');
+
+    backgroundCacheContext.fillStyle = glow;
+
+    backgroundCacheContext.fillRect(
+      0,
+      0,
+      state.width,
+      layout.horizon
+    );
+
+    backgroundCacheContext.save();
+    backgroundCacheContext.globalAlpha = 0.56;
+
+    for (let index = 0; index < 46; index++) {
+      backgroundCacheContext.fillStyle =
+        index % 5
+          ? '#d7d2ff'
+          : '#ffe0df';
+
+      backgroundCacheContext.beginPath();
+
+      backgroundCacheContext.arc(
+        97.37 * index % state.width,
+        43.71 * index % Math.max(18, layout.horizon * 0.62),
+        index % 8 ? 0.65 : 1.2,
+        0,
+        TAU
+      );
+
+      backgroundCacheContext.fill();
+    }
+
+    backgroundCacheContext.restore();
+
+    backgroundCacheContext.fillStyle = '#15131f';
+    backgroundCacheContext.beginPath();
+
+    backgroundCacheContext.moveTo(
+      0,
+      layout.horizon * 0.72
+    );
+
+    for (let x = 0; x <= state.width; x += 20) {
+      backgroundCacheContext.lineTo(
+        x,
+        layout.horizon * (
+          0.72 +
+          0.055 * Math.sin(0.014 * x) +
+          0.024 * Math.sin(0.043 * x)
+        )
+      );
+    }
+
+    backgroundCacheContext.lineTo(
+      state.width,
+      layout.horizon
+    );
+
+    backgroundCacheContext.lineTo(
+      0,
+      layout.horizon
+    );
+
+    backgroundCacheContext.fill();
+
+    const ground = backgroundCacheContext.createLinearGradient(
+      0,
+      layout.horizon,
+      0,
+      state.height
+    );
+
+    ground.addColorStop(0, '#17131d');
+    ground.addColorStop(1, '#050509');
+
+    backgroundCacheContext.fillStyle = ground;
+
+    backgroundCacheContext.fillRect(
+      0,
+      layout.horizon,
+      state.width,
+      state.height - layout.horizon
+    );
+
+    backgroundCacheContext.strokeStyle =
+      'rgba(255,188,174,.075)';
+
+    backgroundCacheContext.lineWidth = 1;
+
+    for (let index = 1; index < 8; index++) {
+      const y =
+        layout.horizon +
+        (state.height - layout.horizon) *
+        Math.pow(index / 8, 1.7);
+
+      backgroundCacheContext.beginPath();
+      backgroundCacheContext.moveTo(0, y);
+      backgroundCacheContext.lineTo(state.width, y);
+      backgroundCacheContext.stroke();
+    }
+
+    for (let index = -5; index <= 5; index++) {
+      backgroundCacheContext.beginPath();
+
+      backgroundCacheContext.moveTo(
+        state.width * 0.5,
+        layout.horizon
+      );
+
+      backgroundCacheContext.lineTo(
+        state.width * 0.5 +
+        index * state.width * 0.23,
+        state.height
+      );
+
+      backgroundCacheContext.stroke();
+    }
+  }
+
+  function resize() {
+    const rectangle = app.getBoundingClientRect();
+
+    state.width = Math.max(
+      1,
+      Math.round(rectangle.width)
+    );
+
+    state.height = Math.max(
+      1,
+      Math.round(rectangle.height)
+    );
+
+    state.dpr = Math.min(
+      devicePixelRatio || 1,
+      qualityProfile(state.quality).dpr
+    );
+
+    state.layout = computeLayout();
+
+    resizeCanvas(bgCanvas, bg);
+    resizeCanvas(fxCanvas, fx);
+    resizeCanvas(spriteLayer, spriteLayerContext);
+
+    buildBackground();
+
+    state.renderRequested = true;
+  }
+
+  function applyQuality() {
+    state.quality =
+      state.requestedQuality === 'auto'
+        ? automaticQuality()
+        : state.requestedQuality;
+
+    const profile = qualityProfile(state.quality);
+
+    state.maximumParticles = profile.particles;
+
+    state.particles.length = Math.min(
+      state.particles.length,
+      state.maximumParticles
+    );
+
+    buildMesh(profile.mesh);
+    resize();
+    updateRendererStatus();
+  }
+
+  function project(point) {
+    return {
+      x: state.layout.center.x + point.x,
+      y: state.layout.center.y + point.y,
+      z: point.z || 0,
+      scale: 1
+    };
+  }
+
+  function ballPose(frame) {
+    const time =
+      frame.kind === 'hold'
+        ? RELEASE_DURATION
+        : frame.local;
+
+    const recall = recallDuration();
+
+    let active;
+    let closing;
+    let flash;
+    let white;
+
+    if (
+      frame.kind === 'release' ||
+      frame.kind === 'hold'
+    ) {
+      active = smooth(
+        inverseLerp(0.6, 1.25, time)
+      );
+
+      closing = smooth(
+        inverseLerp(6.1, 6.85, time)
+      );
+
+      flash =
+        smooth(inverseLerp(0.95, 1.28, time)) *
+        (
+          1 -
+          smooth(inverseLerp(2.05, 2.5, time))
+        );
+
+      white = true;
+    } else {
+      active = smooth(
+        inverseLerp(0.85, 1.62, time)
+      );
+
+      const closeStart =
+        parameters.snapStart +
+        parameters.snapDuration;
+
+      closing = smooth(
+        inverseLerp(
+          closeStart,
+          Math.min(recall, closeStart + 0.38),
+          time
+        )
+      );
+
+      flash = Math.max(
+        smooth(inverseLerp(1.18, 1.52, time)) *
+        (
+          1 -
+          smooth(inverseLerp(1.78, 2.05, time))
+        ),
+
+        smooth(
+          inverseLerp(
+            closeStart,
+            closeStart + 0.17,
+            time
+          )
+        ) *
+        (
+          1 -
+          smooth(
+            inverseLerp(
+              closeStart + 0.23,
+              closeStart + 0.46,
+              time
+            )
+          )
+        )
+      );
+
+      white = false;
+    }
+
+    const recoilStart =
+      frame.kind === 'recall'
+        ? parameters.snapStart + parameters.snapDuration
+        : 6.45;
+
+    const recoil = smooth(
+      inverseLerp(
+        recoilStart,
+        recoilStart + 0.54,
+        time
+      )
+    );
+
+    const kick =
+      Math.sin(recoil * TAU * 1.1) *
+      (1 - recoil) *
+      13 *
+      state.layout.scale;
+
+    return {
+      world: {
+        x: state.layout.ball.x + kick,
+        y:
+          state.layout.ball.y -
+          Math.abs(kick) * 0.18,
+        z: 0
+      },
+
+      radius: state.layout.ballRadius,
+
+      open:
+        6 *
+        state.layout.scale *
+        active *
+        (1 - closing),
+
+      rotation:
+        lerp(-0.4, 0.02, active) +
+        Math.sin(time * 1.35) *
+        0.025 *
+        (1 - active),
+
+      active,
+      flash,
+      white
+    };
+  }
+
+  function buttonWorld(frame = frameAt()) {
+    const pose = ballPose(frame);
+
+    const offset =
+      parameters.buttonY *
+      pose.radius;
+
+    return {
+      x:
+        pose.world.x -
+        Math.sin(pose.rotation) *
+        offset,
+
+      y:
+        pose.world.y +
+        Math.cos(pose.rotation) *
+        offset,
+
+      z: 0
+    };
+  }
+
+  function curve(amount, frame = frameAt()) {
+    const start = state.layout.creature;
+    const end = buttonWorld(frame);
+
+    const difference = end.x - start.x;
+
+    const firstControl = {
+      x: start.x + difference * 0.34,
+      y:
+        start.y -
+        parameters.curveLift *
+        state.layout.scale,
+      z: 0
+    };
+
+    const secondControl = {
+      x: end.x - difference * 0.23,
+      y:
+        end.y -
+        parameters.curveLift *
+        0.44 *
+        state.layout.scale,
+      z: 0
+    };
+
+    const inverse = 1 - amount;
+
+    return {
+      x:
+        inverse ** 3 * start.x +
+        3 * inverse ** 2 * amount * firstControl.x +
+        3 * inverse * amount ** 2 * secondControl.x +
+        amount ** 3 * end.x,
+
+      y:
+        inverse ** 3 * start.y +
+        3 * inverse ** 2 * amount * firstControl.y +
+        3 * inverse * amount ** 2 * secondControl.y +
+        amount ** 3 * end.y,
+
+      z: 0
+    };
+  }
+
+  function tangent(amount, frame = frameAt()) {
+    const epsilon = 0.003;
+
+    const first = curve(
+      clamp(amount - epsilon, 0, 1),
+      frame
+    );
+
+    const second = curve(
+      clamp(amount + epsilon, 0, 1),
+      frame
+    );
+
+    const x = second.x - first.x;
+    const y = second.y - first.y;
+
+    const length = Math.hypot(x, y) || 1;
+
+    return {
+      x: x / length,
+      y: y / length,
+      z: 0
+    };
+  }
+
+  function loadSprite() {
+    let index = 0;
+
+    const attempt = () => {
+      if (index >= SPRITE_URLS.length) {
+        createFallbackSprite();
+        return;
+      }
+
+      const image = new Image();
+
+      image.crossOrigin = 'anonymous';
+      image.decoding = 'async';
+
+      let finished = false;
+
+      const fail = () => {
+        if (finished) return;
+
+        finished = true;
+        index++;
+        attempt();
+      };
+
+      const timeout = setTimeout(
+        fail,
+        6000
+      );
+
+      image.onload = () => {
+        if (finished) return;
+
+        finished = true;
+        clearTimeout(timeout);
+
+        try {
+          sourceCanvas.width =
+            image.naturalWidth || 96;
+
+          sourceCanvas.height =
+            image.naturalHeight || 96;
+
+          sourceContext.clearRect(
+            0,
+            0,
+            sourceCanvas.width,
+            sourceCanvas.height
+          );
+
+          sourceContext.imageSmoothingEnabled = false;
+
+          sourceContext.drawImage(
+            image,
+            0,
+            0
+          );
+
+          analyseAlpha();
+
+          state.spriteReady = true;
+          state.spriteFallback = false;
+          state.spriteImage = image;
+
+          buildMesh(
+            qualityProfile(state.quality).mesh
+          );
+
+          updateRendererStatus();
+          requestLoop();
+        } catch (error) {
+          console.warn(error);
+          index++;
+          attempt();
+        }
+      };
+
+      image.onerror = () => {
+        clearTimeout(timeout);
+        fail();
+      };
+
+      image.src = SPRITE_URLS[index];
+    };
+
+    attempt();
+  }
+
+  function analyseAlpha() {
+    const imageData = sourceContext.getImageData(
+      0,
+      0,
+      sourceCanvas.width,
+      sourceCanvas.height
+    );
+
+    const data = imageData.data;
+
+    let minimumX = imageData.width;
+    let minimumY = imageData.height;
+    let maximumX = -1;
+    let maximumY = -1;
+    let solid = 0;
+    let transparent = 0;
+
+    for (let y = 0; y < imageData.height; y++) {
+      for (let x = 0; x < imageData.width; x++) {
+        const alpha =
+          data[
+            (
+              y * imageData.width +
+              x
+            ) * 4 + 3
+          ];
+
+        if (alpha > 18) {
+          minimumX = Math.min(minimumX, x);
+          minimumY = Math.min(minimumY, y);
+          maximumX = Math.max(maximumX, x);
+          maximumY = Math.max(maximumY, y);
+          solid++;
+        } else {
+          transparent++;
+        }
+      }
+    }
+
+    if (
+      solid < 30 ||
+      transparent < 20
+    ) {
+      throw new Error(
+        'Brak poprawnego kanału alfa'
+      );
+    }
+
+    state.spriteBounds = {
+      x: minimumX,
+      y: minimumY,
+      width: maximumX - minimumX + 1,
+      height: maximumY - minimumY + 1
+    };
+
+    setTest(
+      'alpha',
+      'x',
+      `alfa=${transparent}, figura=${solid}`,
+      'przezroczyste tło'
+    );
+  }
+
+  function createFallbackSprite() {
+    sourceCanvas.width = 64;
+    sourceCanvas.height = 64;
+
+    sourceContext.clearRect(0, 0, 64, 64);
+    sourceContext.imageSmoothingEnabled = false;
+
+    sourceContext.fillStyle = '#ffd42d';
+
+    sourceContext.fillRect(22, 16, 20, 29);
+    sourceContext.fillRect(16, 9, 9, 19);
+    sourceContext.fillRect(39, 5, 9, 23);
+    sourceContext.fillRect(14, 28, 11, 14);
+    sourceContext.fillRect(39, 28, 11, 14);
+    sourceContext.fillRect(20, 43, 10, 13);
+    sourceContext.fillRect(35, 43, 10, 13);
+
+    sourceContext.fillStyle = '#202024';
+
+    sourceContext.fillRect(18, 8, 6, 8);
+    sourceContext.fillRect(42, 5, 6, 9);
+    sourceContext.fillRect(25, 23, 4, 5);
+    sourceContext.fillRect(36, 23, 4, 5);
+
+    sourceContext.fillStyle = '#e6423c';
+
+    sourceContext.fillRect(18, 31, 6, 5);
+    sourceContext.fillRect(41, 31, 6, 5);
+
+    sourceContext.fillStyle = '#a96d18';
+
+    sourceContext.fillRect(48, 27, 8, 6);
+    sourceContext.fillRect(53, 21, 7, 6);
+    sourceContext.fillRect(48, 16, 8, 5);
+
+    state.spriteBounds = {
+      x: 14,
+      y: 5,
+      width: 46,
+      height: 51
+    };
+
+    state.spriteReady = true;
+    state.spriteFallback = true;
+
+    buildMesh(
+      qualityProfile(state.quality).mesh
+    );
+
+    setTest(
+      'alpha',
+      '-',
+      'fallback z alfa',
+      'hotlinkowany sprite'
+    );
+
+    updateRendererStatus();
+    requestLoop();
+  }
+
+  function refreshSprite(now) {
+    if (
+      !state.spriteImage ||
+      state.spriteFallback ||
+      now - state.lastSpriteCopy < 90
+    ) {
+      return;
+    }
+
+    try {
+      sourceContext.clearRect(
+        0,
+        0,
+        sourceCanvas.width,
+        sourceCanvas.height
+      );
+
+      sourceContext.drawImage(
+        state.spriteImage,
+        0,
+        0,
+        sourceCanvas.width,
+        sourceCanvas.height
+      );
+
+      state.lastSpriteCopy = now;
+    } catch {
+      state.spriteImage = null;
+    }
+  }
+
+  function buildMesh(grid) {
+    if (!state.spriteReady) return;
+
+    const columns = Math.max(6, grid);
+
+    const rows = Math.max(
+      6,
+      Math.round(
+        grid *
+        state.spriteBounds.height /
+        state.spriteBounds.width
+      )
+    );
+
+    const vertices = [];
+    const textureCoordinates = [];
+    const indices = [];
+
+    const alphaData = sourceContext.getImageData(
+      0,
+      0,
+      sourceCanvas.width,
+      sourceCanvas.height
+    ).data;
+
+    for (let row = 0; row <= rows; row++) {
+      for (let column = 0; column <= columns; column++) {
+        const u = column / columns;
+        const v = row / rows;
+
+        const pixelX = clamp(
+          Math.round(
+            state.spriteBounds.x +
+            u *
+            (state.spriteBounds.width - 1)
+          ),
+          0,
+          sourceCanvas.width - 1
+        );
+
+        const pixelY = clamp(
+          Math.round(
+            state.spriteBounds.y +
+            v *
+            (state.spriteBounds.height - 1)
+          ),
+          0,
+          sourceCanvas.height - 1
+        );
+
+        const visible =
+          alphaData[
+            (
+              pixelY *
+              sourceCanvas.width +
+              pixelX
+            ) * 4 + 3
+          ] > 24;
+
+        vertices.push({
+          u,
+          v,
+          x: u - 0.5,
+          y: v - 0.5,
+          visible
+        });
+
+        textureCoordinates.push(
+          (
+            state.spriteBounds.x +
+            u *
+            state.spriteBounds.width
+          ) /
+          sourceCanvas.width,
+
+          (
+            state.spriteBounds.y +
+            v *
+            state.spriteBounds.height
+          ) /
+          sourceCanvas.height
+        );
+      }
+    }
+
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        const a =
+          row *
+          (columns + 1) +
+          column;
+
+        const b = a + 1;
+        const c = a + columns + 1;
+        const d = c + 1;
+
+        indices.push(
+          a, c, b,
+          b, c, d
+        );
+      }
+    }
+
+    state.mesh = {
+      columns,
+      rows,
+      vertices,
+      textureCoordinates,
+      indices
+    };
+  }
+
+  function visualState(frame) {
+    if (frame.kind === 'hold') {
+      return {
+        alpha: 1,
+        tintAmount: 0,
+        energy: 0,
+        white: 0,
+        red: 0
+      };
+    }
+
+    if (frame.kind === 'release') {
+      const appear = smoother(
+        inverseLerp(1.65, 3, frame.local)
+      );
+
+      const colour = smoother(
+        inverseLerp(4.05, 5.35, frame.local)
+      );
+
+      const white =
+        appear *
+        (1 - colour);
+
+      return {
+        alpha: appear,
+        tintAmount: 1 - colour,
+
+        energy:
+          smooth(
+            inverseLerp(1.25, 2.7, frame.local)
+          ) *
+          (
+            1 -
+            smooth(
+              inverseLerp(5.45, 6.35, frame.local)
+            )
+          ),
+
+        white,
+        red: 0
+      };
+    }
+
+    const red = smoother(
+      inverseLerp(
+        parameters.redStart,
+        parameters.redStart +
+        parameters.redDuration,
+        frame.local
+      )
+    );
+
+    const alpha =
+      1 -
+      smoother(
+        inverseLerp(
+          parameters.snapStart +
+          parameters.snapDuration * 0.72,
+
+          parameters.snapStart +
+          parameters.snapDuration,
+
+          frame.local
+        )
+      );
+
+    return {
+      alpha,
+      tintAmount: red,
+      energy: red * alpha,
+      white: 0,
+      red
+    };
+  }
+
+  function normalVertex(base, time) {
+    const aspect =
+      state.spriteBounds.width /
+      state.spriteBounds.height;
+
+    const width =
+      state.layout.creatureSize *
+      aspect;
+
+    const height =
+      state.layout.creatureSize;
+
+    const breathing =
+      Math.sin(time * 4.15) *
+      3 *
+      (
+        1 -
+        smooth(
+          inverseLerp(2.4, 4, time)
+        )
+      );
+
+    return {
+      x:
+        state.layout.creature.x +
+        base.x * width,
+
+      y:
+        state.layout.creature.y +
+        base.y * height +
+        breathing *
+        (
+          0.45 +
+          base.v * 0.55
+        ),
+
+      z: 0,
+      beamU: 0
+    };
+  }
+
+  function releaseVertex(base, time, frame) {
+    const normal = normalVertex(base, time);
+
+    const formation = smoother(
+      inverseLerp(1.9, 4.15, time)
+    );
+
+    const settle = smoother(
+      inverseLerp(4.2, 5.45, time)
+    );
+
+    const aspect =
+      state.spriteBounds.width /
+      state.spriteBounds.height;
+
+    const width =
+      state.layout.creatureSize *
+      aspect;
+
+    const height =
+      state.layout.creatureSize;
+
+    const localX =
+      base.x *
+      width;
+
+    const localY =
+      base.y *
+      height;
+
+    const order = clamp(
+      base.u * 0.72 +
+      (1 - base.v) * 0.1,
+      0,
+      1
+    );
+
+    const curveAmount = lerp(
+      0.98 - order * 0.1,
+      0.08 + order * 0.06,
+      formation
+    );
+
+    const point = curve(
+      curveAmount,
+      frame
+    );
+
+    const direction = tangent(
+      curveAmount,
+      frame
+    );
+
+    const sideX = -direction.y;
+    const sideY = direction.x;
+
+    const widthFactor =
+      Math.pow(formation, 1.3);
+
+    const ripple =
+      Math.sin(
+        base.u * 15 +
+        base.v * 19 -
+        time * 8.5
+      ) *
+      8 *
+      formation *
+      (1 - settle) *
+      (
+        state.reducedMotion
+          ? 0.55
+          : 1
+      );
+
+    const energy = {
+      x:
+        point.x +
+        sideX *
+        localY *
+        widthFactor *
+        0.34 +
+        direction.x *
+        localX *
+        widthFactor *
+        0.18,
+
+      y:
+        point.y +
+        sideY *
+        localY *
+        widthFactor *
+        0.34 +
+        direction.y *
+        localX *
+        widthFactor *
+        0.18,
+
+      z: 0
+    };
+
+    return {
+      x: lerp(
+        energy.x,
+        normal.x + ripple * 0.1,
+        formation
+      ),
+
+      y: lerp(
+        energy.y,
+        normal.y + ripple * 0.08,
+        formation
+      ),
+
+      z: 0,
+      beamU: curveAmount
+    };
+  }
+
+  function recallVertex(base, time, frame) {
+    const aspect =
+      state.spriteBounds.width /
+      state.spriteBounds.height;
+
+    const width =
+      state.layout.creatureSize *
+      aspect;
+
+    const height =
+      state.layout.creatureSize;
+
+    const radial = Math.hypot(
+      base.x / 0.5,
+      base.y / 0.5
+    );
+
+    const edge = smoother(
+      inverseLerp(0.48, 1.04, radial)
+    );
+
+    const liquid = smoother(
+      inverseLerp(
+        parameters.liquidStart,
+        parameters.liquidStart +
+        parameters.liquidDuration,
+        time
+      )
+    );
+
+    const retract = smoother(
+      inverseLerp(
+        parameters.retractStart,
+        parameters.retractStart +
+        parameters.retractDuration,
+        time
+      )
+    );
+
+    const stream = smoother(
+      inverseLerp(
+        parameters.streamStart,
+        parameters.streamStart +
+        parameters.streamDuration,
+        time
+      )
+    );
+
+    const snap = smoother(
+      inverseLerp(
+        parameters.snapStart,
+        parameters.snapStart +
+        parameters.snapDuration,
+        time
+      )
+    );
+
+    const motion =
+      (
+        state.reducedMotion
+          ? 0.56
+          : 1
+      ) *
+      parameters.liquidStrength;
+
+    let localX =
+      base.x *
+      width;
+
+    let localY =
+      base.y *
+      height;
+
+    const wave =
+      Math.sin(
+        base.v * 18 +
+        base.u * 12 +
+        time * 7.5
+      ) *
+      9 *
+      liquid *
+      (1 - stream) *
+      motion;
+
+    localX +=
+      wave *
+      (
+        0.35 +
+        edge * 0.65
+      );
+
+    localY +=
+      Math.cos(
+        base.u * 16 -
+        base.v * 7 +
+        time * 6.2
+      ) *
+      6 *
+      liquid *
+      (1 - stream) *
+      motion;
+
+    const collapse =
+      retract *
+      (
+        0.18 +
+        edge * 0.76
+      );
+
+    localX *= 1 - collapse;
+    localY *= 1 - collapse * 0.72;
+
+    let point = {
+      x:
+        state.layout.creature.x +
+        localX,
+
+      y:
+        state.layout.creature.y +
+        localY,
+
+      z: 0,
+      beamU: 0
+    };
+
+    if (stream > 0) {
+      const order = clamp(
+        base.u * 0.72 +
+        (1 - base.v) * 0.1,
+        0,
+        1
+      );
+
+      const curveAmount = clamp(
+        stream * 0.82 +
+        order * 0.16 * stream,
+        0,
+        0.96
+      );
+
+      const curvePoint = curve(
+        curveAmount,
+        frame
+      );
+
+      const direction = tangent(
+        curveAmount,
+        frame
+      );
+
+      const sideX = -direction.y;
+      const sideY = direction.x;
+
+      const remaining =
+        1 - stream + 0.13;
+
+      const target = {
+        x:
+          curvePoint.x +
+          sideX *
+          localY *
+          remaining +
+          direction.x *
+          localX *
+          0.24,
+
+        y:
+          curvePoint.y +
+          sideY *
+          localY *
+          remaining +
+          direction.y *
+          localX *
+          0.24
+      };
+
+      point = {
+        x: lerp(
+          point.x,
+          target.x,
+          stream
+        ),
+
+        y: lerp(
+          point.y,
+          target.y,
+          stream
+        ),
+
+        z: 0,
+        beamU: curveAmount * stream
+      };
+    }
+
+    if (snap > 0) {
+      const order = clamp(
+        base.u * 0.78 +
+        (1 - base.v) * 0.08,
+        0,
+        1
+      );
+
+      const curveAmount = lerp(
+        0.82 + order * 0.12,
+        1,
+        snap
+      );
+
+      const target = curve(
+        curveAmount,
+        frame
+      );
+
+      point = {
+        x: lerp(
+          point.x,
+          target.x,
+          snap
+        ),
+
+        y: lerp(
+          point.y,
+          target.y,
+          snap
+        ),
+
+        z: 0,
+
+        beamU: lerp(
+          point.beamU,
+          curveAmount,
+          snap
+        )
+      };
+    }
+
+    return point;
+  }
+
+  function worldVertices(frame) {
+    if (!state.mesh) return [];
+
+    if (frame.kind === 'hold') {
+      return state.mesh.vertices.map(base =>
+        normalVertex(base, RELEASE_DURATION)
+      );
+    }
+
+    return state.mesh.vertices.map(base =>
+      frame.kind === 'release'
+        ? releaseVertex(base, frame.local, frame)
+        : recallVertex(base, frame.local, frame)
+    );
+  }
+
+  function projectedVertices(frame) {
+    return worldVertices(frame).map(
+      (point, index) => ({
+        ...project(point),
+        beamU: point.beamU,
+
+        visible:
+          state.mesh?.vertices[index]?.visible !== false
+      })
+    );
+  }
+
+  function ballScreen(frame) {
+    const pose = ballPose(frame);
+    const projected = project(pose.world);
+
+    return {
+      pose,
+      projected,
+      radius: pose.radius,
+      opening: pose.open,
+      rotation: pose.rotation,
+
+      buttonLocalY:
+        parameters.buttonY *
+        pose.radius,
+
+      buttonRadius:
+        parameters.buttonSize *
+        pose.radius
+    };
+  }
+
+  function drawSceneBase(frame) {
+    bg.setTransform(
+      state.dpr,
+      0,
+      0,
+      state.dpr,
+      0,
+      0
+    );
+
+    bg.clearRect(
+      0,
+      0,
+      state.width,
+      state.height
+    );
+
+    bg.drawImage(
+      backgroundCache,
+      0,
+      0,
+      backgroundCache.width,
+      backgroundCache.height,
+      0,
+      0,
+      state.width,
+      state.height
+    );
+
+    const creature = project(
+      state.layout.creature
+    );
+
+    const ball = project(
+      ballPose(frame).world
+    );
+
+    let creatureAlpha = 0.34;
+
+    if (frame.kind === 'release') {
+      creatureAlpha *= smooth(
+        inverseLerp(2.7, 4.4, frame.local)
+      );
+    }
+
+    if (frame.kind === 'recall') {
+      creatureAlpha *=
+        1 -
+        smooth(
+          inverseLerp(
+            parameters.streamStart,
+            parameters.snapStart +
+            parameters.snapDuration,
+            frame.local
+          )
+        );
+    }
+
+    bg.save();
+    bg.fillStyle = '#000';
+
+    bg.globalAlpha = creatureAlpha;
+
+    bg.beginPath();
+
+    bg.ellipse(
+      creature.x,
+      state.layout.horizon + 8,
+      state.layout.creatureSize * 0.42,
+      9 * state.layout.scale,
+      0,
+      0,
+      TAU
+    );
+
+    bg.fill();
+
+    bg.globalAlpha = 0.45;
+
+    bg.beginPath();
+
+    bg.ellipse(
+      ball.x,
+      state.layout.horizon + 10,
+      state.layout.ballRadius * 0.85,
+      9 * state.layout.scale,
+      0,
+      0,
+      TAU
+    );
+
+    bg.fill();
+    bg.restore();
+  }
+
+  function expandedTriangle(
+    first,
+    second,
+    third,
+    amount = 0.7
+  ) {
+    const centerX =
+      (first.x + second.x + third.x) / 3;
+
+    const centerY =
+      (first.y + second.y + third.y) / 3;
+
+    const expand = point => {
+      const x = point.x - centerX;
+      const y = point.y - centerY;
+
+      const length =
+        Math.hypot(x, y) || 1;
+
+      return {
+        x:
+          point.x +
+          x / length * amount,
+
+        y:
+          point.y +
+          y / length * amount
+      };
+    };
+
+    return [
+      expand(first),
+      expand(second),
+      expand(third)
+    ];
+  }
+
+  function drawTriangle(
+    context,
+    image,
+    sourceA,
+    sourceB,
+    sourceC,
+    targetA,
+    targetB,
+    targetC
+  ) {
+    [
+      targetA,
+      targetB,
+      targetC
+    ] = expandedTriangle(
+      targetA,
+      targetB,
+      targetC
+    );
+
+    const denominator =
+      sourceA.x *
+      (
+        sourceB.y -
+        sourceC.y
+      ) +
+      sourceB.x *
+      (
+        sourceC.y -
+        sourceA.y
+      ) +
+      sourceC.x *
+      (
+        sourceA.y -
+        sourceB.y
+      );
+
+    if (
+      Math.abs(denominator) <
+      0.00001
+    ) {
+      return;
+    }
+
+    const a =
+      (
+        targetA.x *
+        (
+          sourceB.y -
+          sourceC.y
+        ) +
+        targetB.x *
+        (
+          sourceC.y -
+          sourceA.y
+        ) +
+        targetC.x *
+        (
+          sourceA.y -
+          sourceB.y
+        )
+      ) /
+      denominator;
+
+    const b =
+      (
+        targetA.y *
+        (
+          sourceB.y -
+          sourceC.y
+        ) +
+        targetB.y *
+        (
+          sourceC.y -
+          sourceA.y
+        ) +
+        targetC.y *
+        (
+          sourceA.y -
+          sourceB.y
+        )
+      ) /
+      denominator;
+
+    const c =
+      (
+        targetA.x *
+        (
+          sourceC.x -
+          sourceB.x
+        ) +
+        targetB.x *
+        (
+          sourceA.x -
+          sourceC.x
+        ) +
+        targetC.x *
+        (
+          sourceB.x -
+          sourceA.x
+        )
+      ) /
+      denominator;
+
+    const d =
+      (
+        targetA.y *
+        (
+          sourceC.x -
+          sourceB.x
+        ) +
+        targetB.y *
+        (
+          sourceA.x -
+          sourceC.x
+        ) +
+        targetC.y *
+        (
+          sourceB.x -
+          sourceA.x
+        )
+      ) /
+      denominator;
+
+    const e =
+      (
+        targetA.x *
+        (
+          sourceB.x *
+          sourceC.y -
+          sourceC.x *
+          sourceB.y
+        ) +
+        targetB.x *
+        (
+          sourceC.x *
+          sourceA.y -
+          sourceA.x *
+          sourceC.y
+        ) +
+        targetC.x *
+        (
+          sourceA.x *
+          sourceB.y -
+          sourceB.x *
+          sourceA.y
+        )
+      ) /
+      denominator;
+
+    const f =
+      (
+        targetA.y *
+        (
+          sourceB.x *
+          sourceC.y -
+          sourceC.x *
+          sourceB.y
+        ) +
+        targetB.y *
+        (
+          sourceC.x *
+          sourceA.y -
+          sourceA.x *
+          sourceC.y
+        ) +
+        targetC.y *
+        (
+          sourceA.x *
+          sourceB.y -
+          sourceB.x *
+          sourceA.y
+        )
+      ) /
+      denominator;
+
+    context.save();
+
+    context.beginPath();
+    context.moveTo(targetA.x, targetA.y);
+    context.lineTo(targetB.x, targetB.y);
+    context.lineTo(targetC.x, targetC.y);
+    context.closePath();
+    context.clip();
+
+    context.transform(
+      a,
+      b,
+      c,
+      d,
+      e,
+      f
+    );
+
+    context.imageSmoothingEnabled = false;
+
+    context.drawImage(
+      image,
+      0,
+      0
+    );
+
+    context.restore();
+  }
+
+  function buildSpriteLayer(
+    points,
+    visual
+  ) {
+    spriteLayerContext.save();
+
+    spriteLayerContext.setTransform(
+      state.dpr,
+      0,
+      0,
+      state.dpr,
+      0,
+      0
+    );
+
+    spriteLayerContext.clearRect(
+      0,
+      0,
+      state.width,
+      state.height
+    );
+
+    if (
+      !state.mesh ||
+      !state.spriteReady ||
+      !points.length ||
+      visual.alpha <= 0.001
+    ) {
+      spriteLayerContext.restore();
+      return;
+    }
+
+    const sourcePoint = index => ({
+      x:
+        state.mesh
+          .textureCoordinates[index * 2] *
+        sourceCanvas.width,
+
+      y:
+        state.mesh
+          .textureCoordinates[index * 2 + 1] *
+        sourceCanvas.height
+    });
+
+    const {
+      columns,
+      rows
+    } = state.mesh;
+
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        const a =
+          row *
+          (columns + 1) +
+          column;
+
+        const b = a + 1;
+        const c = a + columns + 1;
+        const d = c + 1;
+
+        drawTriangle(
+          spriteLayerContext,
+          sourceCanvas,
+          sourcePoint(a),
+          sourcePoint(c),
+          sourcePoint(b),
+          points[a],
+          points[c],
+          points[b]
+        );
+
+        drawTriangle(
+          spriteLayerContext,
+          sourceCanvas,
+          sourcePoint(b),
+          sourcePoint(c),
+          sourcePoint(d),
+          points[b],
+          points[c],
+          points[d]
+        );
+      }
+    }
+
+    if (visual.tintAmount > 0.001) {
+      spriteLayerContext.globalCompositeOperation =
+        'source-atop';
+
+      spriteLayerContext.globalAlpha =
+        visual.tintAmount;
+
+      spriteLayerContext.fillStyle =
+        visual.red > 0
+          ? 'rgb(255,4,22)'
+          : 'rgb(255,255,225)';
+
+      spriteLayerContext.fillRect(
+        0,
+        0,
+        state.width,
+        state.height
+      );
+
+      spriteLayerContext.globalAlpha =
+        visual.tintAmount * 0.35;
+
+      spriteLayerContext.fillStyle =
+        visual.red > 0
+          ? '#ff6076'
+          : '#fffde0';
+
+      spriteLayerContext.fillRect(
+        0,
+        0,
+        state.width,
+        state.height
+      );
+    }
+
+    spriteLayerContext.globalCompositeOperation =
+      'destination-in';
+
+    spriteLayerContext.globalAlpha =
+      visual.alpha;
+
+    spriteLayerContext.fillStyle = '#fff';
+
+    spriteLayerContext.fillRect(
+      0,
+      0,
+      state.width,
+      state.height
+    );
+
+    spriteLayerContext.restore();
+  }
+
+  function drawSprite(visual) {
+    if (
+      !state.spriteReady ||
+      visual.alpha <= 0.001
+    ) {
+      return;
+    }
+
+    if (
+      visual.energy > 0.01 &&
+      state.quality !== 'low'
+    ) {
+      bg.save();
+
+      bg.globalCompositeOperation = 'lighter';
+      bg.globalAlpha = visual.energy * 0.34;
+      bg.filter = `blur(${5 * state.layout.scale}px)`;
+
+      bg.drawImage(
+        spriteLayer,
+        0,
+        0,
+        spriteLayer.width,
+        spriteLayer.height,
+        0,
+        0,
+        state.width,
+        state.height
+      );
+
+      bg.restore();
+    }
+
+    bg.save();
+
+    bg.globalCompositeOperation = 'source-over';
+
+    bg.drawImage(
+      spriteLayer,
+      0,
+      0,
+      spriteLayer.width,
+      spriteLayer.height,
+      0,
+      0,
+      state.width,
+      state.height
+    );
+
+    bg.restore();
+  }
+
+  function useBallTransform(
+    context,
+    frame,
+    callback
+  ) {
+    const ball = ballScreen(frame);
+
+    context.save();
+
+    context.translate(
+      ball.projected.x,
+      ball.projected.y
+    );
+
+    context.rotate(
+      ball.rotation
+    );
+
+    callback(ball);
+
+    context.restore();
+
+    return ball;
+  }
+
+  function drawBall(frame) {
+    useBallTransform(
+      bg,
+      frame,
+      ball => {
+        const radius = ball.radius;
+        const opening = ball.opening;
+
+        bg.save();
+
+        bg.beginPath();
+
+        bg.arc(
+          0,
+          -opening,
+          radius,
+          Math.PI,
+          TAU
+        );
+
+        bg.lineTo(
+          radius,
+          -opening
+        );
+
+        bg.lineTo(
+          -radius,
+          -opening
+        );
+
+        bg.clip();
+
+        const red =
+          bg.createRadialGradient(
+            -radius * 0.35,
+            -radius * 0.48,
+            radius * 0.05,
+            0,
+            0,
+            radius * 1.2
+          );
+
+        red.addColorStop(0, '#ff8494');
+        red.addColorStop(0.28, '#e82840');
+        red.addColorStop(1, '#7d0b21');
+
+        bg.fillStyle = red;
+
+        bg.fillRect(
+          -radius * 1.2,
+          -radius * 1.2 - opening,
+          radius * 2.4,
+          radius * 1.35
+        );
+
+        bg.restore();
+        bg.save();
+
+        bg.beginPath();
+
+        bg.arc(
+          0,
+          opening,
+          radius,
+          0,
+          Math.PI
+        );
+
+        bg.lineTo(
+          -radius,
+          opening
+        );
+
+        bg.lineTo(
+          radius,
+          opening
+        );
+
+        bg.clip();
+
+        const white =
+          bg.createRadialGradient(
+            -radius * 0.3,
+            -radius * 0.08,
+            radius * 0.1,
+            0,
+            radius * 0.2,
+            radius * 1.15
+          );
+
+        white.addColorStop(0, '#fff');
+        white.addColorStop(0.62, '#d9dbe1');
+        white.addColorStop(1, '#747985');
+
+        bg.fillStyle = white;
+
+        bg.fillRect(
+          -radius * 1.2,
+          opening - radius * 0.1,
+          radius * 2.4,
+          radius * 1.25
+        );
+
+        bg.restore();
+
+        bg.strokeStyle = '#111218';
+        bg.lineWidth = radius * 0.13;
+
+        bg.beginPath();
+
+        bg.moveTo(
+          -radius * 0.97,
+          0
+        );
+
+        bg.lineTo(
+          radius * 0.97,
+          0
+        );
+
+        bg.stroke();
+
+        bg.strokeStyle =
+          'rgba(255,255,255,.4)';
+
+        bg.lineWidth = Math.max(
+          2,
+          radius * 0.035
+        );
+
+        bg.beginPath();
+
+        bg.arc(
+          0,
+          0,
+          radius,
+          0,
+          TAU
+        );
+
+        bg.stroke();
+      }
+    );
+  }
+
+  function exactBeamEndpoint(
+    frame,
+    points
+  ) {
+    if (!points?.length) return null;
+
+    let selected = null;
+    let minimumU = Infinity;
+
+    for (const point of points) {
+      if (!point.visible) continue;
+
+      if (point.beamU < minimumU) {
+        minimumU = point.beamU;
+        selected = point;
+      }
+    }
+
+    if (!selected) return null;
+
+    state.beamError = 0;
+
+    return {
+      point: {
+        x: selected.x,
+        y: selected.y
+      },
+
+      u: clamp(
+        selected.beamU,
+        0,
+        1
+      )
+    };
+  }
+
+  function beamState(
+    frame,
+    points,
+    visual
+  ) {
+    if (frame.kind === 'release') {
+      const extend = smooth(
+        inverseLerp(
+          1.2,
+          2.1,
+          frame.local
+        )
+      );
+
+      const fade =
+        1 -
+        smooth(
+          inverseLerp(
+            4.5,
+            5.55,
+            frame.local
+          )
+        );
+
+      return {
+        start: 1 - extend,
+        alpha: extend * fade,
+        white: true,
+        endpoint: null
+      };
+    }
+
+    if (frame.kind === 'recall') {
+      if (visual.alpha <= 0.015) {
+        return {
+          start: 1,
+          alpha: 0,
+          white: false,
+          endpoint: null
+        };
+      }
+
+      if (
+        frame.local <
+        parameters.streamStart
+      ) {
+        return {
+          start:
+            frame.local < 2.35
+              ? 1 -
+                smooth(
+                  inverseLerp(
+                    1.65,
+                    2.35,
+                    frame.local
+                  )
+                )
+              : 0,
+
+          alpha: 1,
+          white: false,
+          endpoint: null
+        };
+      }
+
+      const exact = exactBeamEndpoint(
+        frame,
+        points
+      );
+
+      if (!exact) {
+        return {
+          start: 1,
+          alpha: 0,
+          white: false,
+          endpoint: null
+        };
+      }
+
+      return {
+        start: exact.u,
+
+        alpha:
+          exact.u >= 0.997
+            ? 0
+            : 1,
+
+        white: false,
+        endpoint: exact.point
+      };
+    }
+
+    return {
+      start: 1,
+      alpha: 0,
+      white: true,
+      endpoint: null
+    };
+  }
+
+  function drawBeam(
+    frame,
+    points,
+    visual
+  ) {
+    const beam = beamState(
+      frame,
+      points,
+      visual
+    );
+
+    if (
+      beam.alpha <= 0.001 ||
+      beam.start >= 0.999
+    ) {
+      return;
+    }
+
+    const count =
+      state.quality === 'low'
+        ? 18
+        : 36;
+
+    const path = [];
+
+    if (beam.endpoint) {
+      path.push(beam.endpoint);
+    }
+
+    for (
+      let index = beam.endpoint ? 1 : 0;
+      index <= count;
+      index++
+    ) {
+      path.push(
+        project(
+          curve(
+            lerp(
+              beam.start,
+              1,
+              index / count
+            ),
+            frame
+          )
+        )
+      );
+    }
+
+    fx.save();
+
+    fx.globalCompositeOperation = 'lighter';
+    fx.lineCap = 'round';
+    fx.lineJoin = 'round';
+
+    const width = parameters.beamWidth;
+
+    const layers = beam.white
+      ? [
+          [20 * width, 0.1, '#d9efff'],
+          [9 * width, 0.32, '#fffbd8'],
+          [3 * width, 0.98, '#fff']
+        ]
+      : [
+          [17 * width, 0.12, '#ff143c'],
+          [7 * width, 0.32, '#ff3158'],
+          [2 * width, 0.98, '#fff0f4']
+        ];
+
+    for (const [lineWidth, alpha, colour] of layers) {
+      fx.beginPath();
+
+      path.forEach((point, index) => {
+        if (index === 0) {
+          fx.moveTo(point.x, point.y);
+        } else {
+          fx.lineTo(point.x, point.y);
+        }
+      });
+
+      fx.strokeStyle = colour;
+      fx.globalAlpha = alpha * beam.alpha;
+
+      fx.lineWidth =
+        lineWidth *
+        state.layout.scale;
+
+      fx.stroke();
+    }
+
+    fx.restore();
+
+    if (frame.kind === 'release') {
+      const head = project(
+        curve(
+          beam.start,
+          frame
+        )
+      );
+
+      const seed =
+        smooth(
+          inverseLerp(
+            1.95,
+            3.15,
+            frame.local
+          )
+        ) *
+        (
+          1 -
+          smooth(
+            inverseLerp(
+              4.7,
+              5.55,
+              frame.local
+            )
+          )
+        );
+
+      const radius =
+        (
+          12 +
+          seed * 52
+        ) *
+        state.layout.scale;
+
+      const glow = fx.createRadialGradient(
+        head.x,
+        head.y,
+        0,
+        head.x,
+        head.y,
+        radius
+      );
+
+      glow.addColorStop(
+        0,
+        `rgba(255,255,255,${0.95 * beam.alpha})`
+      );
+
+      glow.addColorStop(
+        0.24,
+        `rgba(255,255,220,${0.72 * beam.alpha})`
+      );
+
+      glow.addColorStop(
+        1,
+        'rgba(180,220,255,0)'
+      );
+
+      fx.save();
+
+      fx.globalCompositeOperation = 'lighter';
+      fx.fillStyle = glow;
+
+      fx.beginPath();
+      fx.arc(
+        head.x,
+        head.y,
+        radius,
+        0,
+        TAU
+      );
+
+      fx.fill();
+      fx.restore();
+    }
+  }
+
+  function drawButton(frame) {
+    const ball = useBallTransform(
+      fx,
+      frame,
+      current => {
+        const radius = current.radius;
+        const y = current.buttonLocalY;
+        const buttonRadius = current.buttonRadius;
+
+        if (current.pose.active > 0) {
+          fx.globalCompositeOperation = 'lighter';
+
+          const colour = current.pose.white
+            ? '255,255,224'
+            : '255,40,76';
+
+          const glow = fx.createRadialGradient(
+            0,
+            y,
+            0,
+            0,
+            y,
+            radius * 0.86
+          );
+
+          glow.addColorStop(
+            0,
+            `rgba(255,255,255,${0.72 * current.pose.active})`
+          );
+
+          glow.addColorStop(
+            0.28,
+            `rgba(${colour},${0.48 * current.pose.active})`
+          );
+
+          glow.addColorStop(
+            1,
+            `rgba(${colour},0)`
+          );
+
+          fx.fillStyle = glow;
+
+          fx.beginPath();
+
+          fx.arc(
+            0,
+            y,
+            radius * 0.86,
+            0,
+            TAU
+          );
+
+          fx.fill();
+
+          fx.globalCompositeOperation = 'source-over';
+        }
+
+        fx.fillStyle = '#111218';
+
+        fx.beginPath();
+
+        fx.arc(
+          0,
+          y,
+          buttonRadius * 1.48,
+          0,
+          TAU
+        );
+
+        fx.fill();
+
+        fx.fillStyle =
+          current.pose.active > 0.12
+            ? (
+                current.pose.white
+                  ? '#fffbd8'
+                  : '#ff4165'
+              )
+            : '#eef0f4';
+
+        fx.beginPath();
+
+        fx.arc(
+          0,
+          y,
+          buttonRadius,
+          0,
+          TAU
+        );
+
+        fx.fill();
+
+        fx.strokeStyle = '#656a75';
+
+        fx.lineWidth = Math.max(
+          2,
+          radius * 0.035
+        );
+
+        fx.stroke();
+
+        fx.fillStyle =
+          'rgba(255,255,255,.82)';
+
+        fx.beginPath();
+
+        fx.arc(
+          -buttonRadius * 0.28,
+          y - buttonRadius * 0.3,
+          buttonRadius * 0.23,
+          0,
+          TAU
+        );
+
+        fx.fill();
+
+        if (current.pose.flash > 0) {
+          fx.globalCompositeOperation = 'lighter';
+          fx.globalAlpha = current.pose.flash;
+
+          const flash = fx.createRadialGradient(
+            0,
+            y,
+            0,
+            0,
+            y,
+            radius * 2.5
+          );
+
+          flash.addColorStop(
+            0,
+            'rgba(255,255,255,.98)'
+          );
+
+          flash.addColorStop(
+            0.2,
+            current.pose.white
+              ? 'rgba(255,255,220,.7)'
+              : 'rgba(255,44,76,.62)'
+          );
+
+          flash.addColorStop(
+            1,
+            'rgba(255,20,60,0)'
+          );
+
+          fx.fillStyle = flash;
+
+          fx.beginPath();
+
+          fx.arc(
+            0,
+            y,
+            radius * 2.5,
+            0,
+            TAU
+          );
+
+          fx.fill();
+        }
+      }
+    );
+
+    const actual = {
+      x:
+        ball.projected.x -
+        Math.sin(ball.rotation) *
+        ball.buttonLocalY,
+
+      y:
+        ball.projected.y +
+        Math.cos(ball.rotation) *
+        ball.buttonLocalY
+    };
+
+    const target = project(
+      curve(1, frame)
+    );
+
+    state.buttonError = Math.hypot(
+      actual.x - target.x,
+      actual.y - target.y
+    );
+  }
+
+  function spawnParticle(frame) {
+    if (
+      state.particles.length >=
+      state.maximumParticles ||
+      frame.kind === 'hold'
+    ) {
+      return;
+    }
+
+    const release =
+      frame.kind === 'release';
+
+    const curveParticle =
+      release ||
+      frame.local >
+      parameters.retractStart;
+
+    if (curveParticle) {
+      state.particles.push({
+        type: 'curve',
+        kind: frame.kind,
+
+        amount: release
+          ? random(0.72, 0.99)
+          : random(0.02, 0.72),
+
+        velocity: release
+          ? random(-0.5, -0.24)
+          : random(0.36, 0.72),
+
+        angle: random(0, TAU),
+        spin: random(-8, 8),
+
+        radius:
+          random(5, 23) *
+          state.layout.scale,
+
+        age: 0,
+
+        life: random(
+          0.5,
+          1.15
+        ),
+
+        size:
+          random(1.1, 3.2) *
+          state.layout.scale,
+
+        alpha: random(0.45, 1)
+      });
+
+      return;
+    }
+
+    const vertices =
+      worldVertices(frame);
+
+    const point =
+      vertices[
+        Math.floor(
+          Math.random() *
+          Math.max(
+            1,
+            vertices.length
+          )
+        )
+      ] ||
+      state.layout.creature;
+
+    const angle =
+      random(0, TAU);
+
+    const speed =
+      random(18, 70) *
+      state.layout.scale;
+
+    state.particles.push({
+      type: 'spark',
+      kind: frame.kind,
+
+      x: point.x,
+      y: point.y,
+      z: 0,
+
+      velocityX:
+        Math.cos(angle) *
+        speed,
+
+      velocityY:
+        Math.sin(angle) *
+        speed -
+        10 *
+        state.layout.scale,
+
+      age: 0,
+
+      life: random(
+        0.32,
+        1
+      ),
+
+      size:
+        random(1, 3.2) *
+        state.layout.scale,
+
+      alpha: random(0.4, 1)
+    });
+  }
+
+  function updateParticles(
+    delta,
+    frame
+  ) {
+    const active =
+      frame.kind === 'release'
+        ? (
+            frame.local >= 1.2 &&
+            frame.local <= 6.1
+          )
+        : (
+            frame.kind === 'recall' &&
+            frame.local >= parameters.redStart &&
+            frame.local <=
+              parameters.snapStart +
+              parameters.snapDuration
+          );
+
+    if (active) {
+      const rate =
+        state.quality === 'low'
+          ? 26
+          : state.quality === 'high'
+            ? 80
+            : 48;
+
+      state.particleAccumulator +=
+        delta *
+        rate *
+        (
+          state.reducedMotion
+            ? 0.58
+            : 1
+        );
+
+      while (
+        state.particleAccumulator >= 1
+      ) {
+        state.particleAccumulator--;
+        spawnParticle(frame);
+      }
+    }
+
+    for (
+      let index =
+        state.particles.length - 1;
+      index >= 0;
+      index--
+    ) {
+      const particle =
+        state.particles[index];
+
+      particle.age += delta;
+
+      if (
+        particle.age >=
+        particle.life
+      ) {
+        state.particles.splice(
+          index,
+          1
+        );
+
+        continue;
+      }
+
+      if (
+        particle.type === 'curve'
+      ) {
+        particle.amount = clamp(
+          particle.amount +
+          particle.velocity *
+          delta,
+          0,
+          1
+        );
+
+        particle.angle +=
+          particle.spin *
+          delta;
+
+        if (
+          (
+            particle.velocity > 0 &&
+            particle.amount >= 0.999
+          ) ||
+          (
+            particle.velocity < 0 &&
+            particle.amount <= 0.001
+          )
+        ) {
+          state.particles.splice(
+            index,
+            1
+          );
+        }
+
+        continue;
+      }
+
+      particle.x +=
+        particle.velocityX *
+        delta;
+
+      particle.y +=
+        particle.velocityY *
+        delta;
+
+      particle.velocityX *=
+        Math.pow(0.2, delta);
+
+      particle.velocityY +=
+        18 * delta;
+    }
+  }
+
+  function drawParticles() {
+    fx.save();
+
+    fx.globalCompositeOperation = 'lighter';
+
+    for (
+      const particle of
+      state.particles
+    ) {
+      const remaining =
+        1 -
+        particle.age /
+        particle.life;
+
+      let world;
+
+      if (
+        particle.type === 'curve'
+      ) {
+        const currentFrame = frameAt();
+
+        const point = curve(
+          particle.amount,
+          currentFrame
+        );
+
+        const direction = tangent(
+          particle.amount,
+          currentFrame
+        );
+
+        const offset =
+          Math.sin(particle.angle) *
+          particle.radius *
+          remaining;
+
+        world = {
+          x:
+            point.x -
+            direction.y *
+            offset,
+
+          y:
+            point.y +
+            direction.x *
+            offset,
+
+          z: 0
+        };
+      } else {
+        world = particle;
+      }
+
+      const projected = project(world);
+
+      if (
+        !finite(
+          projected.x,
+          projected.y,
+          particle.size
+        )
+      ) {
+        state.finite = false;
+        continue;
+      }
+
+      fx.globalAlpha =
+        particle.alpha *
+        remaining;
+
+      fx.fillStyle =
+        particle.kind === 'release'
+          ? '#fffbd7'
+          : '#ff4569';
+
+      fx.beginPath();
+
+      fx.arc(
+        projected.x,
+        projected.y,
+
+        particle.size *
+        (
+          0.4 +
+          0.6 * remaining
+        ),
+
+        0,
+        TAU
+      );
+
+      fx.fill();
+    }
+
+    fx.restore();
+  }
+
+  class AudioEngine {
+    constructor() {
+      this.context = null;
+      this.master = null;
+      this.low = null;
+      this.high = null;
+      this.filter = null;
+      this.enabled = false;
+      this.lastBurst = '';
+    }
+
+    ensure() {
+      if (this.context) return true;
+
+      const AudioContextClass =
+        window.AudioContext ||
+        window.webkitAudioContext;
+
+      if (!AudioContextClass) {
+        return false;
+      }
+
+      this.context =
+        new AudioContextClass();
+
+      this.master =
+        this.context.createGain();
+
+      this.master.gain.value = 0;
+
+      this.master.connect(
+        this.context.destination
+      );
+
+      this.filter =
+        this.context.createBiquadFilter();
+
+      this.filter.type = 'lowpass';
+      this.filter.frequency.value = 900;
+
+      this.filter.connect(
+        this.master
+      );
+
+      this.low =
+        this.context.createOscillator();
+
+      this.high =
+        this.context.createOscillator();
+
+      const lowGain =
+        this.context.createGain();
+
+      const highGain =
+        this.context.createGain();
+
+      lowGain.gain.value = 0.14;
+      highGain.gain.value = 0.08;
+
+      this.low.type = 'sawtooth';
+      this.high.type = 'sine';
+
+      this.low
+        .connect(lowGain)
+        .connect(this.filter);
+
+      this.high
+        .connect(highGain)
+        .connect(this.filter);
+
+      this.low.start();
+      this.high.start();
+
+      return true;
+    }
+
+    setEnabled(value) {
+      if (!value) {
+        this.enabled = false;
+
+        if (this.master) {
+          this.master.gain.setTargetAtTime(
+            0,
+            this.context.currentTime,
+            0.04
+          );
+        }
+
+        return true;
+      }
+
+      this.enabled = this.ensure();
+
+      if (
+        this.context?.state ===
+        'suspended'
+      ) {
+        this.context
+          .resume()
+          .catch(() => {});
+      }
+
+      return this.enabled;
+    }
+
+    burst(kind) {
+      if (!this.context) return;
+
+      const oscillator =
+        this.context.createOscillator();
+
+      const gain =
+        this.context.createGain();
+
+      const now =
+        this.context.currentTime;
+
+      oscillator.type =
+        kind === 'release'
+          ? 'sine'
+          : 'triangle';
+
+      oscillator.frequency.setValueAtTime(
+        kind === 'release'
+          ? 210
+          : 760,
+        now
+      );
+
+      oscillator.frequency.exponentialRampToValueAtTime(
+        kind === 'release'
+          ? 1100
+          : 100,
+        now + 0.25
+      );
+
+      gain.gain.setValueAtTime(
+        0.0001,
+        now
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.17,
+        now + 0.02
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        now + 0.3
+      );
+
+      oscillator
+        .connect(gain)
+        .connect(this.master);
+
+      oscillator.start(now);
+      oscillator.stop(now + 0.32);
+    }
+
+    update(frame) {
+      if (
+        !this.enabled ||
+        !this.context
+      ) {
+        return;
+      }
+
+      const visual =
+        visualState(frame);
+
+      const active =
+        frame.kind !== 'hold' &&
+        !state.paused;
+
+      const now =
+        this.context.currentTime;
+
+      this.master.gain.setTargetAtTime(
+        active
+          ? 0.018 +
+            visual.energy * 0.07
+          : 0,
+        now,
+        0.05
+      );
+
+      this.low.frequency.setTargetAtTime(
+        frame.kind === 'release'
+          ? 110 +
+            visual.energy * 250
+          : 70 +
+            visual.energy * 180,
+        now,
+        0.035
+      );
+
+      this.high.frequency.setTargetAtTime(
+        frame.kind === 'release'
+          ? 420 +
+            visual.energy * 780
+          : 170 +
+            visual.energy * 520,
+        now,
+        0.04
+      );
+
+      this.filter.frequency.setTargetAtTime(
+        420 +
+        visual.energy * 1600,
+        now,
+        0.06
+      );
+
+      const hit =
+        frame.kind === 'release'
+          ? (
+              frame.local >= 1.3 &&
+              frame.local < 1.4
+            )
+          : (
+              frame.kind === 'recall' &&
+              frame.local >= parameters.snapStart &&
+              frame.local < parameters.snapStart + 0.1
+            );
+
+      const key =
+        `${frame.kind}:${Math.floor(state.time * 10)}`;
+
+      if (
+        hit &&
+        this.lastBurst !== key
+      ) {
+        this.burst(frame.kind);
+        this.lastBurst = key;
+      }
+    }
+  }
+
+  const audio = new AudioEngine();
+
+  function updateRendererStatus() {
+    renderStatus.textContent =
+      `Canvas 2D · ${
+        state.spriteFallback
+          ? 'fallback'
+          : state.spriteReady
+            ? 'GIF/PNG alfa'
+            : 'sprite…'
+      } · ${state.quality}`;
+  }
+
+  function renderFrame(now) {
+    refreshSprite(now);
+
+    const frame = frameAt();
+    const visual = visualState(frame);
+
+    state.redPeak = Math.max(
+      state.redPeak,
+      visual.red
+    );
+
+    state.whitePeak = Math.max(
+      state.whitePeak,
+      visual.white
+    );
+
+    drawSceneBase(frame);
+
+    const points =
+      projectedVertices(frame);
+
+    state.finite = points.every(point =>
+      finite(
+        point.x,
+        point.y,
+        point.z,
+        point.beamU
+      )
+    );
+
+    if (!state.finite) {
+      throw new Error(
+        'NaN w geometrii'
+      );
+    }
+
+    buildSpriteLayer(
+      points,
+      visual
+    );
+
+    drawBall(frame);
+    drawSprite(visual);
+
+    fx.setTransform(
+      state.dpr,
+      0,
+      0,
+      state.dpr,
+      0,
+      0
+    );
+
+    fx.clearRect(
+      0,
+      0,
+      state.width,
+      state.height
+    );
+
+    drawBeam(
+      frame,
+      points,
+      visual
+    );
+
+    drawParticles();
+    drawButton(frame);
+    updateHud(frame);
+
+    if (
+      now -
+      state.lastTestTimestamp >
+      450
+    ) {
+      updateRuntimeTests(
+        frame,
+        points,
+        visual
+      );
+
+      state.lastTestTimestamp = now;
+    }
+  }
+
+  function updateHud(frame) {
+    const phase = phaseFor(frame);
+
+    if (frame.kind === 'release') {
+      state.visitedRelease.add(
+        phase.index
+      );
+    }
+
+    if (frame.kind === 'recall') {
+      state.visitedRecall.add(
+        phase.index
+      );
+    }
+
+    phaseOutput.textContent =
+      frame.kind === 'hold'
+        ? 'Pauza między sekwencjami'
+        : `${
+            frame.kind === 'release'
+              ? 'Wysłanie'
+              : 'Powrót'
+          } · ${phase.index + 1}/${phase.count} · ${phase.name}`;
+
+    const minutes =
+      Math.floor(state.time / 60);
+
+    const seconds =
+      Math.floor(state.time % 60)
+        .toString()
+        .padStart(2, '0');
+
+    const tenths =
+      Math.floor(
+        state.time % 1 * 10
+      );
+
+    clockOutput.textContent =
+      `${minutes}:${seconds}.${tenths}`;
+
+    scrubOutput.value =
+      `${minutes}:${seconds}.${tenths}`;
+
+    scrubInput.value = String(
+      Math.round(
+        state.time /
+        totalDuration() *
+        1000
+      )
+    );
+
+    fpsOutput.textContent =
+      state.fps
+        ? `${state.fps} FPS`
+        : '— FPS';
+  }
+
+  function updateFps(now) {
+    state.fpsFrames++;
+
+    const elapsed =
+      now - state.fpsTimestamp;
+
+    if (elapsed >= 700) {
+      state.fps = Math.round(
+        state.fpsFrames *
+        1000 /
+        elapsed
+      );
+
+      state.fpsFrames = 0;
+      state.fpsTimestamp = now;
+    }
+  }
+
+  function tick(now) {
+    state.raf = 0;
+
+    if (state.hidden) return;
+
+    const rawDelta = Math.min(
+      0.05,
+      Math.max(
+        0,
+        (
+          now -
+          state.lastTimestamp
+        ) /
+        1000
+      )
+    );
+
+    state.lastTimestamp = now;
+
+    try {
+      const frameBefore =
+        frameAt();
+
+      if (
+        !state.paused &&
+        !state.frameMode &&
+        !state.ended
+      ) {
+        const delta =
+          rawDelta *
+          state.speed;
+
+        state.time = Math.min(
+          totalDuration(),
+          state.time + delta
+        );
+
+        state.lastProgressTimestamp = now;
+
+        updateParticles(
+          delta,
+          frameBefore
+        );
+
+        if (
+          state.time >=
+          totalDuration()
+        ) {
+          state.ended = true;
+        }
+      }
+
+      const frame = frameAt();
+
+      audio.update(frame);
+      renderFrame(now);
+      updateFps(now);
+    } catch (error) {
+      recover(error);
+    }
+
+    if (
+      !state.hidden &&
+      (
+        state.renderRequested ||
+        !state.paused ||
+        state.frameMode ||
+        state.particles.length
+      )
+    ) {
+      state.renderRequested = false;
+      state.raf = requestAnimationFrame(tick);
+    }
+  }
+
+  function requestLoop() {
+    state.renderRequested = true;
+
+    if (
+      !state.raf &&
+      !state.hidden
+    ) {
+      state.lastTimestamp =
+        performance.now();
+
+      state.raf =
+        requestAnimationFrame(tick);
+    }
+  }
+
+  function setPaused(
+    value,
+    speak = true
+  ) {
+    state.paused = Boolean(value);
+
+    pauseButton.textContent =
+      state.paused
+        ? 'Wznów'
+        : 'Pauza';
+
+    pauseButton.setAttribute(
+      'aria-pressed',
+      String(state.paused)
+    );
+
+    if (speak) {
+      announce(
+        state.paused
+          ? 'Pauza.'
+          : 'Odtwarzanie wznowione.'
+      );
+    }
+
+    requestLoop();
+  }
+
+  function resetMeasurements() {
+    state.visitedRelease.clear();
+    state.visitedRecall.clear();
+
+    state.redPeak = 0;
+    state.whitePeak = 0;
+    state.captureComplete = false;
+    state.beamError = Infinity;
+    state.buttonError = Infinity;
+  }
+
+  function replay(speak = true) {
+    state.time = 0;
+    state.ended = false;
+
+    state.particles.length = 0;
+    state.particleAccumulator = 0;
+
+    resetMeasurements();
+
+    if (!state.frameMode) {
+      setPaused(false, false);
+    }
+
+    if (speak) {
+      announce(
+        'Animacja uruchomiona od początku.'
+      );
+    }
+
+    requestLoop();
+  }
+
+  function stepFrame() {
+    if (!state.frameMode) {
+      frameModeInput.checked = true;
+      setFrameMode(true);
+    }
+
+    const delta = 1 / 60;
+    const frame = frameAt();
+
+    state.time = Math.min(
+      totalDuration(),
+      state.time + delta
+    );
+
+    state.ended =
+      state.time >=
+      totalDuration();
+
+    updateParticles(
+      delta,
+      frame
+    );
+
+    requestLoop();
+  }
+
+  function setFrameMode(value) {
+    state.frameMode =
+      Boolean(value);
+
+    scrubRow.dataset.open =
+      String(state.frameMode);
+
+    if (state.frameMode) {
+      setPaused(true, false);
+    } else if (!state.ended) {
+      setPaused(false, false);
+    }
+
+    resize();
+    requestLoop();
+  }
+
+  function reverseNow() {
+    const frame = frameAt();
+    const recall = recallDuration();
+
+    if (
+      frame.kind === 'release' ||
+      frame.kind === 'hold'
+    ) {
+      state.sequence = 'recall';
+      sequenceInput.value = 'recall';
+
+      state.time =
+        frame.kind === 'release'
+          ? clamp(
+              recall -
+              frame.local /
+              RELEASE_DURATION *
+              recall,
+              0,
+              recall
+            )
+          : 0;
+    } else {
+      state.sequence = 'release';
+      sequenceInput.value = 'release';
+
+      state.time = clamp(
+        RELEASE_DURATION -
+        frame.local /
+        recall *
+        RELEASE_DURATION,
+        0,
+        RELEASE_DURATION
+      );
+    }
+
+    state.ended = false;
+    state.particles.length = 0;
+
+    announce(
+      'Odwrócono kierunek.'
+    );
+
+    requestLoop();
+  }
+
+  function recover(error) {
+    console.error(error);
+
+    if (state.quality === 'high') {
+      state.requestedQuality = 'medium';
+      qualityInput.value = 'medium';
+    } else if (
+      state.quality === 'medium'
+    ) {
+      state.requestedQuality = 'low';
+      qualityInput.value = 'low';
+    }
+
+    applyQuality();
+
+    state.particles =
+      state.particles
+        .filter(particle =>
+          Object
+            .values(particle)
+            .every(value =>
+              typeof value !== 'number' ||
+              Number.isFinite(value)
+            )
+        )
+        .slice(
+          0,
+          state.maximumParticles
+        );
+
+    requestLoop();
+  }
+
+  function outputDecimals(input) {
+    const step = Number(input.step);
+
+    if (step < 0.1) return 2;
+    if (step < 1) return 1;
+
+    return 0;
+  }
+
+  function syncParametersToUi() {
+    for (
+      const input of
+      document.querySelectorAll('[data-param]')
+    ) {
+      const name =
+        input.dataset.param;
+
+      input.value =
+        String(parameters[name]);
+
+      const output =
+        $(`${name}Out`);
+
+      const unit =
+        PARAMETER_UNITS[name] || '';
+
+      output.value =
+        `${Number(parameters[name]).toFixed(outputDecimals(input))}${unit}`;
+    }
+  }
+
+  function applyParameterInput(input) {
+    const name =
+      input.dataset.param;
+
+    const value =
+      Number(input.value);
+
+    if (
+      !name ||
+      !Number.isFinite(value)
+    ) {
+      return;
+    }
+
+    parameters[name] = value;
+
+    const output =
+      $(`${name}Out`);
+
+    const unit =
+      PARAMETER_UNITS[name] || '';
+
+    output.value =
+      `${value.toFixed(outputDecimals(input))}${unit}`;
+
+    state.layout = computeLayout();
+    buildBackground();
+
+    state.ended =
+      state.time >=
+      totalDuration();
+
+    state.particles.length = 0;
+
+    requestLoop();
+  }
+
+  function resetParameters() {
+    Object.assign(
+      parameters,
+      DEFAULTS
+    );
+
+    syncParametersToUi();
+
+    state.layout = computeLayout();
+    buildBackground();
+
+    state.particles.length = 0;
+
+    resetMeasurements();
+
+    announce(
+      'Przywrócono domyślne parametry.'
+    );
+
+    requestLoop();
+  }
+
+  const TEST_LABELS = {
+    alpha: 'Kanał alfa',
+    red: 'Czerwone barwienie',
+    white: 'Białe wysłanie',
+    beam: 'Koniec wiązki na sylwetce',
+    button: 'Przycisk dokładnie na kuli',
+    finite: 'Brak NaN',
+    phases: 'Wszystkie fazy',
+    capture: 'Energia w przycisku',
+    controls: 'Sterowanie',
+    params: 'Suwaki parametrów',
+    resize: 'Widok 320 px',
+    growth: 'Limity zasobów'
+  };
+
+  function setTest(
+    name,
+    status,
+    measured = '',
+    expected = ''
+  ) {
+    const element =
+      document.querySelector(
+        `[data-test="${name}"]`
+      );
+
+    if (!element) return;
+
+    element.dataset.state = status;
+
+    element.textContent =
+      `[${status}] ${TEST_LABELS[name]}` +
+      (
+        measured
+          ? ` · ${measured}`
+          : ''
+      ) +
+      (
+        expected
+          ? ` · oczekiwano: ${expected}`
+          : ''
+      );
+
+    updateTestSummary();
+  }
+
+  function updateTestSummary() {
+    const tests = [
+      ...document.querySelectorAll('#tests li')
+    ];
+
+    const failures =
+      tests.filter(
+        test =>
+          test.dataset.state === '!'
+      ).length;
+
+    const completed =
+      tests.filter(
+        test =>
+          test.dataset.state === 'x' ||
+          test.dataset.state === '-'
+      ).length;
+
+    testSummary.textContent =
+      failures
+        ? `[!] ${failures} błąd`
+        : completed === tests.length
+          ? '[x] komplet'
+          : `[~] ${completed}/${tests.length}`;
+  }
+
+  function updateRuntimeTests(
+    frame,
+    points,
+    visual
+  ) {
+    setTest(
+      'finite',
+      state.finite ? 'x' : '!',
+      state.finite
+        ? 'finite'
+        : 'NaN',
+      'finite'
+    );
+
+    setTest(
+      'red',
+      state.redPeak > 0.94
+        ? 'x'
+        : '~',
+      state.redPeak.toFixed(2),
+      '>0.94'
+    );
+
+    setTest(
+      'white',
+      state.whitePeak > 0.78
+        ? 'x'
+        : '~',
+      state.whitePeak.toFixed(2),
+      '>0.78'
+    );
+
+    const recallPhaseCount =
+      recallPhases().length;
+
+    const phasesDone =
+      state.sequence === 'loop'
+        ? (
+            state.visitedRelease.size ===
+              RELEASE_PHASES.length &&
+            state.visitedRecall.size ===
+              recallPhaseCount
+          )
+        : state.sequence === 'release'
+          ? (
+              state.visitedRelease.size ===
+              RELEASE_PHASES.length
+            )
+          : (
+              state.visitedRecall.size ===
+              recallPhaseCount
+            );
+
+    const phasesMeasured =
+      state.sequence === 'loop'
+        ? `${state.visitedRelease.size}/${RELEASE_PHASES.length}+${state.visitedRecall.size}/${recallPhaseCount}`
+        : state.sequence === 'release'
+          ? `${state.visitedRelease.size}/${RELEASE_PHASES.length}`
+          : `${state.visitedRecall.size}/${recallPhaseCount}`;
+
+    setTest(
+      'phases',
+      phasesDone ? 'x' : '~',
+      phasesMeasured
+    );
+
+    const endTime =
+      parameters.snapStart +
+      parameters.snapDuration;
+
+    if (
+      frame.kind === 'recall' &&
+      frame.local >= endTime - 0.02 &&
+      state.mesh
+    ) {
+      const endFrame = {
+        kind: 'recall',
+        local: endTime
+      };
+
+      const vertices =
+        projectedVertices(endFrame);
+
+      const button =
+        project(
+          buttonWorld(endFrame)
+        );
+
+      const maximumDistance =
+        Math.max(
+          ...vertices.map(point =>
+            Math.hypot(
+              point.x - button.x,
+              point.y - button.y
+            )
+          )
+        );
+
+      const expected =
+        17 *
+        state.layout.scale;
+
+      state.captureComplete ||= (
+        maximumDistance < expected
+      );
+
+      setTest(
+        'capture',
+        state.captureComplete
+          ? 'x'
+          : '!',
+        `${maximumDistance.toFixed(2)}px`,
+        `<${expected.toFixed(2)}px`
+      );
+    } else {
+      setTest(
+        'capture',
+        state.captureComplete
+          ? 'x'
+          : '~',
+        state.captureComplete
+          ? 'ukończono'
+          : 'oczekuje na końcówkę'
+      );
+    }
+
+    setTest(
+      'beam',
+      Number.isFinite(state.beamError) &&
+      state.beamError < 0.01
+        ? 'x'
+        : '~',
+
+      Number.isFinite(state.beamError)
+        ? `${state.beamError.toFixed(3)}px`
+        : 'oczekuje',
+
+      '0px'
+    );
+
+    setTest(
+      'button',
+      Number.isFinite(state.buttonError) &&
+      state.buttonError < 0.01
+        ? 'x'
+        : '!',
+
+      Number.isFinite(state.buttonError)
+        ? `${state.buttonError.toFixed(3)}px`
+        : 'oczekuje',
+
+      '0px względem końca wiązki'
+    );
+  }
+
+  function runStaticTests() {
+    const narrowLayout =
+      computeLayout(320, 568);
+
+    setTest(
+      'resize',
+
+      narrowLayout.usableHeight >= 220 &&
+      finite(
+        narrowLayout.creatureSize,
+        narrowLayout.ballRadius
+      )
+        ? 'x'
+        : '!',
+
+      `usableH=${narrowLayout.usableHeight.toFixed(0)}, scale=${narrowLayout.scale.toFixed(2)}`,
+
+      'skończony układ'
+    );
+
+    const snapshot = {
+      time: state.time,
+      paused: state.paused,
+      speed: state.speed,
+      sequence: state.sequence,
+      ended: state.ended
+    };
+
+    let valid = true;
+
+    try {
+      setPaused(true, false);
+      valid &&= state.paused;
+
+      state.speed = 1.75;
+      valid &&= state.speed === 1.75;
+
+      state.sequence = 'release';
+      valid &&= frameAt(2).kind === 'release';
+
+      state.sequence = 'recall';
+      valid &&= frameAt(2).kind === 'recall';
+
+      replay(false);
+
+      valid &&=
+        state.time === 0;
+    } catch {
+      valid = false;
+    }
+
+    Object.assign(
+      state,
+      snapshot
+    );
+
+    setTest(
+      'controls',
+      valid ? 'x' : '!',
+      valid
+        ? 'metody wykonane'
+        : 'błąd',
+      'pause/replay/speed/direction'
+    );
+
+    const parameterInputs = [
+      ...document.querySelectorAll('[data-param]')
+    ];
+
+    const parametersValid =
+      parameterInputs.length ===
+      Object.keys(DEFAULTS).length &&
+      parameterInputs.every(input =>
+        Number.isFinite(
+          Number(input.value)
+        )
+      );
+
+    setTest(
+      'params',
+      parametersValid ? 'x' : '!',
+      `${parameterInputs.length}/${Object.keys(DEFAULTS).length}`,
+      'wszystkie suwaki aktywne'
+    );
+  }
+
+  function installEvents() {
+    addListener(
+      window,
+      'resize',
+      () => {
+        resize();
+        requestLoop();
+      },
+      { passive: true }
+    );
+
+    addListener(
+      window,
+      'orientationchange',
+      () => {
+        setTimeout(() => {
+          resize();
+          requestLoop();
+        }, 80);
+      },
+      { passive: true }
+    );
+
+    addListener(
+      document,
+      'visibilitychange',
+      () => {
+        state.hidden =
+          document.hidden;
+
+        if (state.hidden) {
+          if (state.raf) {
+            cancelAnimationFrame(
+              state.raf
+            );
+          }
+
+          state.raf = 0;
+        } else {
+          requestLoop();
+        }
+      }
+    );
+
+    addListener(
+      sequenceInput,
+      'change',
+      () => {
+        state.sequence =
+          sequenceInput.value;
+
+        replay(false);
+      }
+    );
+
+    addListener(
+      qualityInput,
+      'change',
+      () => {
+        state.requestedQuality =
+          qualityInput.value;
+
+        applyQuality();
+      }
+    );
+
+    addListener(
+      speedInput,
+      'input',
+      () => {
+        state.speed = clamp(
+          Number(speedInput.value) || 1,
+          0.25,
+          2
+        );
+
+        speedOutput.value =
+          state.speed
+            .toFixed(2)
+            .replace('.', ',') +
+          '×';
+
+        requestLoop();
+      }
+    );
+
+    addListener(
+      pauseButton,
+      'click',
+      () => {
+        setPaused(
+          !state.paused
+        );
+      }
+    );
+
+    addListener(
+      replayButton,
+      'click',
+      () => {
+        replay();
+      }
+    );
+
+    addListener(
+      stepButton,
+      'click',
+      stepFrame
+    );
+
+    addListener(
+      reverseButton,
+      'click',
+      reverseNow
+    );
+
+    addListener(
+      resetParametersButton,
+      'click',
+      resetParameters
+    );
+
+    addListener(
+      compactButton,
+      'click',
+      () => {
+        state.compact =
+          !state.compact;
+
+        extraOptions.hidden =
+          state.compact;
+
+        parametersPanel.hidden =
+          state.compact;
+
+        testsPanel.hidden =
+          state.compact;
+
+        compactButton.textContent =
+          state.compact
+            ? 'Pokaż opcje'
+            : 'Ukryj opcje';
+
+        compactButton.setAttribute(
+          'aria-pressed',
+          String(state.compact)
+        );
+
+        resize();
+        requestLoop();
+      }
+    );
+
+    addListener(
+      frameModeInput,
+      'change',
+      () => {
+        setFrameMode(
+          frameModeInput.checked
+        );
+      }
+    );
+
+    addListener(
+      soundInput,
+      'change',
+      () => {
+        if (
+          !audio.setEnabled(
+            soundInput.checked
+          )
+        ) {
+          soundInput.checked = false;
+
+          announce(
+            'Web Audio niedostępne.'
+          );
+        }
+      }
+    );
+
+    addListener(
+      scrubInput,
+      'input',
+      () => {
+        state.time = clamp(
+          Number(scrubInput.value) /
+          1000 *
+          totalDuration(),
+          0,
+          totalDuration()
+        );
+
+        state.ended =
+          state.time >=
+          totalDuration();
+
+        state.particles.length = 0;
+
+        requestLoop();
+      }
+    );
+
+    addListener(
+      fullscreenButton,
+      'click',
+      async () => {
+        try {
+          if (
+            !document.fullscreenElement
+          ) {
+            await app.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch {
+          announce(
+            'Pełny ekran zablokowany.'
+          );
+        }
+      }
+    );
+
+    addListener(
+      parametersPanel,
+      'toggle',
+      () => {
+        resize();
+        requestLoop();
+      }
+    );
+
+    addListener(
+      testsPanel,
+      'toggle',
+      () => {
+        resize();
+        requestLoop();
+      }
+    );
+
+    for (
+      const input of
+      document.querySelectorAll('[data-param]')
+    ) {
+      addListener(
+        input,
+        'input',
+        () => {
+          applyParameterInput(input);
+        }
+      );
+    }
+
+    addListener(
+      window,
+      'keydown',
+      event => {
+        const tag =
+          document.activeElement?.tagName || '';
+
+        if (
+          [
+            'INPUT',
+            'SELECT',
+            'TEXTAREA',
+            'BUTTON'
+          ].includes(tag)
+        ) {
+          return;
+        }
+
+        if (event.code === 'Space') {
+          event.preventDefault();
+
+          setPaused(
+            !state.paused
+          );
+        } else if (
+          event.key.toLowerCase() === 'r'
+        ) {
+          replay();
+        } else if (
+          event.key === '.'
+        ) {
+          stepFrame();
+        } else if (
+          event.key.toLowerCase() === 'x'
+        ) {
+          reverseNow();
+        }
+      }
+    );
+
+    state.listenerBaseline =
+      state.listenerCount;
+  }
+
+  function startWatchdog() {
+    setInterval(() => {
+      if (document.hidden) return;
+
+      const valid =
+        state.particles.length <=
+        state.maximumParticles &&
+        state.listenerCount ===
+        state.listenerBaseline;
+
+      setTest(
+        'growth',
+        valid ? 'x' : '!',
+
+        `cząstki ${state.particles.length}/${state.maximumParticles}, listenery ${state.listenerCount}/${state.listenerBaseline}`,
+
+        'bez wzrostu'
+      );
+
+      if (
+        state.particles.length >
+        state.maximumParticles
+      ) {
+        state.particles.length =
+          state.maximumParticles;
+      }
+
+      if (
+        !state.paused &&
+        !state.frameMode &&
+        !state.ended &&
+        performance.now() -
+        state.lastProgressTimestamp >
+        2200
+      ) {
+        requestLoop();
+      }
+    }, 1200);
+  }
+
+  function boot() {
+    syncParametersToUi();
+    applyQuality();
+    installEvents();
+
+    state.sequence =
+      sequenceInput.value;
+
+    resize();
+    loadSprite();
+    runStaticTests();
+    startWatchdog();
+    requestLoop();
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
