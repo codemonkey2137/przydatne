@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kolorowe foldery A–Z + litera w ikonie (większa rozdzielczość / font / uppercase)</title>
+<style>
+  body{font-family:system-ui,Segoe UI,Arial;max-width:1100px;margin:22px auto;padding:0 12px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}
+  input,select,button{font-size:16px;padding:10px 12px}
+  button{cursor:pointer}
+  .small{opacity:.75;font-size:13px;line-height:1.35}
+  #grid{display:grid;grid-template-columns:repeat(13, 1fr);gap:10px;margin-top:14px}
+  .cell{border:1px solid #ddd;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center}
+  .sq{width:22px;height:22px;border-radius:6px;border:1px solid rgba(0,0,0,.15)}
+  code{background:#f4f4f4;padding:2px 6px;border-radius:8px}
+  .box{padding:14px;border:1px solid #ddd;border-radius:14px;margin:12px 0}
+  .hint{opacity:.78}
+</style>
+</head>
+<body>
+
+<h2>ZIP offline: foldery z ikoną (kolor i/lub litera) – hi-res + font + DUŻE LITERY</h2>
+
+<div class="row">
+  <label>Nazwa ZIP: <input id="zipName" value="foldery_ikonki.zip" size="22"></label>
+  <label>Seed: <input id="seed" value="buer" size="10"></label>
+  <button id="gen">Generuj ZIP</button>
+</div>
+
+<div class="box">
+  <div class="row">
+    <label>Zestaw znaków:
+      <input id="charset" value="abcdefghijklmnopqrstuvwxyz0123456789" size="40">
+    </label>
+  </div>
+
+  <div class="row">
+    <label>Tryb ikony:
+      <select id="mode">
+        <option value="color">sam kolor</option>
+        <option value="color_letter" selected>kolor + znak</option>
+        <option value="letter">sam znak (na jasnym tle)</option>
+      </select>
+    </label>
+
+    <label>Kolory:
+      <select id="colors">
+        <option value="per_char" selected>różny kolor na znak</option>
+        <option value="one">jeden wspólny kolor</option>
+        <option value="mono">bez koloru (szaro)</option>
+      </select>
+    </label>
+
+    <label>Wspólny kolor:
+      <input id="oneColor" value="#2aa84a" size="9" title="#RRGGBB">
+    </label>
+  </div>
+</div>
+
+<div class="box">
+  <div class="row">
+    <label>Rozdzielczość ICO:
+      <select id="icoPack" title="Im więcej rozmiarów, tym większy ZIP i wolniejsze generowanie">
+        <option value="basic">16/32</option>
+        <option value="mid">16/32/48/64</option>
+        <option value="hi" selected>16/32/48/64/128/256</option>
+      </select>
+    </label>
+
+    <label>DUŻE LITERY:
+      <select id="upper">
+        <option value="no" selected>nie</option>
+        <option value="yes">tak</option>
+      </select>
+    </label>
+
+    <label>Grubość:
+      <select id="weight">
+        <option value="600">600</option>
+        <option value="700" selected>700</option>
+        <option value="800">800</option>
+        <option value="900">900</option>
+      </select>
+    </label>
+
+    <label>Skala litery:
+      <input id="letterScale" type="number" min="0.2" max="0.95" step="0.05" value="0.58" style="width:110px"
+             title="Ułamek rozmiaru ikony, np. 0.58">
+    </label>
+  </div>
+
+  <div class="row">
+    <label>Czcionka (systemowa):
+      <select id="font">
+        <option value="Segoe UI" selected>Segoe UI</option>
+        <option value="Arial">Arial</option>
+        <option value="Tahoma">Tahoma</option>
+        <option value="Consolas">Consolas</option>
+        <option value="Courier New">Courier New</option>
+        <option value="Impact">Impact</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Verdana">Verdana</option>
+      </select>
+    </label>
+
+    <label>Własny font (TTF/OTF, offline):
+      <input type="file" id="fontFile" accept=".ttf,.otf" />
+    </label>
+
+    <label>Użyj własnego fontu:
+      <select id="useCustomFont">
+        <option value="no" selected>nie</option>
+        <option value="yes">tak</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="row">
+    <label>Obrys litery:
+      <select id="stroke">
+        <option value="off">wyłącz</option>
+        <option value="on" selected>włącz</option>
+      </select>
+    </label>
+
+    <label>Grubość obrysu:
+      <input id="strokeW" type="number" min="0" max="0.2" step="0.01" value="0.08" style="width:110px"
+             title="Ułamek rozmiaru ikony, np. 0.08">
+    </label>
+
+    <label>Cień:
+      <select id="shadow">
+        <option value="off">wyłącz</option>
+        <option value="on" selected>włącz</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="small hint">
+    Tip: jak chcesz “super ostre litery”, zostaw pakiet 256/128/64/48/32/16 i nie dawaj skali litery 0.9, bo zacznie obcinać.
+  </div>
+</div>
+
+<div class="small">
+Po rozpakowaniu uruchom <code>apply-attrs.bat</code>, potem odśwież Explorer (F5). Bez tego Windows często udaje, że nie widzi desktop.ini.
+</div>
+
+<div id="grid"></div>
+
+<script>
+const enc = new TextEncoder();
+
+function u8(...arr){ return new Uint8Array(arr); }
+function concatU8(chunks){
+  let len=0; for(const c of chunks) len+=c.length;
+  const out=new Uint8Array(len);
+  let o=0; for(const c of chunks){ out.set(c,o); o+=c.length; }
+  return out;
+}
+function strU8(s){ return enc.encode(s); }
+function b64ToU8(b64){
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+
+let CRC_TABLE=null;
+function makeCrcTable(){
+  const t = new Uint32Array(256);
+  for(let i=0;i<256;i++){
+    let c=i;
+    for(let k=0;k<8;k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i]=c>>>0;
+  }
+  return t;
+}
+function crc32(u8arr){
+  if(!CRC_TABLE) CRC_TABLE=makeCrcTable();
+  let c = 0xFFFFFFFF;
+  for(let i=0;i<u8arr.length;i++){
+    c = CRC_TABLE[(c ^ u8arr[i]) & 0xFF] ^ (c >>> 8);
+  }
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function le16(n){ return u8(n&255,(n>>>8)&255); }
+function le32(n){ return u8(n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255); }
+
+function zipStore(files){
+  const localParts=[];
+  const centralParts=[];
+  let offset=0;
+
+  for(const f of files){
+    const nameU8 = strU8(f.name);
+    const dataU8 = f.data;
+    const c = crc32(dataU8);
+    const size = dataU8.length;
+
+    const localHeader = concatU8([
+      le32(0x04034b50),
+      le16(20),
+      le16(0),
+      le16(0),
+      le16(0), le16(0),
+      le32(c),
+      le32(size),
+      le32(size),
+      le16(nameU8.length),
+      le16(0),
+      nameU8,
+      dataU8
+    ]);
+    localParts.push(localHeader);
+
+    const centralHeader = concatU8([
+      le32(0x02014b50),
+      le16(20),
+      le16(20),
+      le16(0),
+      le16(0),
+      le16(0), le16(0),
+      le32(c),
+      le32(size),
+      le32(size),
+      le16(nameU8.length),
+      le16(0),
+      le16(0),
+      le16(0),
+      le16(0),
+      le32(0),
+      le32(offset),
+      nameU8
+    ]);
+    centralParts.push(centralHeader);
+
+    offset += localHeader.length;
+  }
+
+  const centralDir = concatU8(centralParts);
+  const centralOffset = offset;
+  const centralSize = centralDir.length;
+
+  const eocd = concatU8([
+    le32(0x06054b50),
+    le16(0), le16(0),
+    le16(files.length),
+    le16(files.length),
+    le32(centralSize),
+    le32(centralOffset),
+    le16(0)
+  ]);
+
+  return concatU8([...localParts, centralDir, eocd]);
+}
+
+function xfnv1a(str){
+  let h=2166136261>>>0;
+  for(let i=0;i<str.length;i++){
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h>>>0;
+}
+function mulberry32(a){
+  return function(){
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hslToRgb(h,s,l){
+  s/=100; l/=100;
+  const k = n => (n + h/30) % 12;
+  const a = s * Math.min(l, 1-l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n)-3, Math.min(9-k(n), 1)));
+  return { r: Math.round(255*f(0)), g: Math.round(255*f(8)), b: Math.round(255*f(4)) };
+}
+
+function parseHexColor(hex){
+  hex = (hex||'').trim();
+  if (!/^#([0-9a-fA-F]{6})$/.test(hex)) return {r:42,g:168,b:74};
+  const n = parseInt(hex.slice(1), 16);
+  return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+}
+
+function sanitizeCharSet(s){
+  s = (s||'').toString();
+  const out = [];
+  const seen = new Set();
+  for (const ch of s){
+    if (seen.has(ch)) continue;
+    seen.add(ch);
+    out.push(ch);
+  }
+  return out;
+}
+
+function safeFolderName(ch){
+  const bad = /[\\\/:\*\?"<>|\u0000-\u001F]/;
+  if (bad.test(ch)) return null;
+  if (ch === '.' || ch === ' ') return null;
+  return ch;
+}
+
+function buildDesktopIni(){
+  return [
+    "[.ShellClassInfo]",
+    "IconResource=folder.ico,0",
+    "IconFile=folder.ico",
+    "IconIndex=0",
+    "",
+    "[ViewState]",
+    "Mode=",
+    "Vid=",
+    "FolderType=Generic",
+    ""
+  ].join("\r\n");
+}
+
+function buildBat(){
+  return [
+    "@echo off",
+    "setlocal EnableDelayedExpansion",
+    "echo Ustawiam atrybuty folderow (ikony + desktop.ini)...",
+    "for /r %%F in (desktop.ini) do (",
+    "  for %%D in (\"%%~dpF.\") do (",
+    "    attrib +s +r \"%%~fD\" >nul 2>&1",
+    "    attrib +h +s \"%%F\" >nul 2>&1",
+    "    if exist \"%%~dpFfolder.ico\" attrib +h +s \"%%~dpFfolder.ico\" >nul 2>&1",
+    "  )",
+    ")",
+    "echo Gotowe. Odswiez Explorer (F5).",
+    "pause",
+    "endlocal",
+    ""
+  ].join("\r\n");
+}
+
+let CUSTOM_FONT_LOADED = false;
+async function loadCustomFontFromInput(){
+  const inp = document.getElementById('fontFile');
+  if (!inp.files || !inp.files[0]) { CUSTOM_FONT_LOADED = false; return; }
+  const file = inp.files[0];
+  const buf = await file.arrayBuffer();
+  const font = new FontFace('CustomFont', buf);
+  await font.load();
+  document.fonts.add(font);
+  CUSTOM_FONT_LOADED = true;
+}
+
+function getFontFamily(){
+  const useCustom = document.getElementById('useCustomFont').value === 'yes';
+  if (useCustom && CUSTOM_FONT_LOADED) return 'CustomFont';
+  const sys = document.getElementById('font').value || 'Segoe UI';
+  return sys;
+}
+
+function getIconSizes(){
+  const pack = document.getElementById('icoPack').value;
+  if (pack === 'basic') return [32,16];
+  if (pack === 'mid') return [64,48,32,16];
+  return [256,128,64,48,32,16];
+}
+
+function canvasPngU8(size, rgb, label, mode, opts){
+  const c = document.createElement('canvas');
+  c.width=size; c.height=size;
+  const ctx = c.getContext('2d');
+
+  ctx.clearRect(0,0,size,size);
+
+  const pad = Math.max(1, Math.floor(size*0.08));
+  const inner = size-2*pad;
+
+  // tlo
+  if (mode === 'letter'){
+    ctx.fillStyle = 'rgb(245,245,245)';
+    ctx.fillRect(pad,pad,inner,inner);
+  } else {
+    ctx.fillStyle = `rgb(${rgb.r},${rgb.g},${rgb.b})`;
+    ctx.fillRect(pad,pad,inner,inner);
+  }
+
+  // ramka
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = Math.max(1, Math.floor(size*0.06));
+  ctx.strokeRect(pad,pad,inner,inner);
+
+  // litera/znak
+  if (mode === 'color_letter' || mode === 'letter'){
+    let txt = (label || '').toString();
+    if (opts.uppercase) txt = txt.toUpperCase();
+
+    // jak ktoś wrzuci emoji albo dwa znaki, tnij – ikona ma być czytelna
+    txt = Array.from(txt).slice(0,1).join('');
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    let textColor = 'rgba(0,0,0,0.85)';
+    if (mode === 'color_letter'){
+      const lum = (0.2126*rgb.r + 0.7152*rgb.g + 0.0722*rgb.b);
+      textColor = lum < 135 ? 'rgba(255,255,255,0.94)' : 'rgba(0,0,0,0.88)';
+    }
+
+    const fontSize = Math.floor(size * opts.letterScale);
+    const fam = opts.fontFamily;
+    const weight = opts.weight;
+
+    ctx.shadowColor = 'rgba(0,0,0,0.25)';
+    ctx.shadowBlur = opts.shadow ? Math.max(1, Math.floor(size*0.02)) : 0;
+    ctx.shadowOffsetY = opts.shadow ? Math.max(1, Math.floor(size*0.02)) : 0;
+
+    ctx.font = `${weight} ${fontSize}px "${fam}", Segoe UI, Arial, sans-serif`;
+
+    // obrys dla czytelności
+    if (opts.stroke) {
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+      ctx.lineWidth = Math.max(1, Math.floor(size * opts.strokeW));
+      ctx.strokeStyle = mode === 'color_letter' ? 'rgba(0,0,0,0.55)' : 'rgba(0,0,0,0.35)';
+      ctx.strokeText(txt, size/2, size/2 + Math.floor(size*0.02));
+    }
+
+    ctx.fillStyle = textColor;
+    ctx.fillText(txt, size/2, size/2 + Math.floor(size*0.02));
+  }
+
+  const dataUrl = c.toDataURL('image/png');
+  return b64ToU8(dataUrl.split(',')[1]);
+}
+
+function makeIcoMulti(rgb, label, mode){
+  const sizes = getIconSizes();
+  const opts = {
+    uppercase: document.getElementById('upper').value === 'yes',
+    weight: document.getElementById('weight').value || '700',
+    letterScale: Math.min(0.95, Math.max(0.2, parseFloat(document.getElementById('letterScale').value || '0.58'))),
+    fontFamily: getFontFamily(),
+    stroke: document.getElementById('stroke').value === 'on',
+    strokeW: Math.min(0.2, Math.max(0.0, parseFloat(document.getElementById('strokeW').value || '0.08'))),
+    shadow: document.getElementById('shadow').value === 'on'
+  };
+
+  // obrazki PNG (jako "png-in-ico")
+  const images = sizes.map(sz => ({ sz, data: canvasPngU8(sz, rgb, label, mode, opts) }));
+
+  // ICO header + dir entries + dane
+  const count = images.length;
+  const header = concatU8([le16(0), le16(1), le16(count)]);
+
+  let dirBytes = [];
+  let dataBytes = [];
+  let offset = 6 + 16*count;
+
+  for (const img of images){
+    const sz = img.sz;
+    const w = (sz === 256) ? 0 : sz;
+    const h = (sz === 256) ? 0 : sz;
+
+    const entry = concatU8([
+      u8(w, h, 0, 0),
+      le16(1),       // planes
+      le16(32),      // bpp
+      le32(img.data.length),
+      le32(offset)
+    ]);
+    dirBytes.push(entry);
+    dataBytes.push(img.data);
+    offset += img.data.length;
+  }
+
+  return concatU8([header, ...dirBytes, ...dataBytes]);
+}
+
+function colorForChar(ch, seedStr, colorMode, oneColorHex){
+  if (colorMode === 'mono') return {r:120,g:120,b:120};
+  if (colorMode === 'one') return parseHexColor(oneColorHex);
+  const r = mulberry32(xfnv1a(seedStr + '|' + ch));
+  const h = Math.floor(r()*360);
+  const s = 68 + Math.floor(r()*14);
+  const l = 42 + Math.floor(r()*14);
+  return hslToRgb(h,s,l);
+}
+
+function preview(items){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  for(const it of items){
+    const d = document.createElement('div');
+    d.className = 'cell';
+    const sq = document.createElement('div');
+    sq.className = 'sq';
+    sq.style.background = `rgb(${it.rgb.r},${it.rgb.g},${it.rgb.b})`;
+    const t = document.createElement('div');
+    t.innerHTML = `<div style="font-weight:700">${it.name}</div><div class="small">${it.label}</div>`;
+    d.appendChild(sq); d.appendChild(t);
+    grid.appendChild(d);
+  }
+}
+
+document.getElementById('gen').addEventListener('click', async ()=>{
+  // jak user chce custom font, to go ladowac zanim generujemy
+  const wantCustom = document.getElementById('useCustomFont').value === 'yes';
+  if (wantCustom) {
+    try { await loadCustomFontFromInput(); } catch(e){ CUSTOM_FONT_LOADED=false; }
+    if (!CUSTOM_FONT_LOADED) {
+      alert('Wybrales "uzyj wlasnego fontu", ale nie zaladowal sie TTF/OTF. Wybierz plik albo przelacz na systemowy.');
+      return;
+    }
+  } else {
+    CUSTOM_FONT_LOADED = false;
+  }
+
+  const zipName = (document.getElementById('zipName').value || 'foldery_ikonki.zip').trim();
+  const seedStr = (document.getElementById('seed').value || 'seed').trim();
+  const mode = document.getElementById('mode').value;
+  const colorMode = document.getElementById('colors').value;
+  const oneColorHex = document.getElementById('oneColor').value;
+
+  const charsRaw = sanitizeCharSet(document.getElementById('charset').value);
+  const entries = [];
+
+  for (const ch of charsRaw){
+    const safe = safeFolderName(ch);
+    if (!safe) continue;
+    entries.push(safe);
+  }
+
+  if (!entries.length){
+    alert('Po odfiltrowaniu zakazanych znakow nie zostalo nic do zrobienia. Zmien zestaw znakow.');
+    return;
+  }
+
+  const files = [];
+  files.push({name: "apply-attrs.bat", data: strU8(buildBat())});
+  files.push({name: "README.txt", data: strU8(
+    "1) Rozpakuj ZIP do zwyklego folderu.\r\n" +
+    "2) Uruchom apply-attrs.bat.\r\n" +
+    "3) Odswiez Explorer (F5).\r\n" +
+    "Uwaga: nie wszystkie znaki nadaja sie na nazwy folderow w Windows.\r\n"
+  )});
+
+  const ini = buildDesktopIni();
+  const previews = [];
+
+  for (const ch of entries){
+    const rgb = colorForChar(ch, seedStr, colorMode, oneColorHex);
+    const ico = makeIcoMulti(rgb, ch, mode);
+
+    const folder = ch + "/";
+    files.push({name: folder + "folder.ico", data: ico});
+    files.push({name: folder + "desktop.ini", data: strU8(ini)});
+
+    previews.push({name: folder, rgb, label: `znak: "${ch}"`});
+  }
+
+  preview(previews.slice(0, 26));
+
+  const zipBytes = zipStore(files);
+  const blob = new Blob([zipBytes], {type:'application/zip'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = zipName;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+});
+</script>
+</body>
+</html>
