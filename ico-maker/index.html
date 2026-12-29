@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Wklej lub wrzuć obrazki, a strona zrobi z nich pliki .ico z przezroczystością (wiele rozdzielczości) i spakuje do .zip.">
+  <meta name="theme-color" content="#1F381F">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <meta property="og:title" content="ICO Maker + ZIP">
+  <meta property="og:description" content="Konwersja obrazków do .ico (multi-size) z obsługą alpha + eksport .zip.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="stylesheet" href="https://cipka.neocities.org/a.css">
+  <title>ICO Maker + ZIP</title>
+
+  <style>
+    :root{
+      --c0:#1F381F;
+      --c1:#406240;
+      --c2:#9BAC1F;
+      --c3:#ABBC1F;
+      --bg: var(--c0);
+      --fg: var(--c3);
+      --mut: var(--c2);
+      --br: var(--c1);
+      --r: 1.6vw;
+      --gap: 1.4vw;
+      --pad: 1.6vw;
+      --fs: 1.8vw;
+      --fs2: 1.4vw;
+      --fs3: 1.15vw;
+      --shadow: 0 0 2vw rgba(171,188,31,.12);
+      --shadow2: 0 0 3.2vw rgba(171,188,31,.16);
+    }
+    @media (max-width: 60vh){
+      :root{ --r: 2.2vh; --gap: 1.8vh; --pad: 2.2vh; --fs: 2.1vh; --fs2: 1.7vh; --fs3: 1.35vh; }
+    }
+
+    html,body{ height:100%; background:var(--bg); color:var(--fg); }
+    body{
+      margin:0;
+      font-family: Minecraftia, joystixmonospace, ui-monospace, monospace;
+      letter-spacing: .03em;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      flex-direction:column;
+      gap:var(--gap);
+      padding:calc(var(--pad) + env(safe-area-inset-top)) calc(var(--pad) + env(safe-area-inset-right)) calc(var(--pad) + env(safe-area-inset-bottom)) calc(var(--pad) + env(safe-area-inset-left));
+      box-sizing:border-box;
+    }
+
+    .top{
+      display:flex;
+      flex-wrap:wrap;
+      gap:var(--gap);
+      align-items:stretch;
+    }
+
+    .card{
+      border: .22vw solid var(--br);
+      border-radius: var(--r);
+      padding: var(--pad);
+      box-shadow: var(--shadow);
+      background: rgba(64,98,64,.12);
+      backdrop-filter: blur(.6vw);
+    }
+    @media (max-width: 60vh){
+      .card{ border-width:.22vh; backdrop-filter: blur(.6vh); }
+    }
+
+    .title{
+      font-size: calc(var(--fs) * 1.12);
+      line-height:1.2;
+      margin:0 0 calc(var(--gap) * .7) 0;
+      color: var(--fg);
+      text-shadow: 0 0 1.4vw rgba(171,188,31,.22);
+    }
+
+    .sub{
+      font-size: var(--fs3);
+      line-height:1.45;
+      color: rgba(155,172,31,.95);
+      margin: 0 0 var(--gap) 0;
+    }
+
+    .btnrow{
+      display:flex;
+      flex-wrap:wrap;
+      gap: calc(var(--gap) * .7);
+      align-items:center;
+    }
+
+    button, .fakebtn, input[type="text"], select{
+      font-family: inherit;
+      color: var(--fg);
+      background: rgba(31,56,31,.55);
+      border: .22vw solid var(--br);
+      border-radius: calc(var(--r) * .9);
+      padding: calc(var(--pad) * .55) calc(var(--pad) * .7);
+      font-size: var(--fs2);
+      outline:none;
+      box-shadow: var(--shadow);
+      transition: transform .06s ease, box-shadow .12s ease, border-color .12s ease;
+    }
+    @media (max-width: 60vh){
+      button, .fakebtn, input[type="text"], select{ border-width:.22vh; }
+    }
+
+    button:hover, .fakebtn:hover, select:hover{ border-color: rgba(171,188,31,.7); box-shadow: var(--shadow2); }
+    button:active, .fakebtn:active{ transform: scale(.99); }
+    button:focus-visible, .fakebtn:focus-visible, input:focus-visible, select:focus-visible{
+      border-color: var(--c3);
+      box-shadow: 0 0 0 0.55vw rgba(171,188,31,.16), var(--shadow2);
+    }
+
+    .fakebtn{ display:inline-flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:var(--gap);
+    }
+    @media (max-width: 95vh){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .drop{
+      display:flex;
+      flex-direction:column;
+      gap: calc(var(--gap) * .75);
+      align-items:stretch;
+      justify-content:center;
+      text-align:center;
+      min-height: 26vh;
+      border: .28vw dashed rgba(155,172,31,.85);
+      border-radius: var(--r);
+      background: rgba(31,56,31,.25);
+      box-shadow: inset 0 0 2.8vw rgba(171,188,31,.08);
+      padding: var(--pad);
+    }
+    @media (max-width: 60vh){
+      .drop{ border-width:.28vh; box-shadow: inset 0 0 2.8vh rgba(171,188,31,.08); }
+    }
+
+    .drop strong{
+      font-size: calc(var(--fs) * 1.08);
+      color: var(--c3);
+    }
+    .drop span{
+      font-size: var(--fs3);
+      color: rgba(155,172,31,.95);
+    }
+
+    .opts{
+      display:flex;
+      flex-direction:column;
+      gap: calc(var(--gap) * .7);
+    }
+
+    .row{
+      display:flex;
+      flex-wrap:wrap;
+      gap: calc(var(--gap) * .7);
+      align-items:center;
+      justify-content:space-between;
+    }
+
+    .row .left{
+      display:flex;
+      flex-wrap:wrap;
+      gap: calc(var(--gap) * .7);
+      align-items:center;
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap: calc(var(--gap) * .5);
+      align-items:center;
+    }
+
+    .chip{
+      display:flex;
+      align-items:center;
+      gap: .6em;
+      border: .22vw solid rgba(64,98,64,.9);
+      border-radius: calc(var(--r) * .9);
+      padding: calc(var(--pad) * .45) calc(var(--pad) * .55);
+      background: rgba(31,56,31,.45);
+      font-size: var(--fs3);
+      user-select:none;
+    }
+    @media (max-width: 60vh){
+      .chip{ border-width:.22vh; }
+    }
+
+    input[type="checkbox"]{
+      appearance:none;
+      width: 1.2em;
+      height: 1.2em;
+      border-radius: .35em;
+      border: .18em solid rgba(155,172,31,.85);
+      background: rgba(31,56,31,.55);
+      display:inline-block;
+      vertical-align:middle;
+      margin:0;
+      box-shadow: 0 0 1.2vw rgba(171,188,31,.08);
+    }
+    input[type="checkbox"]:checked{
+      background: rgba(171,188,31,.35);
+      border-color: rgba(171,188,31,.95);
+      box-shadow: 0 0 1.8vw rgba(171,188,31,.18);
+    }
+
+    .mini{
+      font-size: var(--fs3);
+      color: rgba(155,172,31,.95);
+    }
+
+    .list{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--gap);
+    }
+    @media (max-width: 95vh){
+      .list{ grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .item{
+      display:flex;
+      flex-direction:column;
+      gap: calc(var(--gap) * .55);
+      border: .22vw solid var(--br);
+      border-radius: var(--r);
+      padding: calc(var(--pad) * .75);
+      background: rgba(31,56,31,.35);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    @media (max-width: 60vh){
+      .item{ border-width:.22vh; }
+    }
+
+    .thumb{
+      width:100%;
+      aspect-ratio: 1 / 1;
+      border-radius: calc(var(--r) * .85);
+      border: .22vw solid rgba(64,98,64,.9);
+      background:
+        linear-gradient(45deg, rgba(64,98,64,.25) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(64,98,64,.25) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(64,98,64,.25) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(64,98,64,.25) 75%);
+      background-size: 8% 8%;
+      background-position: 0 0, 0 4%, 4% -4%, -4% 0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      box-shadow: inset 0 0 2.8vw rgba(171,188,31,.06);
+    }
+    @media (max-width: 60vh){
+      .thumb{ border-width:.22vh; box-shadow: inset 0 0 2.8vh rgba(171,188,31,.06); }
+    }
+
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      image-rendering:auto;
+    }
+
+    .name{
+      font-size: var(--fs3);
+      color: rgba(171,188,31,.95);
+      word-break: break-word;
+      line-height:1.35;
+    }
+
+    .status{
+      font-size: var(--fs3);
+      color: rgba(155,172,31,.95);
+      min-height: 1.4em;
+    }
+
+    .footer{
+      margin-top:auto;
+      display:flex;
+      flex-wrap:wrap;
+      gap: calc(var(--gap) * .7);
+      align-items:center;
+      justify-content:space-between;
+      padding-top: calc(var(--gap) * .5);
+      border-top: .22vw solid rgba(64,98,64,.7);
+      color: rgba(155,172,31,.9);
+      font-size: var(--fs3);
+    }
+    @media (max-width: 60vh){
+      .footer{ border-top-width:.22vh; }
+    }
+
+    .hidden{ display:none !important; }
+    .mono{ font-variant-ligatures:none; }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="card" style="flex:1 1 44vw; min-width: 30vw;">
+        <h1 class="title">ICO Maker + ZIP (alpha, multi-size)</h1>
+        <p class="sub">
+          Wklej z clipboardu, wrzuć pliki, albo przeciągnij do pola. Każdy obrazek stanie się osobnym plikiem <span class="mono">.ico</span> z wieloma rozdzielczościami, a potem całość spakuję do <span class="mono">.zip</span>.
+        </p>
+
+        <div class="grid">
+          <div class="drop" id="drop">
+            <strong>Upuść obrazki tutaj</strong>
+            <span>albo Ctrl+V / wklej z telefonu / wybierz pliki</span>
+            <div class="btnrow" style="justify-content:center;">
+              <label class="fakebtn" for="file">Wybierz pliki</label>
+              <button id="clear" type="button">Wyczyść</button>
+            </div>
+            <input id="file" class="hidden" type="file" accept="image/*" multiple>
+          </div>
+
+          <div class="opts card" style="padding:var(--pad); margin:0;">
+            <div class="row">
+              <div class="left">
+                <span class="mini">Rozdzielczości w .ico:</span>
+              </div>
+              <div class="btnrow">
+                <button id="all" type="button">Wszystkie</button>
+                <button id="common" type="button">Typowe</button>
+                <button id="none" type="button">Żadne</button>
+              </div>
+            </div>
+
+            <div class="chips" id="sizes"></div>
+
+            <div class="row">
+              <div class="left">
+                <span class="mini">Nazwa plików:</span>
+                <input id="prefix" type="text" value="icon_" inputmode="text" spellcheck="false" style="min-width: 18vw;">
+                <select id="naming">
+                  <option value="index">prefix + numer</option>
+                  <option value="original">oryginalna nazwa</option>
+                  <option value="both">oryginalna + prefix</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="left">
+                <span class="mini">Tryb dopasowania:</span>
+                <select id="fit">
+                  <option value="contain">contain (bez przycięć)</option>
+                  <option value="cover">cover (pełne wypełnienie)</option>
+                </select>
+                <select id="bg">
+                  <option value="transparent">tło przezroczyste</option>
+                  <option value="solid">tło jednolite</option>
+                </select>
+                <select id="bgcol">
+                  <option value="#000000">#000000</option>
+                  <option value="#ffffff">#ffffff</option>
+                  <option value="#1F381F">#1F381F</option>
+                  <option value="#406240">#406240</option>
+                  <option value="#9BAC1F">#9BAC1F</option>
+                  <option value="#ABBC1F">#ABBC1F</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="left">
+                <span class="mini">Eksport:</span>
+                <button id="zip" type="button">Zrób ZIP</button>
+                <button id="single" type="button">Pobierz 1. ICO</button>
+              </div>
+              <div class="left">
+                <span class="mini" id="count">0 obrazków</span>
+              </div>
+            </div>
+
+            <div class="status" id="status"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="flex:1 1 44vw; min-width: 30vw;">
+        <h2 class="title" style="font-size:calc(var(--fs) * 1.02); margin-top:0;">Podgląd</h2>
+        <p class="sub">Kliknij miniaturę, żeby ją wyrzucić. Przezroczystość pokazuję na kratce.</p>
+        <div class="list" id="list"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>Wskazówka: najlepiej działa PNG/WebP z przezroczystością. ICO składam jako multi-frame PNG wewnątrz ICO (pełny alpha).</div>
+      <div class="mono" id="hint">Ctrl+V działa, gdy ta strona ma fokus.</div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const SIZES = [16,20,24,28,32,40,48,64,72,96,128,256];
+  const DEFAULT = new Set([16,24,32,48,64,128,256]);
+  const COMMON = new Set([16,32,48,256]);
+
+  const els = {
+    drop: document.getElementById('drop'),
+    file: document.getElementById('file'),
+    clear: document.getElementById('clear'),
+    list: document.getElementById('list'),
+    sizes: document.getElementById('sizes'),
+    all: document.getElementById('all'),
+    common: document.getElementById('common'),
+    none: document.getElementById('none'),
+    zip: document.getElementById('zip'),
+    single: document.getElementById('single'),
+    status: document.getElementById('status'),
+    count: document.getElementById('count'),
+    prefix: document.getElementById('prefix'),
+    naming: document.getElementById('naming'),
+    fit: document.getElementById('fit'),
+    bg: document.getElementById('bg'),
+    bgcol: document.getElementById('bgcol')
+  };
+
+  const state = {
+    items: [],
+    chosen: new Set([...DEFAULT]),
+    busy: false
+  };
+
+  const u8 = (n) => new Uint8Array(n);
+  const dv = (buf) => new DataView(buf.buffer);
+
+  function setStatus(t){ els.status.textContent = t || ''; }
+  function setCount(){ els.count.textContent = `${state.items.length} obrazków`; }
+
+  function sanitizeName(s){
+    const x = (s || 'icon').toString().trim().replace(/\.[^/.]+$/,'');
+    const y = x.replace(/[^\p{L}\p{N}\-_]+/gu,'_').replace(/_+/g,'_').replace(/^_+|_+$/g,'');
+    return y || 'icon';
+  }
+
+  function chosenSizes(){
+    return [...state.chosen].sort((a,b)=>a-b);
+  }
+
+  function renderSizes(){
+    els.sizes.innerHTML = '';
+    for (const sz of SIZES){
+      const wrap = document.createElement('label');
+      wrap.className = 'chip';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = state.chosen.has(sz);
+      cb.addEventListener('change', () => {
+        if (cb.checked) state.chosen.add(sz); else state.chosen.delete(sz);
+        if (!state.chosen.size) state.chosen.add(32);
+      });
+      const t = document.createElement('span');
+      t.textContent = `${sz}×${sz}`;
+      wrap.appendChild(cb);
+      wrap.appendChild(t);
+      els.sizes.appendChild(wrap);
+    }
+  }
+
+  function renderList(){
+    els.list.innerHTML = '';
+    for (const it of state.items){
+      const card = document.createElement('div');
+      card.className = 'item';
+      const th = document.createElement('div');
+      th.className = 'thumb';
+      const img = document.createElement('img');
+      img.loading = 'lazy';
+      img.src = it.url;
+      img.alt = it.name;
+      th.appendChild(img);
+
+      const nm = document.createElement('div');
+      nm.className = 'name mono';
+      nm.textContent = it.name;
+
+      const info = document.createElement('div');
+      info.className = 'mini mono';
+      info.textContent = `${it.w}×${it.h}`;
+
+      card.appendChild(th);
+      card.appendChild(nm);
+      card.appendChild(info);
+
+      card.tabIndex = 0;
+      card.role = 'button';
+      card.ariaLabel = `Usuń ${it.name}`;
+      card.addEventListener('click', () => removeItem(it.id));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); removeItem(it.id); }
+      });
+
+      els.list.appendChild(card);
+    }
+    setCount();
+  }
+
+  function removeItem(id){
+    const i = state.items.findIndex(x => x.id === id);
+    if (i >= 0){
+      URL.revokeObjectURL(state.items[i].url);
+      state.items.splice(i,1);
+      renderList();
+      setStatus('');
+    }
+  }
+
+  async function fileToItem(file){
+    const blob = file instanceof Blob ? file : new Blob([file]);
+    const url = URL.createObjectURL(blob);
+    const img = await loadImg(url);
+    const name = file && file.name ? file.name : `paste_${Date.now()}.png`;
+    return { id: crypto.randomUUID(), file: blob, url, name: sanitizeName(name), w: img.naturalWidth, h: img.naturalHeight };
+  }
+
+  function loadImg(url){
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => rej(new Error('Nie mogę wczytać obrazka'));
+      img.src = url;
+    });
+  }
+
+  async function addFiles(files){
+    const arr = [...files].filter(f => (f && (f.type||'').startsWith('image/')));
+    if (!arr.length){ setStatus('Nie widzę tu obrazków.'); return; }
+    setStatus(`Dodaję: ${arr.length}…`);
+    for (const f of arr){
+      try{
+        const it = await fileToItem(f);
+        state.items.push(it);
+      }catch(e){}
+    }
+    renderList();
+    setStatus('');
+  }
+
+  function drawToCanvas(img, size, mode, bgMode, bgColor){
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d', { alpha: true, willReadFrequently: false });
+
+    if (bgMode === 'solid'){
+      ctx.clearRect(0,0,size,size);
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0,0,size,size);
+    }else{
+      ctx.clearRect(0,0,size,size);
+    }
+
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const s = size;
+
+    let dw, dh, dx, dy;
+    if (mode === 'cover'){
+      const r = Math.max(s/iw, s/ih);
+      dw = iw * r; dh = ih * r;
+      dx = (s - dw) / 2; dy = (s - dh) / 2;
+    }else{
+      const r = Math.min(s/iw, s/ih);
+      dw = iw * r; dh = ih * r;
+      dx = (s - dw) / 2; dy = (s - dh) / 2;
+    }
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, dx, dy, dw, dh);
+    return c;
+  }
+
+  function blobToU8(blob){
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(new Uint8Array(fr.result));
+      fr.onerror = () => rej(new Error('Nie mogę czytać blob'));
+      fr.readAsArrayBuffer(blob);
+    });
+  }
+
+  async function canvasToPngU8(canvas){
+    const blob = await new Promise((res) => canvas.toBlob(res, 'image/png', 0.92));
+    return await blobToU8(blob);
+  }
+
+  function buildIcoFromPngFrames(frames){
+    const count = frames.length;
+    const header = u8(6);
+    const hd = dv(header);
+    hd.setUint16(0, 0, true);
+    hd.setUint16(2, 1, true);
+    hd.setUint16(4, count, true);
+
+    const dir = u8(16 * count);
+    const dd = dv(dir);
+
+    let offset = 6 + (16 * count);
+    const parts = [header, dir];
+
+    for (let i=0;i<count;i++){
+      const f = frames[i];
+      const w = f.size >= 256 ? 0 : f.size;
+      const h = f.size >= 256 ? 0 : f.size;
+
+      const base = i*16;
+      dd.setUint8(base+0, w);
+      dd.setUint8(base+1, h);
+      dd.setUint8(base+2, 0);
+      dd.setUint8(base+3, 0);
+      dd.setUint16(base+4, 1, true);
+      dd.setUint16(base+6, 32, true);
+      dd.setUint32(base+8, f.png.length, true);
+      dd.setUint32(base+12, offset, true);
+
+      parts.push(f.png);
+      offset += f.png.length;
+    }
+
+    const out = u8(offset);
+    let p = 0;
+    for (const part of parts){
+      out.set(part, p);
+      p += part.length;
+    }
+    return out;
+  }
+
+  function downloadBytes(bytes, filename, mime){
+    const blob = new Blob([bytes], { type: mime || 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  async function makeIcoForItem(it, index){
+    const img = await loadImg(it.url);
+    const sizes = chosenSizes();
+    const mode = els.fit.value;
+    const bgMode = els.bg.value;
+    const bgColor = els.bgcol.value;
+
+    const frames = [];
+    for (const s of sizes){
+      const c = drawToCanvas(img, s, mode, bgMode, bgColor);
+      const png = await canvasToPngU8(c);
+      frames.push({ size: s, png });
+    }
+    const ico = buildIcoFromPngFrames(frames);
+
+    const prefix = sanitizeName(els.prefix.value || 'icon_');
+    const how = els.naming.value;
+
+    let base = it.name;
+    if (how === 'index') base = `${prefix}${String(index+1).padStart(3,'0')}`;
+    if (how === 'both') base = `${it.name}_${prefix}${String(index+1).padStart(3,'0')}`;
+
+    base = sanitizeName(base);
+    return { filename: `${base}.ico`, bytes: ico };
+  }
+
+  async function makeZip(){
+    if (!state.items.length){ setStatus('Najpierw wrzuć jakieś obrazki.'); return; }
+    if (!window.JSZip){ setStatus('JSZip się jeszcze ładuje. Odczekaj chwilę i spróbuj ponownie.'); return; }
+    if (state.busy) return;
+
+    state.busy = true;
+    setStatus('Robię ICO + ZIP…');
+    try{
+      const zip = new JSZip();
+      for (let i=0;i<state.items.length;i++){
+        setStatus(`Robię: ${i+1}/${state.items.length}…`);
+        const out = await makeIcoForItem(state.items[i], i);
+        zip.file(out.filename, out.bytes);
+      }
+      setStatus('Pakuję ZIP…');
+      const blob = await zip.generateAsync({ type:'blob', compression:'DEFLATE', compressionOptions:{ level: 6 } });
+      const name = `icons_${new Date().toISOString().replace(/[:.]/g,'-')}.zip`;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      setStatus(`Gotowe: ${name}`);
+    }catch(e){
+      setStatus('Coś poszło nie tak przy zipowaniu.');
+    }finally{
+      state.busy = false;
+    }
+  }
+
+  async function downloadFirst(){
+    if (!state.items.length){ setStatus('Najpierw wrzuć jakieś obrazki.'); return; }
+    if (state.busy) return;
+    state.busy = true;
+    setStatus('Robię 1. ICO…');
+    try{
+      const out = await makeIcoForItem(state.items[0], 0);
+      downloadBytes(out.bytes, out.filename, 'image/x-icon');
+      setStatus(`Pobrane: ${out.filename}`);
+    }catch(e){
+      setStatus('Nie udało się zrobić ICO.');
+    }finally{
+      state.busy = false;
+    }
+  }
+
+  function prevent(e){ e.preventDefault(); e.stopPropagation(); }
+
+  function wire(){
+    renderSizes();
+    setCount();
+
+    els.file.addEventListener('change', async (e) => {
+      const files = e.target.files ? [...e.target.files] : [];
+      els.file.value = '';
+      await addFiles(files);
+    });
+
+    els.clear.addEventListener('click', () => {
+      for (const it of state.items) URL.revokeObjectURL(it.url);
+      state.items = [];
+      renderList();
+      setStatus('');
+    });
+
+    els.all.addEventListener('click', () => {
+      state.chosen = new Set(SIZES);
+      renderSizes();
+      setStatus('');
+    });
+
+    els.common.addEventListener('click', () => {
+      state.chosen = new Set([...COMMON]);
+      renderSizes();
+      setStatus('');
+    });
+
+    els.none.addEventListener('click', () => {
+      state.chosen = new Set([32]);
+      renderSizes();
+      setStatus('');
+    });
+
+    els.zip.addEventListener('click', makeZip);
+    els.single.addEventListener('click', downloadFirst);
+
+    ['dragenter','dragover','dragleave','drop'].forEach(ev => {
+      els.drop.addEventListener(ev, prevent);
+    });
+
+    els.drop.addEventListener('dragover', () => {
+      els.drop.style.borderColor = 'rgba(171,188,31,.95)';
+    });
+    els.drop.addEventListener('dragleave', () => {
+      els.drop.style.borderColor = 'rgba(155,172,31,.85)';
+    });
+
+    els.drop.addEventListener('drop', async (e) => {
+      els.drop.style.borderColor = 'rgba(155,172,31,.85)';
+      const dt = e.dataTransfer;
+      if (!dt) return;
+      const files = dt.files ? [...dt.files] : [];
+      await addFiles(files);
+    });
+
+    window.addEventListener('paste', async (e) => {
+      const items = e.clipboardData && e.clipboardData.items ? [...e.clipboardData.items] : [];
+      const imgs = items.filter(x => x.type && x.type.startsWith('image/'));
+      if (!imgs.length) return;
+      const blobs = await Promise.all(imgs.map(x => new Promise(res => res(x.getAsFile()))));
+      await addFiles(blobs.filter(Boolean));
+    });
+  }
+
+  wire();
+})();
+</script>
+</body>
+</html>
