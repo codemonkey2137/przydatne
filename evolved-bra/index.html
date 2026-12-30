@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101417">
+<meta name="description" content="Porównaj ruch i nacisk w pięciu wariantach modelu Evolved Bra. Zsynchronizowane modele 3D i wyniki symulacji dla sześciu aktywności.">
+<title>Evolved Bra — porównanie 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101417'/%3E%3Cpath d='M3 9Q13 23 29 5M3 15Q13 29 29 11M3 21Q13 35 29 17' stroke='%23cefb79' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./web/style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-6m5 6V4m5 12V8"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+  <symbol id="runner" viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m5 10 3-3 5 1-3 6 5 2-1 6m-4-8-3 4H2m11-10 3 4h5"/></symbol>
+</svg>
+<header>
+  <h1><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 6Q15 23 42 3M2 12Q15 29 42 9M2 18Q15 35 42 15M2 24Q15 41 42 21"/></svg>Evolved Bra</h1>
+  <nav aria-label="Widok">
+    <button id="models" aria-pressed="true" aria-controls="viewer"><svg><use href="#cube"/></svg>Modele 3D</button>
+    <button id="stats" aria-pressed="false" aria-controls="results"><svg><use href="#chart"/></svg>Wyniki</button>
+  </nav>
+  <button id="about" aria-label="Jak czytać symulację" title="Jak czytać symulację"><svg><use href="#info"/></svg><span>O symulacji</span></button>
+</header>
+<main id="viewer">
+  <div id="choices" class="pair">
+    <label class="picker"><span class="letter">A</span><select id="left" aria-label="Wariant A" disabled><option>Sportowy · Standard</option></select></label>
+    <label class="picker"><span class="letter">B</span><select id="right" aria-label="Wariant B" disabled><option>Sportowy · Evolved</option></select></label>
+  </div>
+  <div id="stage">
+    <canvas id="gl" aria-label="Modele 3D. Przeciągnij, żeby obrócić. Rozsuń dwa palce, żeby przybliżyć."></canvas>
+    <div class="pair overlay">
+      <div><button class="focus" aria-label="Powiększ wariant A" title="Powiększ wariant A"><svg><use href="#expand"/></svg></button></div>
+      <div><button class="focus" aria-label="Powiększ wariant B" title="Powiększ wariant B"><svg><use href="#expand"/></svg></button></div>
+    </div>
+    <div id="camera" role="group" aria-label="Kamera">
+      <button id="zoomOut" aria-label="Oddal" title="Oddal"><svg><use href="#minus"/></svg></button>
+      <button id="reset" aria-label="Przywróć widok" title="Przywróć widok"><svg><use href="#center"/></svg></button>
+      <button id="zoomIn" aria-label="Przybliż" title="Przybliż"><svg><use href="#add"/></svg></button>
+    </div>
+    <div id="notice" role="status"><span id="status">Wczytuję modele 3D…</span><button hidden id="retry">Spróbuj ponownie</button></div>
+  </div>
+  <div id="measurements" class="pair" aria-live="polite">
+    <dl aria-label="Wyniki wariantu A"></dl><dl aria-label="Wyniki wariantu B"></dl>
+  </div>
+  <div id="legend"><span>Sztywność tkaniny <b>MPa</b></span><div id="scale"></div></div>
+  <fieldset id="transport" aria-label="Sterowanie animacją" disabled>
+    <button id="toggle" aria-label="Wstrzymaj"><svg><use href="#pause"/></svg></button>
+    <label class="activity"><svg><use href="#runner"/></svg><select id="move" aria-label="Ruch 3D"><option>Bieg</option></select></label>
+    <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Pozycja w cyklu">
+    <label class="rate"><select id="speed" aria-label="Prędkość odtwarzania">
+      <option value="0.1">0,1×</option><option value="0.25" selected>0,25×</option><option value="0.5">0,5×</option><option value="1">1×</option><option value="2">2×</option>
+    </select></label>
+    <label class="lock"><input id="fix" type="checkbox" role="switch">Stały tułów</label>
+  </fieldset>
+</main>
+<main id="results" hidden>
+  <div class="heading"><h2>Wyniki symulacji</h2>
+    <label><select id="activity" aria-label="Aktywność w tabeli"><option value="mean">Średnia z 6 aktywności</option></select></label>
+  </div>
+  <p>Zmiany ruchu i obciążenia podano względem modelu bez stanika. Minus oznacza spadek, plus oznacza wzrost.</p>
+  <div id="table" aria-live="polite"></div>
+  <p id="method">Nacisk na barki i wskaźnik ucisku wyliczono w pozycji stojącej. Wyniki dotyczą jednej symulowanej sylwetki. Przycisk „Modele 3D” otwiera animację biegu.</p>
+  <a href="./results/six_moves.json" download="six_moves.json">Pobierz wyniki w formacie JSON ↓</a>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <form method="dialog"><button aria-label="Zamknij"><svg><use href="#close"/></svg></button></form>
+  <h2 id="helpTitle">Jak czytać symulację</h2>
+  <p>Wybierz dwa warianty i porównaj ten sam moment biegu. Przeciągnij model, by obrócić oba widoki. Uszczypnij ekran lub użyj kółka myszy, by zmienić zbliżenie. Suwak zatrzymuje animację na wybranej klatce.</p>
+  <p><strong>Standard</strong> to krój odniesienia. <strong>Evolved</strong> to krój znaleziony przez algorytm ewolucyjny. Kolor pokazuje sztywność materiału. Im cieplejsza barwa, tym trudniej go rozciągnąć.</p>
+  <p><strong>Ruch</strong> to zmiana zakresu ruchu punktu na szczycie piersi w trzech osiach. <strong>Obciążenie</strong> dotyczy tkanek u podstawy piersi. Obie zmiany są liczone względem wariantu bez stanika. Dla niego podajemy zakres ruchu w milimetrach, uśredniony dla obu stron.</p>
+  <p><strong>Barki</strong> oznaczają nacisk ramiączek. <strong>Ucisk</strong> to wskaźnik obliczony z nacisku na tułów, boki i barki. Wartość ok. 1 odpowiada standardowemu modelowi sportowemu. Oba parametry wyliczono w pozycji stojącej.</p>
+  <p>Symulacja metodą elementów skończonych dotyczy jednej sylwetki. Ruch ramion i miednicy służy wyłącznie wizualizacji. Przeglądarka odtwarza gotowe dane. W zakładce „Wyniki” znajdziesz sześć aktywności.</p>
+  <p class="credits">© 2026 <a href="https://github.com/Yu-muimi/evolved-bra">Yu-muimi</a> · MIT · Three.js · MakeHuman<br><a href="https://github.com/codemonkey2137/przydatne/tree/main/evolved-bra">Kod wersji polskiej i licencje ↗</a></p>
+</dialog>
+<script type="module" src="./web/player.js" onerror="document.querySelector('#status').textContent='Nie udało się uruchomić odtwarzacza. Odśwież stronę lub sprawdź połączenie.'"></script>
+<noscript>Włącz JavaScript, by obejrzeć modele. <a href="./results/six_moves.json">Wyniki symulacji</a></noscript>
+</body>
+</html>

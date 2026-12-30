@@ -1,0 +1,16 @@
+__pycache__/
+.venv/
+cache/
+runs/
+results/last_export.json
+makehuman/
+# 作り直せる立体（走る動きの5つだけを見本として入れてある）
+web/data/*
+!web/data/body.json
+!web/data/info.json
+!web/data/stand.bin
+!web/data/moves/
+web/data/moves/*
+!web/data/moves/index.json
+!web/data/moves/*-run.json
+!web/data/moves/*-run.bin

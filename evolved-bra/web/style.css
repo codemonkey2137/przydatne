@@ -1,0 +1,174 @@
+:root {
+  color-scheme: dark;
+  --bg: #101417; --panel: #161b1f; --line: #2a3238; --dim: #a4b0ba;
+  --ink: #f0f4f6; --accent: #cefb79; --a: #91ddef; --b: #cefb79;
+  --edge: clamp(16px, 3vw, 56px); --header: 70px;
+  font: 14px/1.45 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  background: var(--bg); color: var(--ink);
+}
+* { box-sizing: border-box }
+body,h1,h2,dl,dd,fieldset { margin: 0 }
+[hidden],.symbols { display: none !important }
+svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+button,select,input,label { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+button,select { background: transparent; border: 0; border-radius: 7px; font-weight: 550; min-width: 0; min-height: 40px }
+button { padding: 0 12px; display: inline-flex; gap: 8px; align-items: center; justify-content: center }
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+button:disabled,select:disabled,input:disabled { cursor: default }
+button:active { background: #ffffff19 }
+@media (hover:hover) {
+  button:enabled:hover, select:enabled:hover { background-color: #ffffff0b; color: white }
+  a:hover { color: white }
+}
+a { color: var(--accent); text-underline-offset: 4px }
+select {
+  appearance: none; padding: 0 28px 0 8px; text-overflow: ellipsis;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' width='16' height='16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23a4b0ba' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") right 6px center no-repeat;
+}
+option { background: var(--panel); color: white }
+header,nav,h1,.picker,.activity,.heading,.lock,#legend,#scale,#scale span,#camera,#transport { display: flex; align-items: center }
+header { height: var(--header); border-bottom: 1px solid var(--line); padding-inline: var(--edge); justify-content: space-between; position: relative; background: #111518 }
+h1 { font-size: 21px; letter-spacing: -.8px; gap: 12px; font-weight: 650 }
+h1 svg { width: 37px; height: 32px; color: var(--accent); stroke-width: 2.4 }
+nav { align-self: stretch; position: absolute; left: 50%; transform: translateX(-50%); height: 100%; gap: 16px }
+nav button { white-space: nowrap; color: var(--dim); height: 100%; border-radius: 0; padding: 0 13px; border-bottom: 2px solid transparent }
+nav button[aria-pressed=true] { color: var(--accent); border-color: currentColor }
+#about { font-size: 13px; color: var(--dim); margin-right: -10px }
+#viewer { display: grid; grid-template-rows: auto minmax(240px,1fr) auto auto auto; height: calc(100vh - var(--header)); height: calc(100dvh - var(--header)); min-height: 534px }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)) }
+.pair > * { min-width: 0; --tag: var(--a) }
+.pair > :nth-child(2) { border-left: 1px solid var(--line); --tag: var(--b) }
+[data-solo] .pair { grid-template-columns: 1fr }
+[data-solo="0"] .pair > :nth-child(2), [data-solo="1"] .pair > :first-child { display: none }
+[data-solo="1"] .pair > :nth-child(2) { border-left: none }
+.picker { justify-content: center; gap: 7px; padding: 16px 6px 6px }
+.letter { background: var(--tag); color: #141a1d; font-weight: 750; font-size: 13px; border-radius: 5px; width: 24px; height: 24px; display: grid; place-items: center; flex: none }
+.picker select { font-size: clamp(16px,1.3vw,20px); letter-spacing: -.4px; field-sizing: content }
+#stage { min-width: 0; position: relative; isolation: isolate; overflow: hidden }
+#stage:before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background-image: linear-gradient(#77889012 1px, transparent 1px),linear-gradient(90deg,#77889012 1px, transparent 1px);
+  background-size: 36px 36px; background-position: center center;
+  mask-image: linear-gradient(transparent,black 16%,black 84%,transparent)
+}
+#gl, .overlay { position: absolute; inset: 0; width: 100%; height: 100% }
+#gl { touch-action: none; cursor: grab }
+#gl:active { cursor: grabbing }
+.overlay { pointer-events: none }
+.overlay > div { position: relative }
+.focus { position: absolute; top: 4px; right: var(--edge); padding: 0; width: 40px; color: var(--dim); pointer-events: auto }
+#camera { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); border: 1px solid #394148; border-radius: 9px; background: #181e22ee }
+#camera button { padding: 0; width: 40px }
+#camera svg,.focus svg { width: 18px; height: 18px }
+#notice { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; padding: 16px; text-align: center; background: #101417ed; color: var(--dim) }
+#retry { background: var(--accent); color: #151a16 }
+#measurements dl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); align-content: center; padding: 12px clamp(4px,2.4vw,48px) 22px; text-align: center; min-height: 90px }
+#measurements dl > div + div { border-left: 1px solid var(--line) }
+dt { color: var(--dim); font-size: 13px; margin-bottom: 3px }
+dd { font-weight: 600; font-size: clamp(18px,1.7vw,28px); letter-spacing: -.6px; line-height: 1.2 }
+dd small { font-size: .58em; letter-spacing: 0; font-weight: normal }
+dl div:first-child dd { color: var(--tag) }
+#legend { gap: 25px; padding: 13px; justify-content: center; border-top: 1px solid var(--line); font-size: 12px }
+#legend b { color: var(--dim); font-weight: 400 }
+#scale { gap: clamp(8px,2vw,32px); color: #bec9cf }
+#scale span { gap: 7px; white-space: nowrap }
+#scale i { width: 16px; height: 9px; border-radius: 2px }
+#transport { min-width: 0; padding: 17px var(--edge) max(17px,env(safe-area-inset-bottom)); gap: clamp(12px,2vw,36px); background: var(--panel); border: none; border-top: 1px solid var(--line) }
+#toggle { color: #171d17; background: var(--accent); border-radius: 50%; width: 45px; height: 45px; flex: none }
+#toggle:hover { background-color: #ddff9c; color: #171d17 }
+#toggle svg { width: 18px; height: 18px }
+#move:disabled { background: none; opacity: 1; padding-right: 0; -webkit-text-fill-color: currentColor }
+.activity svg { color: var(--dim) }
+#speed,#activity { border: 1px solid #394249; background-color: #1b2227; padding-left: 12px; padding-right: 32px }
+#seek { appearance: none; width: 100%; min-width: 20px; flex: 1; height: 40px; margin: 0; background: transparent; touch-action: pan-y; --track: linear-gradient(to right,var(--accent) var(--progress,0%),#3c474f var(--progress,0%)) }
+#seek::-webkit-slider-runnable-track { height: 4px; border-radius: 5px; background: var(--track) }
+#seek::-moz-range-track { height: 4px; border-radius: 5px; background: var(--track) }
+#seek::-webkit-slider-thumb { appearance: none; background: var(--accent); width: 14px; height: 14px; margin-top: -5px; border-radius: 50% }
+#seek::-moz-range-thumb { border: none; background: var(--accent); width: 14px; height: 14px; border-radius: 50% }
+.lock { gap: 10px; white-space: nowrap; font-size: 13px; min-height: 40px }
+#fix { appearance: none; background: #48535b; width: 36px; height: 21px; margin: 0; padding: 3px; border-radius: 20px }
+#fix:before { content: ""; display: block; width: 15px; height: 15px; background: white; border-radius: 50% }
+#fix:checked { background: var(--accent) }
+#fix:checked:before { background: var(--bg); transform: translateX(15px) }
+dialog { width: min(94%,560px); max-height: 88dvh; padding: 28px; background: var(--panel); border: 1px solid #38434b; border-radius: 15px; color: var(--ink) }
+dialog::backdrop { background: #06090bd9 }
+dialog form { float: right; margin: -4px -8px }
+h2 { font-size: clamp(21px,2vw,30px); letter-spacing: -.6px }
+p { line-height: 1.6; color: #bfccd4 }
+strong { color: var(--ink) }
+.credits,#method { color: var(--dim); font-size: 13px; margin: 24px 0 12px }
+#results { width: min(100%,1080px); margin: auto; padding: clamp(22px,6vh,70px) var(--edge) }
+.heading { justify-content: space-between; flex-wrap: wrap; gap: 12px }
+#table { margin-top: 30px }
+table { border-collapse: collapse; width: 100%; font-size: 15px }
+td,th { text-align: right; padding: 18px 10px; border-bottom: 1px solid var(--line); font-weight: 500 }
+th:first-child { text-align: left }
+td:nth-child(2) { color: var(--accent) }
+thead th { background: var(--panel); color: var(--dim); font-size: 13px }
+@media(max-width:850px) {
+  :root { --header: 60px; --edge: 16px }
+  #about span { display: none }
+  nav { position: static; transform: none; gap: 4px }
+  nav button { padding: 0 10px }
+  dt { font-size: 12px }
+  #legend { gap: 14px }
+  #scale { gap: 12px }
+  #scale i { width: 11px }
+}
+@media(max-width:700px) {
+  :root { --edge: 12px; --header: 56px }
+  h1 { font-size: 17px; gap: 7px }
+  h1 svg { width: 27px }
+  nav button { font-size: 13px; gap: 6px; padding: 0 8px }
+  nav svg { width: 17px }
+  .picker { padding: 8px 4px 0; gap: 2px }
+  .picker select { font-size: 14px; padding: 0 18px 0 5px; background-position: right center; letter-spacing: -.35px }
+  .letter { font-size: 11px; height: 20px; width: 20px }
+  .focus { top: 0; right: 6px }
+  #viewer { min-height: 525px }
+  #measurements dl { padding: 8px 2px 14px; grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 10px 0 }
+  #measurements dl > div:nth-child(3) { border-left: 0 }
+  #measurements dl > div:last-child:nth-child(3) { grid-column: span 2 }
+  #measurements dl:empty { min-height: 116px }
+  dt { font-size: 11px; margin-bottom: 2px }
+  dd { font-size: 18px }
+  #legend { flex-direction: column; padding: 8px 6px 9px; gap: 5px; font-size: 11px }
+  #scale { width: 100%; gap: 3px; font-size: 10px }
+  #scale span { flex: 1; flex-direction: column; gap: 4px }
+  #scale i { width: 100%; height: 5px; border-radius: 1px }
+  #camera { bottom: 2px }
+  #transport { display: grid; grid-template-columns: auto 1fr auto auto; gap: 0 12px; padding: 2px var(--edge) max(9px,env(safe-area-inset-bottom)) }
+  #seek { grid-row: 1; grid-column: 1 / -1; height: 34px }
+  #toggle { width: 41px; height: 41px }
+  #move,#speed,.lock { font-size: 12px }
+  .activity svg { width: 17px }
+  #move { padding-left: 4px }
+  #speed { padding-left: 9px; padding-right: 25px }
+  .lock { gap: 6px }
+  #table { margin-top: 16px }
+  table,tbody,tr,th,td { display: block; font-size: 14px }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  tbody tr { display: grid; grid-template-columns: 1fr 1fr; padding: 14px 0; gap: 8px; border-bottom: 1px solid var(--line) }
+  th,td { border: 0; padding: 0; text-align: left }
+  th { grid-column: span 2; font-size: 16px }
+  td:before { content: attr(data-title); font-size: 11px; display: block; color: var(--dim) }
+  dialog { padding: 18px }
+}
+@media(max-width:500px) { nav svg { display: none } .picker select { font-size: 13px } }
+@media(max-width:370px) {
+  .picker { flex-direction: column; gap: 0 }
+  .picker select { min-height: 34px }
+  #transport { column-gap: 7px }
+  .activity svg,h1 svg { display: none }
+  #scale { font-size: 9px }
+  #viewer { min-height: 550px }
+}
+@media(max-height:570px) and (orientation:landscape) {
+  :root { --header: 44px }
+  #viewer { height: auto; min-height: 0; grid-template-rows: 40px max(185px,calc(100dvh - 144px)) auto auto auto }
+  .picker { padding: 0 }
+  #camera { bottom: 2px }
+  #transport { grid-row: 3; padding-block: 7px; display: flex }
+  #toggle { width: 36px; height: 36px }
+  #measurements dl { padding-block: 12px }
+}

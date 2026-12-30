@@ -1,0 +1,278 @@
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const names = new Map([
+  ['none', 'Bez stanika'],
+  ['sports_standard', 'Sportowy · Standard'], ['sports_evolved', 'Sportowy · Evolved'],
+  ['regular_standard', 'Klasyczny · Standard'], ['regular_evolved', 'Klasyczny · Evolved'],
+]);
+const moves = new Map([
+  ['walk', 'Marsz'], ['up', 'Wejście po schodach'], ['down', 'Zejście po schodach'],
+  ['run', 'Bieg'], ['fast', 'Szybki bieg'], ['jump', 'Skok'], ['jog', 'Trucht'],
+  ['quick', 'Drobny krok'], ['cut', 'Zmiana kierunku'], ['bend', 'Marsz w pochyleniu'],
+]);
+const picks = $$('#choices select'), move = $('#move'), canvas = $('#gl'), seek = $('#seek');
+const number = (n, digits) => n.toFixed(digits).replace('.', ',');
+const change = n => (n > 0 ? '−' : n < 0 ? '+' : '') + number(Math.abs(n), 1) + '%';
+const measures = ['Ruch', 'Obciążenie', 'Barki', 'Ucisk'];
+function values(m, c) {
+  return [change(m.sway), change(m.root), number(c.strap_kpa, 1) + ' kPa', number(c.tight, 2)];
+}
+function report(dl, c) {
+  let titles = measures, numbers;
+  if (c.quad) numbers = values(c, c);
+  else {
+    titles = ['Na boki', 'Góra–dół', 'Przód–tył'];
+    numbers = titles.map((_, i) => number((c.mm[0][i] + c.mm[1][i]) / 2, 1) + ' mm');
+  }
+  dl.replaceChildren(...titles.map((title, i) => {
+    const row = document.createElement('div');
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = title;
+    const [value, unit] = numbers[i].split(' ');
+    dd.textContent = value;
+    if (unit) {
+      const small = document.createElement('small');
+      small.textContent = ' ' + unit;
+      dd.append(small);
+    }
+    row.append(dt, dd);
+    return row;
+  }));
+}
+async function request(path, binary = false) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45000);
+  try {
+    const r = await fetch(new URL(path, import.meta.url), {signal: controller.signal});
+    if (!r.ok) throw Error(path + ' (HTTP ' + r.status + ')');
+    return await (binary ? r.arrayBuffer() : r.json());
+  } catch (e) {
+    if (e.name === 'AbortError') throw Error('Przekroczono czas pobierania ' + path);
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+
+// The results remain available on devices without WebGL.
+let results;
+const activity = $('#activity');
+async function resultsTable() {
+  const target = $('#table');
+  if (!results) {
+    target.textContent = 'Wczytuję dane…';
+    try {
+      results = await request('../results/six_moves.json');
+      activity.replaceChildren(new Option('Średnia z 6 aktywności', 'mean'));
+      for (const [key, title] of moves) if (Object.values(results).every(c => c.moves[key])) activity.add(new Option(title, key));
+    } catch (e) {
+      target.textContent = 'Nie udało się wczytać wyników. ' + e.message;
+      return;
+    }
+  }
+  const table = document.createElement('table');
+  const header = table.createTHead().insertRow();
+  for (const title of ['Krój', ...measures]) {
+    const th = document.createElement('th');
+    th.scope = 'col'; th.textContent = title; header.append(th);
+  }
+  const body = table.createTBody();
+  for (const [key, label] of names) {
+    const c = results[key];
+    if (!c) continue;
+    const row = body.insertRow(), th = document.createElement('th');
+    th.scope = 'row'; th.textContent = label; row.append(th);
+    const m = activity.value === 'mean' ? c : c.moves[activity.value];
+    values(m, c).forEach((value, i) => {
+      const cell = row.insertCell();
+      cell.dataset.title = measures[i]; cell.textContent = value;
+    });
+  }
+  target.replaceChildren(table);
+}
+let dirty = true;
+function setTab(stats) {
+  $('#results').hidden = !stats; $('#viewer').hidden = stats;
+  $('#stats').setAttribute('aria-pressed', stats);
+  $('#models').setAttribute('aria-pressed', !stats);
+  if (stats) resultsTable();
+  dirty = true;
+}
+activity.onchange = resultsTable;
+$('#stats').onclick = () => setTab(true);
+$('#models').onclick = () => setTab(false);
+$('#about').onclick = () => $('#help').showModal();
+$('#help').onclose = () => { dirty = true; };
+$('#retry').onclick = () => location.reload();
+function notify(message, error = false) {
+  $('#status').textContent = message;
+  $('#retry').hidden = !error;
+  $('#notice').hidden = !message;
+}
+function fail(e) {
+  console.error(e);
+  notify(e.message + ' Możesz też otworzyć zakładkę „Wyniki”.', true);
+  $('#transport').disabled = true;
+}
+
+async function start() {
+  if (!canvas.getContext('webgl2', {alpha:true, antialias:true})) {
+    throw Error('Do wyświetlania modeli potrzebna jest obsługa WebGL 2.');
+  }
+  let received = 0;
+  async function asset(path, binary) {
+    const data = await request('data/' + path, binary);
+    notify('Wczytuję sylwetkę… ' + (++received) + '/4');
+    return data;
+  }
+  const [THREE, {OrbitControls}, {makeFigureClass, FABRIC}, info, raw, rest, index] = await Promise.all([
+    import('./three.module.min.js'), import('./OrbitControls.js'), import('./viewer.js'),
+    asset('info.json'), asset('body.json'), asset('stand.bin', true), asset('moves/index.json')
+  ]);
+  if (rest.byteLength !== info.nodes * 6) throw Error('Brakuje części geometrii sylwetki.');
+  const Figure = makeFigureClass(info, raw, new Uint16Array(rest));
+  for (const [,color, label] of FABRIC) {
+    const span = document.createElement('span'), bar = document.createElement('i');
+    bar.style.background = color; span.append(bar, label); $('#scale').append(span);
+  }
+  const renderer = new THREE.WebGLRenderer({canvas, alpha: true, antialias: true});
+  renderer.setClearColor(0, 0);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setScissorTest(true);
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fail(Error('Utracono połączenie z WebGL.')); });
+  canvas.addEventListener('webglcontextrestored', () => location.reload());
+  const cam = new THREE.PerspectiveCamera(28, 1, .035, 10);
+  const orbit = new OrbitControls(cam, canvas);
+  orbit.enablePan = false; orbit.minDistance = .45; orbit.maxDistance = 2.45;
+  orbit.target.set(0, -.024, .015);
+  cam.position.set(-.53, .096, 1.095);
+  orbit.update(); orbit.saveState();
+  orbit.addEventListener('change', () => { dirty = true; });
+  $('#reset').onclick = () => orbit.reset();
+  function zoom(factor) {
+    cam.position.sub(orbit.target).multiplyScalar(factor).add(orbit.target);
+    orbit.update(); dirty = true;
+  }
+  $('#zoomIn').onclick = () => zoom(.82);
+  $('#zoomOut').onclick = () => zoom(1/.82);
+  let solo = null;
+  $$('.focus').forEach((button, i) => {
+    button.onclick = () => {
+      solo = solo === i ? null : i;
+      if (solo === null) delete $('#viewer').dataset.solo;
+      else $('#viewer').dataset.solo = String(solo);
+      button.title = solo === null ? 'Powiększ wariant ' + 'AB'[i] : 'Pokaż oba warianty';
+      button.setAttribute('aria-label', button.title);
+      button.querySelector('use').setAttribute('href', solo === null ? '#expand' : '#split');
+      dirty = true;
+    };
+  });
+
+  // Use only pairs actually present in export.py's index. Ignore outdated downloads.
+  const types = [...new Set(index.map(n => n.slice(0, n.lastIndexOf('-'))))];
+  const keys = [...new Set([...names.keys(), ...types])].filter(key => types.includes(key));
+  const cache = new Map();
+  function load(key) {
+    if (!cache.has(key)) {
+      const file = 'data/moves/' + encodeURIComponent(key);
+      const entry = Promise.all([request(file + '.json'), request(file + '.bin', true)]).then(([c,b]) => {
+        if (b.byteLength !== 6 * c.frames * c.nodes || c.chest.length !== c.frames) {
+          throw Error('Niekompletna animacja ' + key + '.');
+        }
+        return new Figure(c, new Uint16Array(b));
+      }).catch(e => { cache.delete(key); throw e; });
+      cache.set(key, entry);
+    }
+    return cache.get(key);
+  }
+
+  let sequence = 0, pair = [], current, loading = true;
+  async function refresh() {
+    const id = ++sequence;
+    const options = [...moves].filter(([m]) => picks.every(p => index.includes(p.value + '-' + m)));
+    const previous = move.value;
+    move.replaceChildren(...options.map(([m, label]) => new Option(label, m)));
+    move.value = [previous, 'run', options[0]?.[0]].find(m => options.some(o => o[0] === m)) || '';
+    move.disabled = options.length <= 1;
+    const selected = move.value;
+    loading = true; $('#transport').disabled = true;
+    $('#viewer').setAttribute('aria-busy', 'true');
+    notify('Wczytuję warianty… 0/2');
+    let ready = 0;
+    try {
+      if (!selected) throw Error('Te warianty nie mają wspólnej animacji.');
+      const next = await Promise.all(picks.map(async p => {
+        const f = await load(p.value + '-' + selected);
+        if (id === sequence) notify('Wczytuję warianty… ' + (++ready) + '/2');
+        return f;
+      }));
+      if (id !== sequence) return;
+      pair = next; current = selected;
+      $$('#measurements dl').forEach((dl, i) => report(dl, pair[i].c));
+      notify(''); dirty = true; loading = false;
+      $('#transport').disabled = false;
+      $('#viewer').setAttribute('aria-busy', 'false');
+      document.body.dataset.ready = '1';
+    } catch (e) {
+      if (id !== sequence) return;
+      $$('#measurements dl').forEach(dl => dl.replaceChildren());
+      fail(e);
+    }
+  }
+  picks.forEach((select, i) => {
+    select.replaceChildren(...keys.map(k => new Option(names.get(k) || k, k)));
+    select.value = [['sports_standard','sports_evolved'][i], keys[i], keys[0]].find(k => keys.includes(k));
+    select.disabled = false; select.onchange = refresh;
+  });
+  move.onchange = refresh;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let phase = 0, previousTime = 0, width = 0, height = 0;
+  const toggle = $('#toggle'), fix = $('#fix'), speed = $('#speed');
+  function playback(run) {
+    playing = run; previousTime = 0;
+    toggle.querySelector('use').setAttribute('href', playing ? '#pause' : '#play');
+    toggle.title = playing ? 'Wstrzymaj' : 'Odtwórz';
+    toggle.setAttribute('aria-label', toggle.title);
+  }
+  playback(playing);
+  toggle.onclick = () => playback(!playing);
+  fix.onchange = () => { dirty = true; };
+  seek.oninput = () => { playback(false); phase = +seek.value / 1000; dirty = true; };
+  seek.onpointerdown = () => playback(false);
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && e.target === document.body && !$('#viewer').hidden && !$('#help').open && !loading) {
+      e.preventDefault(); playback(!playing);
+    }
+  });
+  await refresh();
+  function frame(now) {
+    if (loading || $('#viewer').hidden || $('#help').open || document.hidden) { previousTime = 0; return; }
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    if (width !== w || height !== h) {
+      width = w; height = h; renderer.setSize(w, h, false); dirty = true;
+    }
+    if (!playing && !dirty) return;
+    if (previousTime && playing) phase = (phase + Math.min((now-previousTime)/1000,.1) * +speed.value / pair[0].c.period) % 1;
+    previousTime = now;
+    seek.value = Math.round(phase * 1000);
+    seek.setAttribute('aria-valuetext', Math.round(phase * 100) + '% cyklu');
+    seek.style.setProperty('--progress', phase * 100 + '%');
+    const visible = solo === null ? pair : [pair[solo]];
+    const pane = w / visible.length;
+    cam.aspect = pane / h;
+    cam.fov = 2 * Math.atan(Math.tan(15 * Math.PI / 180) * Math.max(1, .82 / cam.aspect)) * 180 / Math.PI;
+    cam.updateProjectionMatrix();
+    visible.forEach((f, i) => {
+      renderer.setViewport(i * pane, 0, pane, h); renderer.setScissor(i * pane, 0, pane, h);
+      f.scene.fog.near = orbit.getDistance() - .22;
+      f.scene.fog.far = orbit.getDistance() + .68;
+      f.at(phase, fix.checked, current);
+      renderer.render(f.scene, cam);
+    });
+    dirty = false;
+  }
+  renderer.setAnimationLoop(now => {
+    try { frame(now); }
+    catch (e) { renderer.setAnimationLoop(null); fail(e); }
+  });
+}
+start().catch(fail);
