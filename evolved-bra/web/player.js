@@ -117,16 +117,16 @@ async function start() {
   if (!canvas.getContext('webgl2', {alpha:true, antialias:true})) {
     throw Error('Do wyświetlania modeli potrzebna jest obsługa WebGL 2.');
   }
-  let received = 0;
+  let received = 0, initializing = true;
   async function asset(path, binary) {
     const data = await request('data/' + path, binary);
-    notify('Wczytuję sylwetkę… ' + (++received) + '/4');
+    if (initializing) notify('Wczytuję sylwetkę… ' + (++received) + '/4');
     return data;
   }
   const [THREE, {OrbitControls}, {makeFigureClass, FABRIC}, info, raw, rest, index] = await Promise.all([
     import('./three.module.min.js'), import('./OrbitControls.js'), import('./viewer.js'),
     asset('info.json'), asset('body.json'), asset('stand.bin', true), asset('moves/index.json')
-  ]);
+  ]).finally(() => { initializing = false; });
   if (rest.byteLength !== info.nodes * 6) throw Error('Brakuje części geometrii sylwetki.');
   const Figure = makeFigureClass(info, raw, new Uint16Array(rest));
   for (const [,color, label] of FABRIC) {
@@ -213,6 +213,9 @@ async function start() {
       document.body.dataset.ready = '1';
     } catch (e) {
       if (id !== sequence) return;
+      // Ignore progress from the other pane if its download finishes after this failure.
+      ++sequence;
+      $('#viewer').setAttribute('aria-busy', 'false');
       $$('#measurements dl').forEach(dl => dl.replaceChildren());
       fail(e);
     }
