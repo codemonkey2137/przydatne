@@ -1,10 +1,24 @@
-# Evolved Bra — porównanie 3D
+# Evolved Bra 1.1 — porównanie 3D i zapis GIF
 
 [Otwórz polską przeglądarkę modeli](https://codemonkey2137.github.io/przydatne/evolved-bra/) · [Dokumentacja autora po angielsku](README.en.md) · [Źródło](https://github.com/Yu-muimi/evolved-bra/tree/66680015355ca42b1a811e2f4ea246933764ee4a)
 
-Wybierz po jednym wariancie po obu stronach ekranu. Wspólna kamera i suwak pokazują modele w tej samej fazie biegu. Przeciągnięcie obraca widok, a dwa palce lub kółko myszy zmieniają powiększenie. Kwadrat w rogu powiększa pojedynczy model. Spacja wstrzymuje i wznawia ruch.
+Na początku po lewej zobaczysz model sportowy Standard, a po prawej model bez stanika. Oba warianty można zmienić. Wspólna kamera i suwak pokazują modele w tej samej fazie biegu. Przeciągnięcie obraca widok, a dwa palce lub kółko myszy zmieniają powiększenie. Kwadrat w rogu powiększa pojedynczy model. Spacja wstrzymuje i wznawia ruch.
 
 W przeglądarce z WebGL 2 działa pięć gotowych animacji biegu. Zakładka **Wyniki** pokazuje liczby dla marszu, wchodzenia i schodzenia po schodach, biegu, szybkiego biegu i skoku. Tabela działa także bez WebGL. Wszystkie wartości pochodzą z symulacji jednej sylwetki. Porównanie procentowe odnosi się do modelu bez stanika. Nacisk na barki i wskaźnik ucisku dotyczą pozycji stojącej.
+
+## Endless i GIF
+
+**Endless** powtarza animację bez końca. Po wyłączeniu odtwarzanie zatrzyma się na końcu bieżącego cyklu. Przycisk **Nagraj GIF** zapisuje jeden pełny cykl od bieżącego położenia. Można nagrywać również podczas pauzy. Wybierz **Pobierz GIF**, żeby zapisać gotowy plik. Pętla w pliku jest zawsze nieskończona.
+
+Wybierz rozmiar od 500 × 250 do 1000 × 500 dla dwóch widoków albo od 250 × 250 do 500 × 500 po powiększeniu jednej strony. Podczas nagrywania zachowane są orientacja kamery, zbliżenie, prędkość, tryb stałego tułowia i ustawienia suwaków. Generowanie klatek oraz kodowanie GIF odbywa się w przeglądarce.
+
+## Suwaki w panelu Fizyka
+
+Grawitacja, jędrność, tłumienie i masa dotyczą obu modeli. Przycisk **Sportowy / brak** przywraca zestawienie ze sportowym wariantem. **Reset suwaków** przywraca oryginalną animację bez zmiany kamery.
+
+Po zmianie suwaków przeglądarka przybliża ruch za pomocą modelu masy na sprężynie z tłumieniem. Moduł `web/response.js` filtruje składowe okresowe położeń węzłów skóry i materiału. Korzysta z częstotliwości, tłumienia i ugięcia zapisanych w `info.json`. Stopień podparcia zależy od bazowej redukcji ruchu. Wpływ grawitacji zależy od orientacji tułowia i ruchomości węzła. Przy dużych odchyleniach ograniczane są wzmocnienie i ugięcie. Są to założenia wizualizacji.
+
+Pod zmodyfikowanymi modelami widać zakres ruchu względem tułowia w trzech osiach, uśredniony dla dwóch punktów pomiarowych. Zmiana suwaków nie uruchamia ponownie obliczeń metodą elementów skończonych. Tabela **Wyniki**, wskaźnik ucisku i nacisk na barki dotyczą parametrów bazowych.
 
 ## Uruchomienie lokalne
 

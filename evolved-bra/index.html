@@ -1,16 +1,22 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101417">
-<meta name="description" content="Porównaj ruch i nacisk w pięciu wariantach modelu Evolved Bra. Zsynchronizowane modele 3D i wyniki symulacji dla sześciu aktywności.">
-<title>Evolved Bra — porównanie 3D</title>
+<meta name="description" content="Porównaj ruch i nacisk w pięciu wariantach modelu Evolved Bra. Zmień grawitację, jędrność, tłumienie i masę. Zapisz zapętlony GIF z obu widoków lub z jednego modelu.">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index,follow">
+<title>Evolved Bra 1.1 — porównanie ruchu 3D i zapis GIF</title>
+<link rel="stylesheet" href="https://unpkg.com/tuicss@2.1.2/dist/tuicss.min.css" media="print" onload="this.media='all'">
+<script async src="https://unpkg.com/tuicss@2.1.2/dist/tuicss.min.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101417'/%3E%3Cpath d='M3 9Q13 23 29 5M3 15Q13 29 29 11M3 21Q13 35 29 17' stroke='%23cefb79' stroke-width='2' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./web/style.css">
+<link rel="stylesheet" href="./web/style.css?v=1.1">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="loopIcon" viewBox="0 0 24 24"><path d="M4 13V9a3 3 0 0 1 3-3h13l-3-3m3 3-3 3m3 2v4a3 3 0 0 1-3 3H4l3 3m-3-3 3-3"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h2m4 0h12"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></symbol>
   <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
   <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-6m5 6V4m5 12V8"/></symbol>
   <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.5"/></symbol>
@@ -25,7 +31,7 @@
   <symbol id="runner" viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="m5 10 3-3 5 1-3 6 5 2-1 6m-4-8-3 4H2m11-10 3 4h5"/></symbol>
 </svg>
 <header>
-  <h1><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 6Q15 23 42 3M2 12Q15 29 42 9M2 18Q15 35 42 15M2 24Q15 41 42 21"/></svg>Evolved Bra</h1>
+  <h1><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M2 6Q15 23 42 3M2 12Q15 29 42 9M2 18Q15 35 42 15M2 24Q15 41 42 21"/></svg><span>Evolved Bra <small>1.1</small></span></h1>
   <nav aria-label="Widok">
     <button id="models" aria-pressed="true" aria-controls="viewer"><svg><use href="#cube"/></svg>Modele 3D</button>
     <button id="stats" aria-pressed="false" aria-controls="results"><svg><use href="#chart"/></svg>Wyniki</button>
@@ -35,7 +41,7 @@
 <main id="viewer">
   <div id="choices" class="pair">
     <label class="picker"><span class="letter">A</span><select id="left" aria-label="Wariant A" disabled><option>Sportowy · Standard</option></select></label>
-    <label class="picker"><span class="letter">B</span><select id="right" aria-label="Wariant B" disabled><option>Sportowy · Evolved</option></select></label>
+    <label class="picker"><span class="letter">B</span><select id="right" aria-label="Wariant B" disabled><option>Bez stanika</option></select></label>
   </div>
   <div id="stage">
     <canvas id="gl" aria-label="Modele 3D. Przeciągnij, żeby obrócić. Rozsuń dwa palce, żeby przybliżyć."></canvas>
@@ -50,6 +56,7 @@
     </div>
     <div id="notice" role="status"><span id="status">Wczytuję modele 3D…</span><button hidden id="retry">Spróbuj ponownie</button></div>
   </div>
+  <div id="modelNote" hidden>Zakres ruchu w podglądzie · wartości przybliżone</div>
   <div id="measurements" class="pair" aria-live="polite">
     <dl aria-label="Wyniki wariantu A"></dl><dl aria-label="Wyniki wariantu B"></dl>
   </div>
@@ -63,19 +70,54 @@
     </select></label>
     <label class="lock"><input id="fix" type="checkbox" role="switch">Stały tułów</label>
   </fieldset>
+  <fieldset id="tools" aria-label="Pętla, ustawienia i nagrywanie" disabled>
+    <button id="endless" aria-pressed="true" title="Powtarzaj ruch bez końca"><svg><use href="#loopIcon"/></svg>Endless</button>
+    <button id="tune" aria-expanded="false" aria-controls="settings"><svg><use href="#sliders"/></svg>Fizyka</button>
+    <label for="size">Rozmiar GIF</label>
+    <select id="size" aria-label="Rozmiar pliku GIF w pikselach">
+      <option value="250">500×250</option><option value="320" selected>640×320</option>
+      <option value="400">800×400</option><option value="500">1000×500</option>
+    </select>
+    <button id="record" aria-haspopup="dialog"><i></i>Nagraj GIF</button>
+  </fieldset>
+  <section id="settings" hidden aria-label="Ustawienia obu modeli">
+    <fieldset id="params" class="tui-fieldset" disabled>
+      <legend>Oba modele</legend>
+      <div id="slidersGrid">
+        <label for="gravity">Grawitacja <output for="gravity">1,00 g</output><input type="range" id="gravity" min="0" max="2" step="0.05" value="1"></label>
+        <label for="firmness">Jędrność <output for="firmness">100%</output><input type="range" id="firmness" min="0.5" max="2" step="0.05" value="1"></label>
+        <label for="damping">Tłumienie <output for="damping">100%</output><input type="range" id="damping" min="0.4" max="2" step="0.05" value="1"></label>
+        <label for="mass">Masa <output for="mass">100%</output><input type="range" id="mass" min="0.6" max="1.5" step="0.05" value="1"></label>
+        <button id="compare">Sportowy / brak</button>
+        <button id="defaults">Reset suwaków</button>
+      </div>
+    </fieldset>
+  </section>
 </main>
+<dialog id="capture" aria-labelledby="captureTitle">
+  <h2 id="captureTitle">Nagrywanie GIF</h2>
+  <p id="gifInfo" role="status"></p>
+  <progress id="progress" value="0" max="1" aria-label="Postęp nagrywania"></progress>
+  <img id="preview" alt="Podgląd zapętlonego nagrania" width="640" height="320" decoding="async" loading="lazy" hidden>
+  <div class="actions">
+    <button id="cancelGif">Anuluj</button>
+    <a id="download" download hidden>Pobierz GIF</a>
+  </div>
+</dialog>
 <main id="results" hidden>
   <div class="heading"><h2>Wyniki symulacji</h2>
     <label><select id="activity" aria-label="Aktywność w tabeli"><option value="mean">Średnia z 6 aktywności</option></select></label>
   </div>
   <p>Zmiany ruchu i obciążenia podano względem modelu bez stanika. Minus oznacza spadek, plus oznacza wzrost.</p>
   <div id="table" aria-live="polite"></div>
-  <p id="method">Nacisk na barki i wskaźnik ucisku wyliczono w pozycji stojącej. Wyniki dotyczą jednej symulowanej sylwetki. Przycisk „Modele 3D” otwiera animację biegu.</p>
+  <p id="method">Nacisk na barki i wskaźnik ucisku wyliczono w pozycji stojącej. Wyniki dotyczą jednej symulowanej sylwetki i pierwotnych parametrów. Suwaki zmieniają wyłącznie podgląd i GIF. Przycisk „Modele 3D” otwiera animację biegu.</p>
   <a href="./results/six_moves.json" download="six_moves.json">Pobierz wyniki w formacie JSON ↓</a>
 </main>
 <dialog id="help" aria-labelledby="helpTitle">
   <form method="dialog"><button aria-label="Zamknij"><svg><use href="#close"/></svg></button></form>
   <h2 id="helpTitle">Jak czytać symulację</h2>
+  <p><strong>Endless</strong> powtarza bieg. Wyłącz go, by zatrzymać odtwarzanie po bieżącym cyklu. <strong>Nagraj GIF</strong> zapisuje pełny cykl od bieżącego kadru z wybraną prędkością, także podczas pauzy. GIF zawsze powtarza się bez końca. Powiększ jeden wariant, aby zapisać tylko jego widok.</p>
+  <p><strong>Fizyka</strong> zmienia oba modele jednocześnie. Grawitacja wpływa na ugięcie, jędrność na siłę powrotu, tłumienie na wygaszanie drgań, a masa na bezwładność. To przybliżenie oparte na sprężynie i tłumiku. Po zmianie suwaków widzisz zakres ruchu względem tułowia, uśredniony dla obu stron. W zakładce „Wyniki” pozostają dane oryginalne.</p>
   <p>Wybierz dwa warianty i porównaj ten sam moment biegu. Przeciągnij model, by obrócić oba widoki. Uszczypnij ekran lub użyj kółka myszy, by zmienić zbliżenie. Suwak zatrzymuje animację na wybranej klatce.</p>
   <p><strong>Standard</strong> to krój odniesienia. <strong>Evolved</strong> to krój znaleziony przez algorytm ewolucyjny. Kolor pokazuje sztywność materiału. Im cieplejsza barwa, tym trudniej go rozciągnąć.</p>
   <p><strong>Ruch</strong> to zmiana zakresu ruchu punktu na szczycie piersi w trzech osiach. <strong>Obciążenie</strong> dotyczy tkanek u podstawy piersi. Obie zmiany są liczone względem wariantu bez stanika. Dla niego podajemy zakres ruchu w milimetrach, uśredniony dla obu stron.</p>
@@ -83,7 +125,7 @@
   <p>Symulacja metodą elementów skończonych dotyczy jednej sylwetki. Ruch ramion i miednicy służy wyłącznie wizualizacji. Przeglądarka odtwarza gotowe dane. W zakładce „Wyniki” znajdziesz sześć aktywności.</p>
   <p class="credits">© 2026 <a href="https://github.com/Yu-muimi/evolved-bra">Yu-muimi</a> · MIT · Three.js · MakeHuman<br><a href="https://github.com/codemonkey2137/przydatne/tree/main/evolved-bra">Kod wersji polskiej i licencje ↗</a></p>
 </dialog>
-<script type="module" src="./web/player.js" onerror="document.querySelector('#status').textContent='Nie udało się uruchomić odtwarzacza. Odśwież stronę lub sprawdź połączenie.'"></script>
+<script type="module" src="./web/player.js?v=1.1" onerror="document.querySelector('#status').textContent='Nie udało się uruchomić odtwarzacza. Odśwież stronę lub sprawdź połączenie.'"></script>
 <noscript>Włącz JavaScript, by obejrzeć modele. <a href="./results/six_moves.json">Wyniki symulacji</a></noscript>
 </body>
 </html>

@@ -108,7 +108,7 @@ function notify(message, error = false) {
   $('#notice').hidden = !message;
 }
 function fail(e) {
-  console.error(e);
+  $('#tools').disabled = $('#params').disabled = true;
   notify(e.message + ' Możesz też otworzyć zakładkę „Wyniki”.', true);
   $('#transport').disabled = true;
 }
@@ -124,7 +124,7 @@ async function start() {
     return data;
   }
   const [THREE, {OrbitControls}, {makeFigureClass, FABRIC}, info, raw, rest, index] = await Promise.all([
-    import('./three.module.min.js'), import('./OrbitControls.js'), import('./viewer.js'),
+    import('./three.module.min.js'), import('./OrbitControls.js'), import('./viewer.js?v=1.1'),
     asset('info.json'), asset('body.json'), asset('stand.bin', true), asset('moves/index.json')
   ]).finally(() => { initializing = false; });
   if (rest.byteLength !== info.nodes * 6) throw Error('Brakuje części geometrii sylwetki.');
@@ -153,12 +153,52 @@ async function start() {
   }
   $('#zoomIn').onclick = () => zoom(.82);
   $('#zoomOut').onclick = () => zoom(1/.82);
-  let solo = null;
+  const size = $('#size'), dialog = $('#capture'), download = $('#download'), preview = $('#preview');
+  const tune = $('#tune'), settings = $('#settings'), sliders = $$('#params input');
+  let solo = null, recording = false, controller, link, custom;
+  function dimensions() {
+    for (const opt of size.options) opt.textContent = (+opt.value * (solo === null ? 2 : 1)) + '×' + opt.value;
+  }
+  function showSettings(show) {
+    settings.hidden = !show;
+    tune.setAttribute('aria-expanded', String(show));
+    dirty = true;
+  }
+  showSettings(matchMedia('(min-width: 68rem) and (min-height: 47rem)').matches);
+  tune.onclick = () => showSettings(settings.hidden);
+  function adjust() {
+    const values = {};
+    for (const control of sliders) {
+      const v = values[control.id] = +control.value;
+      const label = control.id === 'gravity' ? number(v,2) + ' g' : Math.round(100*v) + '%';
+      control.parentElement.querySelector('output').value = label;
+      control.setAttribute('aria-valuetext', label);
+    }
+    custom = sliders.some(input => +input.value !== 1) ? values : null;
+    tune.toggleAttribute('data-modified', !!custom);
+    $('#modelNote').hidden = !custom;
+    const readings = new Map();
+    for (const figure of new Set(pair)) readings.set(figure, figure.tune(custom));
+    $$('#measurements dl').forEach((dl, i) => report(dl, readings.get(pair[i])));
+    dirty = true;
+  }
+  sliders.forEach(control => { control.oninput = adjust; });
+  $('#defaults').onclick = () => {
+    sliders.forEach(el => { el.value = el.defaultValue; });
+    adjust();
+  };
+  $('#compare').onclick = () => {
+    if (solo !== null) $$('.focus')[solo].click();
+    const sport = picks.find(p => p.value.startsWith('sports_'))?.value || 'sports_standard';
+    picks[0].value = sport; picks[1].value = 'none';
+    refresh();
+  };
   $$('.focus').forEach((button, i) => {
     button.onclick = () => {
       solo = solo === i ? null : i;
       if (solo === null) delete $('#viewer').dataset.solo;
       else $('#viewer').dataset.solo = String(solo);
+      dimensions();
       button.title = solo === null ? 'Powiększ wariant ' + 'AB'[i] : 'Pokaż oba warianty';
       button.setAttribute('aria-label', button.title);
       button.querySelector('use').setAttribute('href', solo === null ? '#expand' : '#split');
@@ -193,7 +233,7 @@ async function start() {
     move.value = [previous, 'run', options[0]?.[0]].find(m => options.some(o => o[0] === m)) || '';
     move.disabled = options.length <= 1;
     const selected = move.value;
-    loading = true; $('#transport').disabled = true;
+    loading = true; $('#params').disabled = $('#tools').disabled = $('#transport').disabled = true;
     $('#viewer').setAttribute('aria-busy', 'true');
     notify('Wczytuję warianty… 0/2');
     let ready = 0;
@@ -206,9 +246,11 @@ async function start() {
       }));
       if (id !== sequence) return;
       pair = next; current = selected;
-      $$('#measurements dl').forEach((dl, i) => report(dl, pair[i].c));
+      adjust();
+      dimensions();
       notify(''); dirty = true; loading = false;
-      $('#transport').disabled = false;
+      $('#params').disabled = $('#tools').disabled = $('#transport').disabled = false;
+      $('#compare').disabled = !keys.includes('none') || !keys.some(k => k.startsWith('sports_'));
       $('#viewer').setAttribute('aria-busy', 'false');
       document.body.dataset.ready = '1';
     } catch (e) {
@@ -222,15 +264,24 @@ async function start() {
   }
   picks.forEach((select, i) => {
     select.replaceChildren(...keys.map(k => new Option(names.get(k) || k, k)));
-    select.value = [['sports_standard','sports_evolved'][i], keys[i], keys[0]].find(k => keys.includes(k));
+    select.value = [['sports_standard','none'][i], keys[i], keys[0]].find(k => keys.includes(k));
     select.disabled = false; select.onchange = refresh;
   });
   move.onchange = refresh;
+  const endless = $('#endless');
+  let loop = true;
+  endless.onclick = () => {
+    loop = !loop;
+    endless.setAttribute('aria-pressed',String(loop));
+    endless.title = loop ? 'Powtarzanie włączone. Wyłącz, aby zakończyć po tym cyklu.' : 'Powtarzanie wyłączone. Włącz, aby odtwarzać bez końca.';
+    if (loop && !playing) playback(true);
+  };
   let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let phase = 0, previousTime = 0, width = 0, height = 0;
   const toggle = $('#toggle'), fix = $('#fix'), speed = $('#speed');
   function playback(run) {
-    playing = run; previousTime = 0;
+    if (run && phase >= 1) phase = 0;
+    playing = run; previousTime = 0; dirty = true;
     toggle.querySelector('use').setAttribute('href', playing ? '#pause' : '#play');
     toggle.title = playing ? 'Wstrzymaj' : 'Odtwórz';
     toggle.setAttribute('aria-label', toggle.title);
@@ -241,35 +292,119 @@ async function start() {
   seek.oninput = () => { playback(false); phase = +seek.value / 1000; dirty = true; };
   seek.onpointerdown = () => playback(false);
   document.addEventListener('keydown', e => {
-    if (e.code === 'Space' && e.target === document.body && !$('#viewer').hidden && !$('#help').open && !loading) {
+    if (e.code === 'Space' && e.target === document.body && !$('#viewer').hidden && !$('#help').open && !dialog.open && !loading && !recording) {
       e.preventDefault(); playback(!playing);
     }
   });
+  function project(camera, aspect) {
+    camera.aspect = aspect;
+    camera.fov = 2 * Math.atan(Math.tan(Math.PI / 12) * Math.max(1, .82 / aspect)) * 180 / Math.PI;
+    camera.updateProjectionMatrix();
+  }
+  function render(figure, t, camera) {
+    figure.scene.fog.near = orbit.getDistance() - .22;
+    figure.scene.fog.far = orbit.getDistance() + .68;
+    figure.at(t, fix.checked, current);
+    renderer.render(figure.scene, camera);
+  }
+  const gifInfo = $('#gifInfo'), progress = $('#progress'), cancel = $('#cancelGif');
+  function clearGif() {
+    preview.hidden = download.hidden = true;
+    preview.removeAttribute('src'); download.removeAttribute('href');
+    if (link) URL.revokeObjectURL(link);
+    link = null;
+  }
+  function closeGif() {
+    if (recording) {
+      controller.abort();
+      cancel.disabled = true;
+    } else dialog.close();
+  }
+  cancel.onclick = closeGif;
+  dialog.oncancel = e => { e.preventDefault(); closeGif(); };
+  dialog.onclose = () => { clearGif(); dirty = true; previousTime = 0; };
+  $('#record').onclick = async () => {
+    if (recording || loading || dialog.open) return;
+    clearGif();
+    controller = new AbortController();
+    const side = Number(size.value);
+    const views = (solo === null ? [0,1] : [solo]).map(index => ({
+      index, name: names.get(picks[index].value) || picks[index].value,
+      key: picks[index].value, figure:pair[index]
+    }));
+    const seconds = pair[0].c.period / +speed.value;
+    const width = views.length * side;
+    const camera = cam.clone();
+    project(camera, 1);
+    const format = width + ' × ' + side + ' · ' + number(seconds,2) + ' s';
+    let params = '';
+    if (custom) {
+      const {gravity,firmness,damping,mass} = custom;
+      params = number(gravity,2) + ' g    Jędr. ' + Math.round(firmness*100) + '%    Tłum. ' + Math.round(damping*100) + '%    Masa ' + Math.round(mass*100) + '%';
+    }
+    $('#captureTitle').textContent = 'Nagrywanie GIF';
+    gifInfo.textContent = format;
+    cancel.textContent = 'Anuluj'; cancel.disabled = false;
+    progress.hidden = false; progress.value = 0;
+    dialog.showModal();
+    recording = true;
+    try {
+      const {renderGif} = await import('./record.js?v=1.1');
+      const blob = await renderGif({
+        renderer, views, side, phase, seconds, signal:controller.signal, custom:params,
+        draw:(figure,t) => render(figure,t,camera),
+        progress:(i,n) => {
+          progress.max = n; progress.value = i;
+          gifInfo.textContent = format + ' · Klatka ' + i + ' z ' + n;
+        }
+      });
+      link = URL.createObjectURL(blob);
+      download.download = 'Evolved-Bra-1.1_' + views.map(v => v.key).join('_') + '_' + width + 'x' + side + '.gif';
+      preview.width = width; preview.height = side;
+      preview.src = download.href = link;
+      $('#captureTitle').textContent = 'GIF gotowy';
+      gifInfo.textContent = format + ' · ' + number(blob.size/1048576,2) + ' MB · Pętla bez końca';
+      preview.hidden = download.hidden = false;
+      download.focus();
+    } catch (e) {
+      if (e.name === 'AbortError') dialog.close();
+      else {
+        $('#captureTitle').textContent = 'Nie udało się nagrać GIF-a';
+        gifInfo.textContent = e.message + ' Spróbuj ponownie w mniejszym rozmiarze.';
+      }
+    } finally {
+      progress.hidden = true;
+      recording = false;
+      cancel.textContent = 'Zamknij'; cancel.disabled = false;
+      previousTime = 0; dirty = true;
+    }
+  };
   await refresh();
   function frame(now) {
-    if (loading || $('#viewer').hidden || $('#help').open || document.hidden) { previousTime = 0; return; }
+    if (recording || dialog.open || loading || $('#viewer').hidden || $('#help').open || document.hidden) { previousTime = 0; return; }
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     if (width !== w || height !== h) {
       width = w; height = h; renderer.setSize(w, h, false); dirty = true;
     }
     if (!playing && !dirty) return;
-    if (previousTime && playing) phase = (phase + Math.min((now-previousTime)/1000,.1) * +speed.value / pair[0].c.period) % 1;
+    if (previousTime && playing) {
+      phase += Math.min((now-previousTime)/1000,.1) * +speed.value / pair[0].c.period;
+      if (phase >= 1) {
+        if (loop) phase %= 1;
+        else { phase = 1; playback(false); }
+      }
+    }
     previousTime = now;
     seek.value = Math.round(phase * 1000);
     seek.setAttribute('aria-valuetext', Math.round(phase * 100) + '% cyklu');
     seek.style.setProperty('--progress', phase * 100 + '%');
     const visible = solo === null ? pair : [pair[solo]];
     const pane = w / visible.length;
-    cam.aspect = pane / h;
-    cam.fov = 2 * Math.atan(Math.tan(15 * Math.PI / 180) * Math.max(1, .82 / cam.aspect)) * 180 / Math.PI;
-    cam.updateProjectionMatrix();
+    project(cam,pane / h);
     visible.forEach((f, i) => {
       renderer.setViewport(i * pane, 0, pane, h); renderer.setScissor(i * pane, 0, pane, h);
-      f.scene.fog.near = orbit.getDistance() - .22;
-      f.scene.fog.far = orbit.getDistance() + .68;
-      f.at(phase, fix.checked, current);
-      renderer.render(f.scene, cam);
+      render(f,phase,cam);
     });
     dirty = false;
   }

@@ -1,6 +1,7 @@
 // export.py が書き出した立体を、2つ並べて動かす
 import * as THREE from './three.module.min.js';
 import { torso } from './torso.js';
+import { prepareResponse } from './response.js?v=1.1';
 
 export const BG = '#101417';
 const LO = -.35, SC = .7 / 65535;
@@ -136,9 +137,25 @@ return class Figure {
     for (const p of this.straps) for (let i = 1, L = p.length - 1; i < L; i++) for (let k = 0; k < 3; k++)
       M[(p[i] - NS) * 3 + k] = M[(p[0] - NS) * 3 + k] * Math.max(1 - i / 6, 0) + M[(p[L] - NS) * 3 + k] * Math.max(1 - (L - i) / 6, 0);
   }
+  tune(settings) {
+    this.custom = Boolean(settings);
+    if (!this.custom) return this.c;
+    this.response ??= prepareResponse(info, this.c, this.d);
+    this.response.set(settings);
+    return {mm:this.response.ranges()};
+  }
   at(t, fix, move) {
     const { c, d } = this, N = c.frames, f = (t * N - 1 + N) % N, a = Math.floor(f), w = f - a, b = (a + 1) % N, n = c.nodes * 3;
-    const fill = (attr, o, add) => { const A = attr.array, p = a * n + o * 3, q = b * n + o * 3; for (let i = 0; i < A.length; i++) A[i] = LO + SC * (d[p + i] * (1 - w) + d[q + i] * w) + add[i]; attr.needsUpdate = true; };
+    const sample = this.custom && this.response.sample(a, b, w);
+    const fill = (attr, o, add) => {
+      const A = attr.array, p = a * n + o * 3, q = b * n + o * 3;
+      if (sample) {
+        for (let i = 0; i < A.length; i++) A[i] = LO + SC * sample[o * 3 + i] + add[i];
+      } else {
+        for (let i = 0; i < A.length; i++) A[i] = LO + SC * (d[p + i] * (1 - w) + d[q + i] * w) + add[i];
+      }
+      attr.needsUpdate = true;
+    };
     fill(this.skin, 0, morph); if (this.cloth) fill(this.cloth, NS, this.shift);
     const P = c.chest[a], Q = c.chest[b], q = new THREE.Quaternion(...P.slice(3)).slerp(new THREE.Quaternion(...Q.slice(3)), w);
     posed(this.body.array, body.base, body.move, gait(t, q, move)); this.body.needsUpdate = true;
