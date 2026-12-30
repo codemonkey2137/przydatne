@@ -10,6 +10,10 @@ public class NamesTest {
   check(Names.candidate("a/b  c",".PNG",Set.of(),true,true,true,0),"a_b_c.PNG");
   check(Names.candidate("ŁÓDŹ",".jpg",Set.of(),true,true,true,1),"lodz.jpg");
   check(Names.split("a.b.JPG")[1],".JPG");
-  System.out.println("OK: 7 testów nazw");
+  check(Names.candidate("  Zażółć\u00a0gęślą\u202fjaźń  ",".gif",Set.of(),true,true,true,0),"Zazolc_gesla_jazn.gif");
+  check(Names.candidate("a\tb\nc",".png",Set.of(),true,true,true,0),"a_b_c.png");
+  check(Names.candidate("Łąka piękna",".webp",Set.of(),false,false,true,0),"Łąka piękna.webp");
+  check(Names.candidate("a😀b",".png",Set.of(),true,true,true,0),"a😀b.png");
+  System.out.println("OK: 11 testów nazw");
  }
 }
