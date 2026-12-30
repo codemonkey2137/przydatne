@@ -8,6 +8,8 @@ W przeglądarce z WebGL 2 działa pięć gotowych animacji biegu. Zakładka **Wy
 
 ## Endless i GIF
 
+[Obejrzyj zapętlony GIF 800 × 400 z porównaniem modelu sportowego i sylwetki bez stanika](https://codemonkey2137.github.io/przydatne/evolved-bra/docs/images/Evolved-Bra-1.1_sportowy-bez_800x400.gif) · 2,88 s · 72 klatki · prędkość 0,25×
+
 **Endless** powtarza animację bez końca. Po wyłączeniu odtwarzanie zatrzyma się na końcu bieżącego cyklu. Przycisk **Nagraj GIF** zapisuje jeden pełny cykl od bieżącego położenia. Można nagrywać również podczas pauzy. Wybierz **Pobierz GIF**, żeby zapisać gotowy plik. Pętla w pliku jest zawsze nieskończona.
 
 Wybierz rozmiar od 500 × 250 do 1000 × 500 dla dwóch widoków albo od 250 × 250 do 500 × 500 po powiększeniu jednej strony. Podczas nagrywania zachowane są orientacja kamery, zbliżenie, prędkość, tryb stałego tułowia i ustawienia suwaków. Generowanie klatek oraz kodowanie GIF odbywa się w przeglądarce.
