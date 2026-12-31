@@ -1,7 +1,6 @@
 /* NatuPy MIT engine, original files vendored. Worker only orchestrates the model. */
 importScripts('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');
 let runtime;
-const pinned='534d8fec3f7889a4628ad308ebef43e2917c99d5';
 const files=['__init__.py','model.py','drive.py'];
 async function get(url){let r=await fetch(url);if(!r.ok)throw Error('HTTP '+r.status+' '+url);return await r.text()}
 async function init(){
@@ -18,7 +17,7 @@ onmessage=async({data})=>{
   let py=await init();let {volume,condition,softness,damping,mode,amplitude,frequency}=data;
   if(![100,200,300,400,534.21,635.07,743.54,859.93,984.55].includes(volume)||!['none','bra','sports','bikini'].includes(condition))throw Error('Nieobsługiwany wariant');
   const file=volume+'_'+condition+'.json', vpath='/natupy/data/'+file;
-  if(!py.FS.analyzePath(vpath).exists){let url=(file==='400_bra.json')?new URL('natupy/data/'+file,location.href):'https://raw.githubusercontent.com/mino-minomushi/NatuPy/'+pinned+'/src/natupy/data/'+file;py.FS.writeFile(vpath,await get(url));}
+  if(!py.FS.analyzePath(vpath).exists){let url=new URL('natupy/data/'+file,location.href);py.FS.writeFile(vpath,await get(url));}
   py.globals.set('params_json',JSON.stringify(data));
   postMessage({type:'state',msg:'Obliczenia SwayModel – 360 klatek, 60 FPS…'});
   const out=py.runPython(`
