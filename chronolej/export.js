@@ -76,7 +76,7 @@ async function syncWriter(handle,dir){
  return{write(a){return call('write',a.slice().buffer);},seek(n){return call('seek',n);},async close(){try{await call('close');}finally{kill(Error('Zapis zakończony'));}},async abort(){try{if(!dead)await call('abort');}finally{kill(Error('Zapis anulowany'));try{await dir.removeEntry(handle.name);}catch(e){console.debug(e.message);}}}};
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)), filename='chronolej-4k.webm';
-let busy=false,cancel=false,downloadURL='',wake=null,abortEncoder=null;
+let busy=false,cancel=false,hold=false,downloadURL='',wake=null,abortEncoder=null;
 async function root(){if(!navigator.storage?.getDirectory)throw Error('Brak zapisu strumieniowego OPFS. Użyj aktualnego Chrome na komputerze.');return navigator.storage.getDirectory();}
 async function storageTarget(name){const mp4=name.endsWith('.mp4'),localName=mp4?'chronolej-export.mp4':filename;
  if(typeof window.showSaveFilePicker==='function'){
@@ -86,7 +86,7 @@ async function storageTarget(name){const mp4=name.endsWith('.mp4'),localName=mp4
  try{const dir=await root(),h=await dir.getFileHandle(localName,{create:true});if(typeof h.createWritable==='function')return {h,dir,local:true};if(window.Worker)return {h,dir,local:true,sync:true};}catch(e){console.debug('OPFS:',e.message);}return {memory:true,local:true};
 }
 function mount(adapter){
- const $=id=>document.getElementById(id), panel=$('exportPanel'), msg=$('exportStatus'), bar=$('exportProgress'), start=$('record4k'), sample=$('recordTest'), stop=$('recordCancel'), link=$('recordDownload'), clear=$('recordClear');
+ const $=id=>document.getElementById(id), panel=$('exportPanel'), msg=$('exportStatus'), bar=$('exportProgress'), start=$('record4k'), sample=$('recordTest'), stop=$('recordCancel'), link=$('recordDownload'), clear=$('recordClear'),pause=$('recordPause');
  const mins=$('recordMinutes'),secs=$('recordSeconds'),estimate=$('recordEstimate'),codec=$('recordCodec'),bitrateEl=$('recordBitrate'),res=$('recordResolution'),presetEl=$('recordPreset'),musicEl=$('musicFile'),volumeEl=$('musicVolume'),transferEl=$('frameTransfer');
  function dimensions(){const size=Number(res?.value||2160),sq=$('recordShape').value==='square';return sq?[Math.round(size*16/9/2)*2,Math.round(size*16/9/2)*2]:[Math.round(size*16/9/2)*2,size];}
  function duration(){if(!mins||!secs)return 900;const m=mins.valueAsNumber,s=secs.valueAsNumber;if(!Number.isInteger(m)||!Number.isInteger(s)||m<0||m>120||s<0||s>59||m*60+s<1||m*60+s>7200)return null;return m*60+s;}
@@ -98,11 +98,12 @@ function mount(adapter){
  let ramFile=false,storedName=filename;
  (async()=>{try{const dir=await root();let newest=null;for(const name of [filename,'chronolej-export.mp4']){try{const f=await (await dir.getFileHandle(name)).getFile();if(f.size>0&&(!newest||f.lastModified>newest.f.lastModified))newest={f,name};}catch(e){if(e.name!=='NotFoundError')console.debug(e.message);}}if(newest&&!busy){storedName=newest.name;showFile(newest.f,storedName);}}catch(e){console.debug('Chronolej OPFS:',e.message);}})();
  clear.addEventListener('click',async()=>{if(busy)return;try{if(!ramFile){const dir=await root();await dir.removeEntry(storedName);}ramFile=false;if(downloadURL)URL.revokeObjectURL(downloadURL);downloadURL='';link.hidden=true;link.removeAttribute('href');clear.hidden=true;msg.textContent='Usunięto kopię z pamięci przeglądarki.';}catch(e){msg.textContent='Nie można usunąć kopii: '+e.message;}});
+ if(pause)pause.addEventListener('click',()=>{if(!busy)return;hold=!hold;pause.textContent=hold?'Wznów':'Wstrzymaj';pause.setAttribute('aria-pressed',String(hold));if(hold)msg.textContent='Wstrzymuję po bieżącej operacji…';});
  stop.addEventListener('click',()=>{cancel=true;stop.disabled=true;msg.textContent='Anulowanie eksportu…';if(abortEncoder)abortEncoder();});
  function check(){if(cancel)throw new DOMException('Eksport anulowany','AbortError');}
- async function visible(){while(document.hidden){check();msg.textContent='Eksport wstrzymany — wróć do karty.';await sleep(250);}if(!wake&&navigator.wakeLock?.request){try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;},{once:true});}catch(e){console.debug('Wake lock:',e.message);}}}
+ async function visible(){while(document.hidden||hold){check();msg.textContent=hold?'Eksport wstrzymany ręcznie. Kliknij Wznów.':'Eksport wstrzymany — wróć do karty.';await sleep(250);}if(!wake&&navigator.wakeLock?.request){try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;},{once:true});}catch(e){console.debug('Wake lock:',e.message);}}}
  async function run(seconds){
-  if(busy||!Number.isInteger(seconds)||seconds<1||seconds>7200)return;busy=true;cancel=false;let writer,video,render,target,mux,h26,encoderError=null,done=false,locked=false,oldInert=[];
+  if(busy||!Number.isInteger(seconds)||seconds<1||seconds>7200)return;busy=true;cancel=false;hold=false;if(pause){pause.disabled=false;pause.textContent='Wstrzymaj';pause.setAttribute('aria-pressed','false');}let writer,video,render,target,mux,h26,encoderError=null,done=false,locked=false,oldInert=[];
   const fps=Number($('recordFPS').value),[width,height]=dimensions(),square=width===height,total=seconds*fps,chosen=codec?.value||'auto',mp4=chosen==='x264'||chosen==='x265',mime=mp4?'video/mp4':'video/webm',music=musicEl?.files?.[0]||null,name='chronolej-'+width+'x'+height+'-'+fps+'fps-'+seconds+'s-'+chosen+(mp4?'.mp4':'.webm');
   start.disabled=sample.disabled=clear.disabled=true;stop.disabled=false;$('recordFPS').disabled=$('recordShape').disabled=true;if(mins)mins.disabled=true;if(secs)secs.disabled=true;if(codec)codec.disabled=true;if(bitrateEl)bitrateEl.disabled=true;if(res)res.disabled=true;if(presetEl)presetEl.disabled=true;if(musicEl)musicEl.disabled=true;if(volumeEl)volumeEl.disabled=true;if(transferEl)transferEl.disabled=true;bar.max=total;bar.value=0;
   try{
@@ -121,7 +122,7 @@ function mount(adapter){
     if(!window.ChronolejH26x)throw Error('Nie załadowano modułu x264/x265');
     h26=await window.ChronolejH26x.create({writer,width,height,fps,bitrate,codec:chosen,preset:presetEl?.value||'ultrafast',music,volume:Number(volumeEl?.value||100)/100,seconds,transferMode:transferEl?.value||'auto',check,status:s=>{msg.textContent=s;},onCancel:fn=>{abortEncoder=fn;}});abortEncoder=()=>h26.dispose();
     const started=performance.now();
-    for(let i=0;i<total;i++){check();if(i===0||i%30===0||document.hidden)await visible();if(render.beforeFrame)await render.beforeFrame();const source=await render.frame(i,fps);await h26.add(source);check();bar.value=h26.count;msg.textContent=mode+' · obliczono '+(i+1).toLocaleString('pl-PL')+'/'+total.toLocaleString('pl-PL')+' · zakodowano '+h26.count.toLocaleString('pl-PL')+' · '+((i+1)/Math.max(.001,(performance.now()-started)/1000)).toFixed(2)+' kl./s · '+(h26.pos/1e6).toFixed(1)+' MB';await sleep(0);}
+    for(let i=0;i<total;i++){check();if(i===0||i%30===0||document.hidden||hold)await visible();if(render.beforeFrame)await render.beforeFrame();const source=await render.frame(i,fps);await h26.add(source);check();bar.value=h26.count;msg.textContent=mode+' · obliczono '+(i+1).toLocaleString('pl-PL')+'/'+total.toLocaleString('pl-PL')+' · zakodowano '+h26.count.toLocaleString('pl-PL')+' · '+((i+1)/Math.max(.001,(performance.now()-started)/1000)).toFixed(2)+' kl./s · '+(h26.pos/1e6).toFixed(1)+' MB';await sleep(0);}
     msg.textContent='Finalizacja MP4 i kontrola wszystkich klatek…';await h26.finish(total);done=true;writer=null;bar.value=total;
     if(target.local){const file=memory?memory.getFile():await target.h.getFile();ramFile=!!memory;storedName='chronolej-export.mp4';showFile(file,name);}
     msg.textContent='Gotowe ('+mode+'): '+total.toLocaleString('pl-PL')+'/'+total.toLocaleString('pl-PL')+' klatek · '+width+'×'+height+' · '+fps+' FPS · '+(h26.pos/1e6).toFixed(1)+' MB. '+(target.local?'Kliknij Pobierz film.':'Zapisano plik.');
@@ -135,7 +136,7 @@ function mount(adapter){
     check();await visible();if(encoderError)throw encoderError;
     mux.start(i);if(software)video=newEncoder();const end=Math.min(total,i+(useVP8?Math.min(10,fps):fps));
     for(;i<end;i++){
-     check();if(document.hidden)await visible();if(encoderError)throw encoderError;
+     check();if(document.hidden||hold)await visible();if(encoderError)throw encoderError;
      const deadline=performance.now()+120000;
      while(video&&video.encodeQueueSize>=(software?1:3)){check();if(encoderError)throw encoderError;if(performance.now()>deadline)throw Error('Enkoder przestał odbierać klatki');await sleep(10);}
      if(render.beforeFrame)await render.beforeFrame();const source=await render.frame(i,fps);if(source.width!==width||source.height!==height)throw Error('Nieprawidłowa rozdzielczość klatki');
@@ -157,7 +158,7 @@ function mount(adapter){
    if(render)try{await render.dispose();}catch(e){console.warn(e);}
    if(wake)try{await wake.release();}catch(e){console.debug(e);}wake=null;
    if(locked)try{await adapter.lock(false);}catch(e){console.warn(e);}for(const [n,v] of oldInert)n.inert=v;
-   start.disabled=sample.disabled=clear.disabled=false;stop.disabled=true;$('recordFPS').disabled=$('recordShape').disabled=false;if(mins)mins.disabled=false;if(secs)secs.disabled=false;if(codec)codec.disabled=false;if(bitrateEl)bitrateEl.disabled=false;if(res)res.disabled=false;if(presetEl)presetEl.disabled=false;if(musicEl)musicEl.disabled=false;if(volumeEl)volumeEl.disabled=false;if(transferEl)transferEl.disabled=false;busy=false;refreshDuration();
+   start.disabled=sample.disabled=clear.disabled=false;stop.disabled=true;hold=false;if(pause){pause.disabled=true;pause.textContent='Wstrzymaj';pause.setAttribute('aria-pressed','false');}$('recordFPS').disabled=$('recordShape').disabled=false;if(mins)mins.disabled=false;if(secs)secs.disabled=false;if(codec)codec.disabled=false;if(bitrateEl)bitrateEl.disabled=false;if(res)res.disabled=false;if(presetEl)presetEl.disabled=false;if(musicEl)musicEl.disabled=false;if(volumeEl)volumeEl.disabled=false;if(transferEl)transferEl.disabled=false;busy=false;refreshDuration();
   }
  }
  start.addEventListener('click',()=>{const d=duration();if(d!==null)run(d);});sample.addEventListener('click',()=>run(5));
