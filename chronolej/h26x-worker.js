@@ -12,7 +12,7 @@ self.onmessage=async e=>{const {id,op,arg}=e.data;try{
   const codec=arg==='x265'?'libx265':'libx264';
   cmd(['-hide_banner','-f','lavfi','-i','color=black:s=64x64:r=30','-frames:v','2','-an','-c:v',codec,'-threads','1','-preset','ultrafast','-pix_fmt','yuv420p',...(arg==='x265'?['-x265-params','pools=none:frame-threads=1:wpp=0']:[]),'-f','null','-']);
  }else if(op==='audio'){
-  core.FS.writeFile('music.bin',new Uint8Array(arg.buffer));try{cmd(['-hide_banner','-stream_loop','-1','-i','music.bin','-t',String(arg.seconds),'-vn','-map','0:a:0','-af','volume='+String(arg.volume),'-ac','2','-ar','48000','-c:a','aac','-b:a','128k','-movflags','+empty_moov+default_base_moof+skip_trailer','-frag_duration','1000000','-f','mp4','audio.mp4']);data=core.FS.readFile('audio.mp4').slice().buffer;}finally{remove('music.bin');remove('audio.mp4');}
+  core.FS.writeFile('music.bin',new Uint8Array(arg.buffer));try{cmd(['-hide_banner','-stream_loop','-1','-i','music.bin','-t',String(Math.max(.001,arg.seconds-1024/48000)),'-vn','-map','0:a:0','-af','volume='+String(arg.volume),'-ac','2','-ar','48000','-c:a','aac','-b:a','128k','-movflags','+empty_moov+default_base_moof+skip_trailer','-frag_duration','1000000','-f','mp4','audio.mp4']);data=core.FS.readFile('audio.mp4').slice().buffer;}finally{remove('music.bin');remove('audio.mp4');}
  }else if(op==='frame'){
   raw=!!arg.raw;core.FS.writeFile('f'+String(count++).padStart(6,'0')+(raw?'.rgba':'.png'),new Uint8Array(arg.buffer));
  }else if(op==='encode'){
