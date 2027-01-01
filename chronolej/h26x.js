@@ -18,7 +18,7 @@ function mergeMoov(a,moov,audio){
  const idx=boxes(a,moov.body,moov.end).findIndex(b=>b.type==='mvex');parts.splice(idx<0?parts.length:idx,0,audio.trak);return box('moov',parts);
 }
 async function create({writer,width,height,fps,bitrate,codec,preset,check,status,onCancel,music,volume=1,seconds,transferMode='auto'}){
- const worker=new Worker(new URL('h26x-worker.js?v=3',document.baseURI));let seq=0,pending=null,dead=false,frames=0,inBatch=0,batchBytes=0,bytes=0,sequence=0,init=null,audio=null;const raw=transferMode==='raw'||(transferMode==='auto'&&width*height<=1280*720),cap=32*1024*1024;let scratch=null,ctx=null;
+ const worker=new Worker(new URL('h26x-worker.js?v=4',document.baseURI));let seq=0,pending=null,dead=false,frames=0,inBatch=0,batchBytes=0,bytes=0,sequence=0,init=null,audio=null;const cap=32*1024*1024,raw=width*height*4<=cap/2&&(transferMode==='raw'||(transferMode==='auto'&&width*height<=1280*720));let scratch=null,ctx=null;
  const terminate=()=>{dead=true;worker.terminate();if(pending){clearTimeout(pending.timer);pending.reject(Error('Enkoder zakończony'));pending=null;}};
  if(onCancel)onCancel(terminate);
  worker.onmessage=e=>{if(!pending||e.data.id!==pending.id)return;const p=pending;pending=null;clearTimeout(p.timer);e.data.ok?p.resolve(e.data.data):p.reject(Error(e.data.error));};
@@ -47,7 +47,7 @@ async function create({writer,width,height,fps,bitrate,codec,preset,check,status
   if(done!==inBatch)throw Error('FFmpeg zakodował '+done+' zamiast '+inBatch+' klatek');
   frames+=done;await audioUntil(frames/fps);inBatch=0;batchBytes=0;
  }
- try{status('Pobieranie FFmpeg WASM i test '+codec+'…');await call('load',codec);check();if(music){status('Kodowanie muzyki AAC w pętli…');const buffer=await music.arrayBuffer();check();audio=audioTrack(await call('audio',{buffer,seconds,volume},[buffer]));check();}}catch(e){terminate();throw e;}
+ try{status('Pobieranie FFmpeg WASM i test '+codec+'…');await call('load',codec);check();if(transferMode==='raw'&&!raw)status('RGBA przekracza budżet pamięci — używam bezstratnego PNG.');if(music){status('Kodowanie muzyki AAC w pętli…');const buffer=await music.arrayBuffer();check();audio=audioTrack(await call('audio',{buffer,seconds,volume},[buffer]));check();}}catch(e){terminate();throw e;}
  return{get count(){return frames;},get pos(){return bytes;},async add(canvas){check();if(canvas.width!==width||canvas.height!==height)throw Error('Nieprawidłowa rozdzielczość');let a;if(raw){if(!scratch){scratch=document.createElement('canvas');scratch.width=width;scratch.height=height;ctx=scratch.getContext('2d',{alpha:false,willReadFrequently:true});if(!ctx)throw Error('Brak Canvas2D');}ctx.drawImage(canvas,0,0);a=ctx.getImageData(0,0,width,height).data.buffer;}else a=await png(canvas);check();if(inBatch&&(batchBytes+a.byteLength>cap))await flush();const size=a.byteLength;await call('frame',{buffer:a,raw},[a]);inBatch++;batchBytes+=size;if(inBatch>=fps)await flush();},async finish(total){await flush();if(frames!==total)throw Error('Niepełny MP4: '+frames+'/'+total);await audioUntil(Infinity);await writer.close();audio=null;terminate();},dispose(){audio=null;if(scratch){scratch.width=scratch.height=1;scratch=null;ctx=null;}terminate();}};
 }
 window.ChronolejH26x={create};
