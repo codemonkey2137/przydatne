@@ -17,7 +17,7 @@ function mergeMoov(a,moov,audio){
  const parts=boxes(a,moov.body,moov.end).map(b=>{if(b.type==='mvhd'){const p=a.slice(b.start,b.end);new DataView(p.buffer).setUint32(p.length-4,3);return p;}if(b.type==='mvex')return box('mvex',[a.subarray(b.body,b.end),audio.trex]);return a.subarray(b.start,b.end);});
  const idx=boxes(a,moov.body,moov.end).findIndex(b=>b.type==='mvex');parts.splice(idx<0?parts.length:idx,0,audio.trak);return box('moov',parts);
 }
-async function create({writer,width,height,fps,bitrate,codec,preset,check,status,onCancel,music,volume=1,seconds,transferMode='auto',batchMiB=0,onProgress=()=>{}}){
+async function create({writer,width,height,fps,bitrate,codec,preset,check,status,onCancel,music,volume=1,seconds,transferMode='auto',batchMiB=0,onProgress=()=>{},onCheckpoint=()=>{}}){
  let worker=null,seq=0,pending=null,stopped=false,frames=0,inBatch=0,batchBytes=0,bytes=0,sequence=0,init=null,audio=null,batch=[],safeBytes=0,safeFrames=0,cycles=0;
  const device=navigator.deviceMemory||4,mobile=matchMedia('(pointer:coarse)').matches,autoCap=mobile?32:device<=4?48:96,cap=Math.min(device<=2?32:device<=4||mobile?64:128,Math.max(16,Number(batchMiB)||autoCap))*1048576,frameSize=width*height*3/2;
  let batchLimit=Math.max(1,Math.min(fps*4,Math.floor(cap/frameSize))),raw=transferMode!=='png',scratch=null,ctx=null,pngSupported=false;
@@ -58,9 +58,9 @@ async function create({writer,width,height,fps,bitrate,codec,preset,check,status
    await write(a.subarray(m.start,payload.end));
   }
   if(done!==expected)throw Error('FFmpeg zakodował '+done+' zamiast '+expected+' klatek');
-  await audioUntil((frames+done)/fps);if(writer.checkpoint)await writer.checkpoint();frames+=done;safeFrames=frames;safeBytes=bytes;
+  await audioUntil((frames+done)/fps);if(writer.checkpoint)await writer.checkpoint();frames+=done;safeFrames=frames;safeBytes=bytes;onCheckpoint({frames:safeFrames,bytes:safeBytes});
  }
- async function encodeGroup(group,retry=0){check();let result;try{await ensureWorker();status('Kompresja '+codec+' · klatki '+(frames+1)+'–'+(frames+group.length)+' · '+(group.length*frameSize/1048576).toFixed(1)+' MiB'+(retry?' · ponowienie '+retry:''));result=await call('encode',{frames:group,count:group.length,fps,bitrate,codec,preset,width,height});cycles++;check();}catch(e){check();stopWorker(e);if(group.length>1){const mid=Math.ceil(group.length/2);batchLimit=Math.min(batchLimit,mid);status('Odzyskiwanie: dzielę partię na '+mid+' i '+(group.length-mid)+' klatek.');await encodeGroup(group.slice(0,mid),retry+1);await encodeGroup(group.slice(mid),retry+1);return;}if(retry<1){await encodeGroup(group,retry+1);return;}throw e;}await commit(result,group.length);}
+ async function encodeGroup(group,retry=0,singleRetry=false){check();let result;try{await ensureWorker();status('Kompresja '+codec+' · klatki '+(frames+1)+'–'+(frames+group.length)+' · '+(group.length*frameSize/1048576).toFixed(1)+' MiB'+(retry?' · ponowienie '+retry:''));result=await call('encode',{frames:group,count:group.length,fps,bitrate,codec,preset,width,height});cycles++;check();}catch(e){check();stopWorker(e);if(group.length>1){const mid=Math.ceil(group.length/2);batchLimit=Math.min(batchLimit,mid);status('Odzyskiwanie: dzielę partię na '+mid+' i '+(group.length-mid)+' klatek.');await encodeGroup(group.slice(0,mid),retry+1);await encodeGroup(group.slice(mid),retry+1);return;}if(!singleRetry){await encodeGroup(group,retry+1,true);return;}throw e;}await commit(result,group.length);}
  async function flush(){if(!batch.length)return;await encodeGroup(batch);batch=[];inBatch=0;batchBytes=0;}
  try{status('Pobieranie FFmpeg WASM i test '+codec+'…');await ensureWorker();status('Bufor '+Math.round(cap/1048576)+' MiB · do '+batchLimit+' klatek na partię · '+(raw?'RGBA':'PNG'));if(music){status('Kodowanie muzyki AAC w pętli…');const buffer=await music.arrayBuffer();check();audio=audioTrack(await call('audio',{buffer,seconds,volume},[buffer]));check();}}catch(e){terminate();throw e;}
  function rgbaFrame(canvas){
