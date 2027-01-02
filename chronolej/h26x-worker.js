@@ -28,7 +28,7 @@ async function ingest(arg){
  if(arg.raw){rgba=new Uint8Array(arg.buffer);if(rgba.length!==w*h*4)throw Error('Niepełna klatka RGBA');}
  else {let bitmap;try{bitmap=await createImageBitmap(new Blob([arg.buffer],{type:'image/png'}));if(bitmap.width!==w||bitmap.height!==h)throw Error('Niezgodne wymiary PNG');if(!decodedCanvas){decodedCanvas=new OffscreenCanvas(w,h);decodedCtx=decodedCanvas.getContext('2d',{alpha:false,willReadFrequently:true});}if(!decodedCtx)throw Error('Brak Canvas2D');if(decodedCanvas.width!==w||decodedCanvas.height!==h){decodedCanvas.width=w;decodedCanvas.height=h;}decodedCtx.drawImage(bitmap,0,0);rgba=decodedCtx.getImageData(0,0,w,h).data;}catch(e){throw Error('PNG_BROWSER_DECODE: '+e.message);}finally{if(bitmap)bitmap.close();}}
  const size=w*h*3/2;if(!yuv||yuv.length!==size)yuv=new Uint8Array(size);
- appendYuv(rgbaToYuv(rgba,w,h,!!arg.bottomUp,yuv),w,h);
+ return rgbaToYuv(rgba,w,h,!!arg.bottomUp,yuv).slice().buffer;
 }
 function inputArgs(w,h,fps){return ['-f','rawvideo','-pixel_format','yuv420p','-video_size',w+'x'+h,'-framerate',String(fps),'-i','frames.yuv'];}
 self.onmessage=async e=>{const {id,op,arg}=e.data;try{
@@ -44,12 +44,14 @@ self.onmessage=async e=>{const {id,op,arg}=e.data;try{
  }else if(op==='audio'){
   core.FS.writeFile('music.bin',new Uint8Array(arg.buffer));try{cmd(['-hide_banner','-stream_loop','-1','-i','music.bin','-t',String(Math.max(.001,arg.seconds-1024/48000)),'-vn','-map','0:a:0','-af','volume='+String(arg.volume),'-ac','2','-ar','48000','-c:a','aac','-b:a','128k','-movflags','+empty_moov+default_base_moof+skip_trailer','-frag_duration','1000000','-f','mp4','audio.mp4']);data=core.FS.readFile('audio.mp4').slice().buffer;}finally{remove('music.bin');remove('audio.mp4');}
  }else if(op==='frame'){
-  await ingest(arg);data={count,bytes:frameBytes};
+  data=await ingest(arg);
  }else if(op==='encode'){
-  if(count!==arg.count||arg.width!==frameWidth||arg.height!==frameHeight||frameBytes!==count*frameWidth*frameHeight*3/2||core.FS.stat('frames.yuv').size!==frameBytes)throw Error('Niepełna partia YUV: '+count+'/'+arg.count+' klatek');
+  const size=arg.width*arg.height*3/2;if(!Number.isSafeInteger(size)||size<=0||!Array.isArray(arg.frames)||arg.frames.length!==arg.count||arg.frames.some(f=>!(f instanceof Blob)||f.size!==size))throw Error('Niepełna partia YUV');
+  resetFrames();const packed=new Uint8Array(await new Blob(arg.frames).arrayBuffer());if(packed.length!==size*arg.count)throw Error('Niepełny bufor YUV');
+  core.FS.writeFile('frames.yuv',packed,{canOwn:true});count=arg.count;frameWidth=arg.width;frameHeight=arg.height;frameBytes=packed.length;if(core.FS.stat('frames.yuv').size!==frameBytes){resetFrames();throw Error('Niepełny zapis YUV');}
   const codec=arg.codec==='x265'?'libx265':'libx264',n=String(count),fps=String(arg.fps),br=String(arg.bitrate),opts=arg.codec==='x265'?['-x265-params','pools=none:frame-threads=1:wpp=0:scenecut=0:bframes=0:open-gop=0']:['-sc_threshold','0'];
   try{
-   cmd(['-hide_banner',...inputArgs(arg.width,arg.height,fps),'-frames:v',n,'-an','-c:v',codec,'-threads','1','-preset',arg.preset,'-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-b:v',br,'-maxrate',br,'-bufsize',String(arg.bitrate*2),'-g',fps,'-bf','0',...opts,'-video_track_timescale','60000',...(arg.codec==='x265'?['-tag:v','hvc1']:[]),'-movflags','+empty_moov+default_base_moof+frag_keyframe+skip_trailer','-f','mp4','part.mp4']);
+   cmd(['-hide_banner','-stats_period','1',...inputArgs(arg.width,arg.height,fps),'-frames:v',n,'-an','-c:v',codec,'-threads','1','-preset',arg.preset,'-pix_fmt','yuv420p','-color_range','tv','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-b:v',br,'-maxrate',br,'-bufsize',String(arg.bitrate*2),'-g',fps,'-bf','0',...opts,'-video_track_timescale','60000',...(arg.codec==='x265'?['-tag:v','hvc1']:[]),'-movflags','+empty_moov+default_base_moof+frag_keyframe+skip_trailer','-f','mp4','part.mp4']);
    data=core.FS.readFile('part.mp4').slice().buffer;
   }finally{resetFrames();remove('part.mp4');}
  }else throw Error('Nieznana operacja FFmpeg');
