@@ -113,6 +113,15 @@ function mount(adapter){
   start.disabled=sample.disabled=clear.disabled=true;stop.disabled=false;stop.textContent=mp4?'Zakończ i zachowaj':'Anuluj';$('recordFPS').disabled=$('recordShape').disabled=true;if(mins)mins.disabled=true;if(secs)secs.disabled=true;if(codec)codec.disabled=true;if(bitrateEl)bitrateEl.disabled=true;if(res)res.disabled=true;if(presetEl)presetEl.disabled=true;if(musicEl)musicEl.disabled=true;if(volumeEl)volumeEl.disabled=true;if(transferEl)transferEl.disabled=true;if(batchEl)batchEl.disabled=true;bar.max=total;bar.value=0;
   try{
    if(music&&!mp4)throw Error('Muzyka wymaga x264 lub x265 (MP4).');if(music&&music.size>32*1024*1024)throw Error('Plik muzyki przekracza 32 MB.');
+   if(mp4&&window.ChronolejNative?.enabled){
+    for(const node of [document.querySelector('.stage'),...Array.from(panel.parentElement.children).filter(n=>n!==panel)]){if(node){oldInert.push([node,node.inert]);node.inert=true;}}
+    locked=true;await adapter.lock(true);check();render=await adapter.create(width,height);
+    const result=await window.ChronolejNative.run({render,width,height,fps,seconds,bitrate:Number(bitrateEl?.value||20)*1000000,codec:chosen,preset:presetEl?.value||'ultrafast',music,volume:Number(volumeEl?.value||100),threads:Number($('nativeThreads')?.value||4),check,visible,status:s=>{msg.textContent=s;},progress:(p,started)=>{bar.value=p.frames;report(p.frames,p.encoded,total,started);msg.textContent='Termux · '+chosen+' · przyjęto '+p.frames+'/'+total+' · zakodowano '+p.encoded+' · '+(p.bytes/1e6).toFixed(1)+' MB';}});
+    done=result.state==='complete';bar.value=result.encoded;if(downloadURL){URL.revokeObjectURL(downloadURL);downloadURL='';}if(result.download){link.href=result.download;link.download=result.file.split('/').pop();link.hidden=false;clear.hidden=true;}
+    msg.textContent=(done?'Gotowe: ':'Zapis częściowy: ')+result.message+' · '+result.file+(result.reason?' · '+result.reason:'');
+    if(!result.download)throw Error(result.message||'Nie powstał film');
+    return;
+   }
    msg.textContent='Wybierz miejsce zapisu…';target=await storageTarget(name);check();
    const bitrate=Number(bitrateEl?.value||20)*1000000,storageBitrate=bitrate+(music?128000:0),base={codec:square?'vp09.00.61.08':'vp09.00.52.08',width,height,framerate:fps,bitrate,bitrateMode:'variable',latencyMode:'quality',alpha:'discard'};
    let supported=null,api=window,software=false;if(!mp4&&window.VideoEncoder&&window.VideoFrame&&codec?.value!=='vp8'&&codec?.value!=='wasm')for(const hardwareAcceleration of ['no-preference','prefer-software','prefer-hardware']){try{const c=await VideoEncoder.isConfigSupported({...base,hardwareAcceleration});if(c.supported){supported=c.config;break;}}catch(e){console.debug('VP9:',e.message);}}
