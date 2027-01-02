@@ -1,7 +1,7 @@
 'use strict';
-let core=null,logs=[],count=0,frameWidth=0,frameHeight=0,frameBytes=0,decodedCanvas=null,decodedCtx=null,yuv=null;
+let core=null,logs=[],lastProgress=0,count=0,frameWidth=0,frameHeight=0,frameBytes=0,decodedCanvas=null,decodedCtx=null,yuv=null;
 const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/';
-function cmd(args){logs=[];let ret;try{core.exec(...args);ret=core.ret;}finally{core.reset();}if(ret!==0)throw Error('FFmpeg '+ret+': '+logs.slice(-8).join(' | '));}
+function cmd(args){logs=[];lastProgress=0;let ret;try{core.exec(...args);ret=core.ret;}finally{core.reset();}if(ret!==0)throw Error('FFmpeg '+ret+': '+logs.slice(-8).join(' | '));}
 function remove(name){try{core.FS.unlink(name);}catch(e){if(e.code!=='ENOENT'&&e.errno!==44)console.debug(e.message);}}
 // All inputs are normalized by the browser to tightly packed YUV420p before FFmpeg.
 function rgbaToYuv(rgba,w,h,bottomUp,out){
@@ -36,7 +36,7 @@ self.onmessage=async e=>{const {id,op,arg}=e.data;try{
  if(op==='load'){
   importScripts(base+'ffmpeg-core.js');
   core=await self.createFFmpegCore({mainScriptUrlOrBlob:base+'ffmpeg-core.js#'+btoa(JSON.stringify({wasmURL:base+'ffmpeg-core.wasm',workerURL:''}))});
-  core.setLogger(({message})=>{logs.push(message);if(logs.length>30)logs.shift();});
+  core.setLogger(({message})=>{logs.push(message);if(logs.length>30)logs.shift();if(/frame=|time=|speed=/.test(message)&&Date.now()-lastProgress>750){lastProgress=Date.now();self.postMessage({progress:message.slice(0,220)});}});
   const codec=arg==='x265'?'libx265':'libx264';
   // Test the very same rawvideo input path, not an unrelated lavfi source.
   const test=new Uint8Array(64*64*3/2);test.fill(128);test.fill(16,0,4096);try{appendYuv(test,64,64);appendYuv(test,64,64);cmd(['-hide_banner',...inputArgs(64,64,30),'-frames:v','2','-an','-c:v',codec,'-threads','1','-preset','ultrafast','-pix_fmt','yuv420p',...(arg==='x265'?['-x265-params','pools=none:frame-threads=1:wpp=0']:[]),'-f','null','-']);}finally{resetFrames();}
